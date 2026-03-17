@@ -1,0 +1,108 @@
+import { create } from 'zustand';
+import type { OverviewMode, Project, Screen, SortField } from './types';
+
+const RECENT_VAULTS_KEY = 'designvault:recentVaults';
+const MAX_RECENT = 5;
+
+function loadRecentVaults(): string[] {
+  try {
+    const raw = localStorage.getItem(RECENT_VAULTS_KEY);
+    if (raw) return JSON.parse(raw) as string[];
+  } catch {
+    // ignore
+  }
+  return [];
+}
+
+function saveRecentVaults(vaults: string[]): void {
+  localStorage.setItem(RECENT_VAULTS_KEY, JSON.stringify(vaults));
+}
+
+export interface AppState {
+  vaultPath: string | null;
+  recentVaults: string[];
+  projects: Project[];
+  screen: Screen;
+  currentProject: string | null;
+  overviewMode: OverviewMode;
+  sortField: SortField;
+  activeTags: string[];
+  searchQuery: string;
+  searchOpen: boolean;
+
+  setVault: (path: string, projects: Project[]) => void;
+  setScreen: (screen: Screen) => void;
+  openProject: (folderName: string, mode: Screen) => void;
+  goHome: () => void;
+  setOverviewMode: (mode: OverviewMode) => void;
+  setSortField: (field: SortField) => void;
+  toggleTag: (tag: string) => void;
+  setSearchOpen: (open: boolean) => void;
+  setSearchQuery: (query: string) => void;
+  updateProject: (project: Project) => void;
+  removeProject: (folderName: string) => void;
+  addProject: (project: Project) => void;
+}
+
+export const useAppStore = create<AppState>((set) => ({
+  vaultPath: null,
+  recentVaults: loadRecentVaults(),
+  projects: [],
+  screen: 'overview',
+  currentProject: null,
+  overviewMode: 'list',
+  sortField: 'updated',
+  activeTags: [],
+  searchQuery: '',
+  searchOpen: false,
+
+  setVault: (path, projects) =>
+    set((state) => {
+      const filtered = state.recentVaults.filter((v) => v !== path);
+      const updated = [path, ...filtered].slice(0, MAX_RECENT);
+      saveRecentVaults(updated);
+      return { vaultPath: path, projects, recentVaults: updated };
+    }),
+
+  setScreen: (screen) => set({ screen }),
+
+  openProject: (folderName, mode) =>
+    set({ currentProject: folderName, screen: mode }),
+
+  goHome: () =>
+    set({ screen: 'overview', currentProject: null }),
+
+  setOverviewMode: (mode) => set({ overviewMode: mode }),
+
+  setSortField: (field) => set({ sortField: field }),
+
+  toggleTag: (tag) =>
+    set((state) => {
+      const idx = state.activeTags.indexOf(tag);
+      if (idx >= 0) {
+        return { activeTags: state.activeTags.filter((t) => t !== tag) };
+      }
+      return { activeTags: [...state.activeTags, tag] };
+    }),
+
+  setSearchOpen: (open) => set({ searchOpen: open }),
+
+  setSearchQuery: (query) => set({ searchQuery: query }),
+
+  updateProject: (project) =>
+    set((state) => ({
+      projects: state.projects.map((p) =>
+        p.folder_name === project.folder_name ? project : p
+      ),
+    })),
+
+  removeProject: (folderName) =>
+    set((state) => ({
+      projects: state.projects.filter((p) => p.folder_name !== folderName),
+    })),
+
+  addProject: (project) =>
+    set((state) => ({
+      projects: [...state.projects, project],
+    })),
+}));
