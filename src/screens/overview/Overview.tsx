@@ -1,6 +1,5 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { useAppStore } from "../../store";
-import { buildSearchIndex } from "../../search";
 import { ProjectList } from "./ProjectList";
 import { NewProjectDialog } from "./NewProjectDialog";
 import { GraphView } from "./GraphView";
@@ -27,8 +26,6 @@ export function Overview() {
   const setOverviewMode = useAppStore((s) => s.setOverviewMode);
 
   const [showNewProject, setShowNewProject] = useState(false);
-
-  useEffect(() => { buildSearchIndex(projects); }, [projects]);
 
   const allTags = useMemo(() => {
     const tagSet = new Set<string>();

@@ -3,6 +3,7 @@ import { listen } from "@tauri-apps/api/event";
 import "./App.css";
 import * as ipc from "./ipc";
 import { useAppStore } from "./store";
+import { buildSearchIndex, updateSearchProject } from "./search";
 import type { Project } from "./types";
 import { Overview } from "./screens/overview/Overview";
 import { Editor } from "./screens/editor/Editor";
@@ -56,15 +57,28 @@ function App() {
     return () => document.removeEventListener("keydown", handler);
   }, [currentProject]);
 
-  // Listen for watcher events
+  // Listen for watcher events + update search index
   useEffect(() => {
     const unlisten = listen<Project>("vault:project-updated", (event) => {
       updateProject(event.payload);
+      updateSearchProject(event.payload); // incremental index update
     });
     return () => {
       unlisten.then((fn) => fn());
     };
   }, [updateProject]);
+
+  // Build search index when projects load, subscribe to store for continuous indexing
+  useEffect(() => {
+    const projects = useAppStore.getState().projects;
+    if (projects.length > 0) buildSearchIndex(projects);
+
+    return useAppStore.subscribe((state, prev) => {
+      if (state.projects !== prev.projects) {
+        buildSearchIndex(state.projects);
+      }
+    });
+  }, []);
 
   // No vault selected — welcome screen
   if (!vaultPath) {
