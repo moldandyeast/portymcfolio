@@ -1,5 +1,6 @@
-import { useEffect, useRef, useCallback } from "react";
+import { useEffect, useRef, useCallback, useImperativeHandle, forwardRef } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
+import type { Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
 import Link from "@tiptap/extension-link";
@@ -13,6 +14,11 @@ interface Props {
   onChange: (value: string) => void;
   vaultPath: string;
   projectName: string;
+}
+
+export interface EditorHandle {
+  insertFile: (filename: string) => void;
+  getEditor: () => Editor | null;
 }
 
 function resolveImagePaths(md: string, vaultPath: string, projectName: string): string {
@@ -31,9 +37,11 @@ function unresolveImagePaths(md: string): string {
   });
 }
 
-export function MarkdownEditor({ value, onChange, vaultPath, projectName }: Props) {
+export const MarkdownEditor = forwardRef<EditorHandle, Props>(function MarkdownEditor(
+  { value, onChange, vaultPath, projectName },
+  ref
+) {
   const isExternalUpdate = useRef(false);
-  const containerRef = useRef<HTMLDivElement>(null);
 
   const handleChange = useCallback((md: string) => {
     onChange(unresolveImagePaths(md));
@@ -65,9 +73,7 @@ export function MarkdownEditor({ value, onChange, vaultPath, projectName }: Prop
     ],
     content: resolveImagePaths(value, vaultPath, projectName),
     editorProps: {
-      attributes: {
-        class: "tiptap-editor",
-      },
+      attributes: { class: "tiptap-editor" },
     },
     onUpdate: ({ editor: ed }) => {
       if (isExternalUpdate.current) return;
@@ -75,6 +81,24 @@ export function MarkdownEditor({ value, onChange, vaultPath, projectName }: Prop
       handleChange(md);
     },
   });
+
+  // Expose insert method to parent
+  useImperativeHandle(ref, () => ({
+    insertFile(filename: string) {
+      if (!editor) return;
+      const ext = filename.split(".").pop()?.toLowerCase() || "";
+      const isImage = ["png", "jpg", "jpeg", "gif", "svg", "webp"].includes(ext);
+      if (isImage) {
+        const src = convertFileSrc(`${vaultPath}/${projectName}/${filename}`);
+        editor.chain().focus().setImage({ src, alt: filename }).run();
+      } else {
+        const isVideo = ["mp4", "mov", "webm"].includes(ext);
+        const prefix = isVideo ? "▶" : "📎";
+        editor.chain().focus().insertContent(`\n[${prefix} ${filename}](${filename})\n`).run();
+      }
+    },
+    getEditor() { return editor; },
+  }), [editor, vaultPath, projectName]);
 
   // Sync external value changes
   useEffect(() => {
@@ -87,49 +111,8 @@ export function MarkdownEditor({ value, onChange, vaultPath, projectName }: Prop
     }
   }, [value, editor, vaultPath, projectName]);
 
-  // Handle file drops from the file panel onto the editor container
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el || !editor) return;
-
-    function handleDragOver(e: DragEvent) {
-      if (e.dataTransfer?.types.includes("application/x-designvault-file")) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
-      }
-    }
-
-    function handleDrop(e: DragEvent) {
-      const fileName = e.dataTransfer?.getData("application/x-designvault-file");
-      if (!fileName || !editor) return;
-
-      e.preventDefault();
-      e.stopPropagation();
-
-      const ext = fileName.split(".").pop()?.toLowerCase() || "";
-      const isImage = ["png", "jpg", "jpeg", "gif", "svg", "webp"].includes(ext);
-
-      if (isImage) {
-        const src = convertFileSrc(`${vaultPath}/${projectName}/${fileName}`);
-        editor.chain().focus().setImage({ src, alt: fileName }).run();
-      } else {
-        const isVideo = ["mp4", "mov", "webm"].includes(ext);
-        const prefix = isVideo ? "▶" : "📎";
-        editor.chain().focus().insertContent(`[${prefix} ${fileName}](${fileName})`).run();
-      }
-    }
-
-    el.addEventListener("dragover", handleDragOver);
-    el.addEventListener("drop", handleDrop);
-    return () => {
-      el.removeEventListener("dragover", handleDragOver);
-      el.removeEventListener("drop", handleDrop);
-    };
-  }, [editor, vaultPath, projectName]);
-
   return (
-    <div ref={containerRef} style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
+    <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
       <EditorToolbar editor={editor} />
       <div
         style={{ flex: 1, overflow: "auto", background: "#1a1a1a" }}
@@ -139,4 +122,4 @@ export function MarkdownEditor({ value, onChange, vaultPath, projectName }: Prop
       </div>
     </div>
   );
-}
+});

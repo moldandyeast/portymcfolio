@@ -17,11 +17,12 @@ interface Props {
   onToggleFeatured: (filename: string) => void;
   onUrlsChange: (urls: string[]) => void;
   onFeaturedUrlsChange: (urls: string[]) => void;
+  onInsertFile?: (filename: string) => void;
 }
 
 export function FilePanel({
   vaultPath, projectName, featured, urls, featuredUrls,
-  onToggleFeatured, onUrlsChange, onFeaturedUrlsChange,
+  onToggleFeatured, onUrlsChange, onFeaturedUrlsChange, onInsertFile,
 }: Props) {
   const [files, setFiles] = useState<FileEntry[]>([]);
   const [dragging, setDragging] = useState(false);
@@ -107,6 +108,21 @@ export function FilePanel({
                     )}
                   </div>
                   <div className="name">{file.name}</div>
+                  {/* Insert into doc */}
+                  {onInsertFile && (
+                    <button
+                      onClick={(e) => { e.stopPropagation(); onInsertFile(file.name); }}
+                      title="Insert into document"
+                      style={{
+                        position: "absolute", top: 2, left: 2, width: 16, height: 16,
+                        borderRadius: 3, border: "none", fontSize: 10, cursor: "pointer",
+                        display: "flex", alignItems: "center", justifyContent: "center",
+                        background: "rgba(74,158,255,0.8)", color: "#fff",
+                      }}
+                    >
+                      ↵
+                    </button>
+                  )}
                   <button
                     className={`star ${isFeat ? "on" : "off"}`}
                     onClick={(e) => { e.stopPropagation(); onToggleFeatured(file.name); }}

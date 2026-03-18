@@ -3,6 +3,7 @@ import { parse, stringify } from "yaml";
 import { useAppStore } from "../../store";
 import * as ipc from "../../ipc";
 import { MarkdownEditor } from "./MarkdownEditor";
+import type { EditorHandle } from "./MarkdownEditor";
 import { FrontmatterBar } from "./FrontmatterBar";
 import { FilePanel } from "./FilePanel";
 
@@ -35,6 +36,7 @@ export function Editor() {
   const [panelOpen, setPanelOpen] = useState(true);
   const [metaOpen, setMetaOpen] = useState(true);
 
+  const editorRef = useRef<EditorHandle>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fmRef = useRef(frontmatter);
   fmRef.current = frontmatter;
@@ -73,33 +75,26 @@ export function Editor() {
     handleFrontmatterChange({ ...frontmatter, featured: next });
   }
 
+  function handleInsertFile(filename: string) {
+    editorRef.current?.insertFile(filename);
+  }
+
   if (!loaded) {
     return <div className="empty-state" style={{ height: "100vh" }}>Loading...</div>;
   }
 
   return (
     <div style={{ height: "100vh", display: "flex", flexDirection: "column", background: "#1a1a1a", overflow: "hidden" }}>
-      {/* Top bar */}
       <div className="topbar">
         <div className="topbar-left">
           <button className="back-btn" onClick={goHome}>← Back</button>
           <span className="title">{project?.title || currentProject}</span>
         </div>
         <div className="topbar-right">
-          <button
-            className="btn-ghost"
-            onClick={() => setMetaOpen(!metaOpen)}
-            style={{ fontSize: 11 }}
-            title={metaOpen ? "Hide metadata" : "Show metadata"}
-          >
+          <button className="btn-ghost" onClick={() => setMetaOpen(!metaOpen)} style={{ fontSize: 11 }}>
             {metaOpen ? "Hide Meta" : "Meta"}
           </button>
-          <button
-            className="btn-ghost"
-            onClick={() => setPanelOpen(!panelOpen)}
-            style={{ fontSize: 11 }}
-            title={panelOpen ? "Hide assets" : "Show assets"}
-          >
+          <button className="btn-ghost" onClick={() => setPanelOpen(!panelOpen)} style={{ fontSize: 11 }}>
             {panelOpen ? "Hide Assets" : "Assets"}
           </button>
           <div className="toggle-group">
@@ -111,14 +106,13 @@ export function Editor() {
 
       <div style={{ display: "flex", flex: 1, overflow: "hidden" }}>
         {metaOpen && <FrontmatterBar frontmatter={frontmatter} onChange={handleFrontmatterChange} />}
-        <div style={{ flex: 1, overflow: "auto", background: "#1a1a1a" }}>
-          <MarkdownEditor
-            value={body}
-            onChange={handleBodyChange}
-            vaultPath={vaultPath}
-            projectName={currentProject}
-          />
-        </div>
+        <MarkdownEditor
+          ref={editorRef}
+          value={body}
+          onChange={handleBodyChange}
+          vaultPath={vaultPath}
+          projectName={currentProject}
+        />
         {panelOpen && (
           <FilePanel
             vaultPath={vaultPath}
@@ -129,6 +123,7 @@ export function Editor() {
             onToggleFeatured={handleToggleFeatured}
             onUrlsChange={(urls) => handleFrontmatterChange({ ...frontmatter, urls })}
             onFeaturedUrlsChange={(featuredUrls) => handleFrontmatterChange({ ...frontmatter, featuredUrls })}
+            onInsertFile={handleInsertFile}
           />
         )}
       </div>
