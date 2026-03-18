@@ -37,6 +37,10 @@ export async function deleteFile(vaultPath: string, projectName: string, filenam
   return invoke<void>('delete_file', { vaultPath, projectName, filename });
 }
 
+export async function copyFilesToProject(vaultPath: string, projectName: string, sourcePaths: string[]): Promise<string[]> {
+  return invoke<string[]>('copy_files_to_project', { vaultPath, projectName, sourcePaths });
+}
+
 export async function openInFinder(path: string): Promise<void> {
   return invoke<void>('open_in_finder', { path });
 }

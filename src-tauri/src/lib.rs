@@ -23,6 +23,7 @@ pub fn run() {
             commands::write_readme,
             commands::get_file_list,
             commands::delete_file,
+            commands::copy_files_to_project,
             commands::open_in_finder,
             commands::fetch_link_meta,
             watcher::subscribe_watcher,

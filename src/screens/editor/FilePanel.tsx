@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { FileCard } from "./FileCard";
 import * as ipc from "../../ipc";
 import type { FileEntry } from "../../types";
@@ -25,6 +26,32 @@ export function FilePanel({ vaultPath, projectName, featured, onToggleFeatured }
 
   useEffect(() => { loadFiles(); }, [loadFiles]);
 
+  // Listen for Tauri native file drop events
+  useEffect(() => {
+    let unlisten: (() => void) | null = null;
+
+    getCurrentWebviewWindow().onDragDropEvent(async (event) => {
+      if (event.payload.type === "over") {
+        setDragging(true);
+      } else if (event.payload.type === "drop") {
+        setDragging(false);
+        const paths = event.payload.paths;
+        if (paths.length > 0) {
+          try {
+            await ipc.copyFilesToProject(vaultPath, projectName, paths);
+            await loadFiles();
+          } catch (err) {
+            console.error("Failed to copy files:", err);
+          }
+        }
+      } else if (event.payload.type === "leave") {
+        setDragging(false);
+      }
+    }).then((fn) => { unlisten = fn; });
+
+    return () => { unlisten?.(); };
+  }, [vaultPath, projectName, loadFiles]);
+
   async function handleDelete(filename: string) {
     try {
       await ipc.deleteFile(vaultPath, projectName, filename);
@@ -40,13 +67,8 @@ export function FilePanel({ vaultPath, projectName, featured, onToggleFeatured }
         <span>Files</span>
         <span className="count">{files.length} files</span>
       </div>
-      <div
-        className={`dropzone ${dragging ? "active" : ""}`}
-        onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={(e) => { e.preventDefault(); setDragging(false); loadFiles(); }}
-      >
-        Drop files here
+      <div className={`dropzone ${dragging ? "active" : ""}`}>
+        {dragging ? "Release to add files" : "Drag files here"}
       </div>
       <div className="grid">
         {files.map((file) => (

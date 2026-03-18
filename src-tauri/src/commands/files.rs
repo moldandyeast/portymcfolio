@@ -32,6 +32,77 @@ pub fn delete_file(
 }
 
 #[tauri::command]
+pub fn copy_files_to_project(
+    vault_path: String,
+    project_name: String,
+    source_paths: Vec<String>,
+) -> Result<Vec<String>, String> {
+    let project_dir = Path::new(&vault_path).join(&project_name);
+    if !project_dir.is_dir() {
+        return Err(format!("Project '{}' does not exist", project_name));
+    }
+
+    let mut copied = Vec::new();
+    for src in &source_paths {
+        let src_path = Path::new(src);
+        if !src_path.exists() {
+            continue;
+        }
+
+        if src_path.is_dir() {
+            // Flatten directory contents
+            if let Ok(entries) = fs::read_dir(src_path) {
+                for entry in entries.flatten() {
+                    let entry_path = entry.path();
+                    if entry_path.is_file() {
+                        if let Some(name) = entry_path.file_name() {
+                            let dest = unique_filename(&project_dir, name.to_string_lossy().as_ref());
+                            if fs::copy(&entry_path, &dest).is_ok() {
+                                if let Some(n) = dest.file_name() {
+                                    copied.push(n.to_string_lossy().to_string());
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } else if let Some(name) = src_path.file_name() {
+            let dest = unique_filename(&project_dir, name.to_string_lossy().as_ref());
+            if fs::copy(src_path, &dest).is_ok() {
+                if let Some(n) = dest.file_name() {
+                    copied.push(n.to_string_lossy().to_string());
+                }
+            }
+        }
+    }
+
+    Ok(copied)
+}
+
+fn unique_filename(dir: &Path, name: &str) -> std::path::PathBuf {
+    let dest = dir.join(name);
+    if !dest.exists() {
+        return dest;
+    }
+    let stem = Path::new(name)
+        .file_stem()
+        .map(|s| s.to_string_lossy().to_string())
+        .unwrap_or_default();
+    let ext = Path::new(name)
+        .extension()
+        .map(|s| format!(".{}", s.to_string_lossy()))
+        .unwrap_or_default();
+    let mut i = 2;
+    loop {
+        let candidate = dir.join(format!("{}-{}{}", stem, i, ext));
+        if !candidate.exists() {
+            return candidate;
+        }
+        i += 1;
+    }
+}
+
+#[tauri::command]
 pub fn open_in_finder(path: String) -> Result<(), String> {
     std::process::Command::new("open")
         .arg(&path)
