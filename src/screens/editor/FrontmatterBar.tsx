@@ -27,7 +27,7 @@ export function FrontmatterBar({ frontmatter, onChange }: Props) {
   const title = (frontmatter.title as string) || "";
   const date = (frontmatter.date as string) || "";
   const status = (frontmatter.status as string) || "draft";
-  const client = (frontmatter.client as string) || "";
+  const clients = (frontmatter.clients as string[]) || [];
   const tags = (frontmatter.tags as string[]) || [];
   const links = (frontmatter.links as string[]) || [];
 
@@ -82,28 +82,20 @@ export function FrontmatterBar({ frontmatter, onChange }: Props) {
         <StatusBadge status={status} onChange={(s) => onChange({ ...frontmatter, status: s })} />
       </div>
 
-      {/* Client */}
+      {/* Clients */}
       <div className="meta-field">
         <label className="meta-label">Client</label>
-        <div className="input-clearable">
-          <input
-            className="meta-input"
-            value={client}
-            onChange={(e) => {
-              const newClient = e.target.value;
-              const newTags = [...tags];
-              // Remove old client tag, add new one
-              if (client && newTags.includes(client)) newTags.splice(newTags.indexOf(client), 1);
-              if (newClient.trim() && !newTags.includes(newClient.trim())) newTags.push(newClient.trim());
-              onChange({ ...frontmatter, client: newClient, tags: newTags });
-            }}
-            placeholder="Client name"
-          />
-          {client && <button className="input-clear" onClick={() => {
-            const newTags = tags.filter((t) => t !== client);
-            onChange({ ...frontmatter, client: "", tags: newTags });
-          }}>×</button>}
-        </div>
+        <TagPills
+          tags={clients}
+          onChange={(newClients) => {
+            // Sync: remove old client tags, add new ones
+            const oldSet = new Set(clients);
+            const newSet = new Set(newClients);
+            let newTags = tags.filter((t) => !oldSet.has(t) || newSet.has(t));
+            newClients.forEach((c) => { if (!newTags.includes(c)) newTags.push(c); });
+            onChange({ ...frontmatter, clients: newClients, tags: newTags });
+          }}
+        />
       </div>
 
       {/* Tags */}
