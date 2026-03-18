@@ -95,7 +95,7 @@ export function View() {
   useEffect(() => {
     function handleClick(e: MouseEvent) {
       const el = (e.target as HTMLElement).closest(".project-link") as HTMLElement | null;
-      if (el?.dataset.folder) openProject(el.dataset.folder, "view");
+      if (el?.dataset.folder) openProject(el.dataset.folder, "doc");
     }
     document.addEventListener("click", handleClick);
     return () => document.removeEventListener("click", handleClick);
@@ -139,7 +139,7 @@ export function View() {
             </div>
           )}
           <div className="toggle-group">
-            <button onClick={() => openProject(currentProject, "editor")}>Edit</button>
+            <button onClick={() => openProject(currentProject, "edit")}>Edit</button>
             <button className="active">View</button>
           </div>
         </div>

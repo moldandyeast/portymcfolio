@@ -122,7 +122,7 @@ export function Editor() {
           </button>
           <div className="toggle-group">
             <button className="active">Edit</button>
-            <button onClick={() => openProject(currentProject, "view")}>View</button>
+            <button onClick={() => openProject(currentProject, "doc")}>View</button>
           </div>
         </div>
       </div>

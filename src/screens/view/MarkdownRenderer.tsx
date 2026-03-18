@@ -24,7 +24,7 @@ function ProjectLink({ href, children }: { href?: string; children?: React.React
     const isBroken = !target;
     return (
       <button
-        onClick={() => !isBroken && openProject(folderName, "view")}
+        onClick={() => !isBroken && openProject(folderName, "doc")}
         className={`inline-flex text-[12px] px-2 py-0.5 rounded-full mx-0.5 ${
           isBroken
             ? "bg-[#2e1e1e] text-[#cf6f6f] cursor-default"

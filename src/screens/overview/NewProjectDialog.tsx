@@ -18,7 +18,7 @@ export function NewProjectDialog({ onClose }: Props) {
     try {
       const project = await ipc.createProject(vaultPath, trimmed);
       addProject(project);
-      openProject(project.folder_name, "editor");
+      openProject(project.folder_name, "edit");
       onClose();
     } catch (err) {
       console.error("Failed to create project:", err);

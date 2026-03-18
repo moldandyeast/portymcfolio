@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { OverviewMode, Project, Screen, SortField, Theme } from './types';
+import type { OverviewMode, Project, ProjectTab, Screen, SortField, Theme } from './types';
 
 const RECENT_VAULTS_KEY = 'designvault:recentVaults';
 const THEME_KEY = 'designvault:theme';
@@ -25,6 +25,7 @@ export interface AppState {
   projects: Project[];
   screen: Screen;
   currentProject: string | null;
+  projectTab: ProjectTab;
   overviewMode: OverviewMode;
   sortField: SortField;
   activeTags: string[];
@@ -34,7 +35,8 @@ export interface AppState {
 
   setVault: (path: string, projects: Project[]) => void;
   setScreen: (screen: Screen) => void;
-  openProject: (folderName: string, mode: Screen) => void;
+  openProject: (folderName: string, tab?: ProjectTab) => void;
+  setProjectTab: (tab: ProjectTab) => void;
   goHome: () => void;
   setOverviewMode: (mode: OverviewMode) => void;
   setSortField: (field: SortField) => void;
@@ -53,6 +55,7 @@ export const useAppStore = create<AppState>((set) => ({
   projects: [],
   screen: 'overview',
   currentProject: null,
+  projectTab: 'doc',
   overviewMode: 'list',
   sortField: 'updated',
   activeTags: [],
@@ -70,8 +73,10 @@ export const useAppStore = create<AppState>((set) => ({
 
   setScreen: (screen) => set({ screen }),
 
-  openProject: (folderName, mode) =>
-    set({ currentProject: folderName, screen: mode }),
+  openProject: (folderName, tab) =>
+    set({ currentProject: folderName, screen: 'project', projectTab: tab || 'doc' }),
+
+  setProjectTab: (tab) => set({ projectTab: tab }),
 
   goHome: () =>
     set({ screen: 'overview', currentProject: null }),

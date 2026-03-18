@@ -33,7 +33,8 @@ export interface LinkMeta {
   favicon: string | null;
 }
 
-export type Screen = 'overview' | 'editor' | 'view' | 'settings';
+export type Screen = 'overview' | 'project' | 'settings';
+export type ProjectTab = 'doc' | 'gallery' | 'edit';
 export type OverviewMode = 'list' | 'graph';
 export type SortField = 'updated' | 'date' | 'title' | 'status';
 export type Theme = 'light' | 'dark' | 'system';

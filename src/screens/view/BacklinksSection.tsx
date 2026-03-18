@@ -21,7 +21,7 @@ export function BacklinksSection({ projectName }: Props) {
       <h4>Linked from</h4>
       <div className="pills">
         {backlinks.map((p) => (
-          <button key={p.folder_name} className="pill" onClick={() => openProject(p.folder_name, "view")}>
+          <button key={p.folder_name} className="pill" onClick={() => openProject(p.folder_name, "doc")}>
             {p.title}
           </button>
         ))}

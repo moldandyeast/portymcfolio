@@ -6,8 +6,7 @@ import { useAppStore } from "./store";
 import { buildSearchIndex, updateSearchProject } from "./search";
 import type { Project } from "./types";
 import { Overview } from "./screens/overview/Overview";
-import { Editor } from "./screens/editor/Editor";
-import { View } from "./screens/view/View";
+import { ProjectScreen } from "./screens/project/ProjectScreen";
 import { SearchModal } from "./screens/overview/SearchModal";
 import { Settings } from "./screens/settings/Settings";
 import { applyCustomColors } from "./screens/settings/Settings";
@@ -61,12 +60,13 @@ function App() {
         e.preventDefault();
         useAppStore.getState().setSearchOpen(true);
       }
-      // Cmd+E: toggle edit/view
+      // Cmd+E: toggle edit/doc tab
       if ((e.metaKey || e.ctrlKey) && e.key === "e" && currentProject) {
         e.preventDefault();
         const store = useAppStore.getState();
-        if (store.screen === "editor") store.openProject(currentProject, "view");
-        else if (store.screen === "view") store.openProject(currentProject, "editor");
+        if (store.screen === "project") {
+          store.setProjectTab(store.projectTab === "edit" ? "doc" : "edit");
+        }
       }
       // Escape: go back
       if (e.key === "Escape") {
@@ -131,8 +131,7 @@ function App() {
   // Vault loaded — render screens
   let content;
   if (screen === "settings") content = <Settings />;
-  else if (screen === "editor" && currentProject) content = <Editor />;
-  else if (screen === "view" && currentProject) content = <View />;
+  else if (screen === "project" && currentProject) content = <ProjectScreen />;
   else content = <Overview />;
 
   return (

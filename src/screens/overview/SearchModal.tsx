@@ -43,7 +43,7 @@ export function SearchModal({ onClose }: Props) {
           title: p.title,
           subtitle: p.first_line || p.status,
           icon: <FolderOpen size={16} />,
-          action: () => { openProject(p.folder_name, "view"); onClose(); },
+          action: () => { openProject(p.folder_name, "doc"); onClose(); },
         });
       });
       items.push({
@@ -57,7 +57,7 @@ export function SearchModal({ onClose }: Props) {
           if (name?.trim() && vaultPath) {
             const p = await ipc.createProject(vaultPath, name.trim());
             addProject(p);
-            openProject(p.folder_name, "editor");
+            openProject(p.folder_name, "edit");
           }
           onClose();
         },
@@ -74,7 +74,7 @@ export function SearchModal({ onClose }: Props) {
         title: r.title as string,
         subtitle: r.first_line as string,
         icon: <FolderOpen size={16} />,
-        action: () => { openProject(r.folder_name as string, "view"); onClose(); },
+        action: () => { openProject(r.folder_name as string, "doc"); onClose(); },
       });
     });
 
@@ -109,7 +109,7 @@ export function SearchModal({ onClose }: Props) {
           if (name?.trim() && vaultPath) {
             const p = await ipc.createProject(vaultPath, name.trim());
             addProject(p);
-            openProject(p.folder_name, "editor");
+            openProject(p.folder_name, "edit");
           }
           onClose();
         },

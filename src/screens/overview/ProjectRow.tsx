@@ -14,7 +14,7 @@ export const ProjectRow = memo(function ProjectRow({ project }: Props) {
   const thumbnail = useFileUrl(vaultPath, project.folder_name, project.featured[0] || null);
 
   return (
-    <div className="project-row" onClick={() => openProject(project.folder_name, "view")}>
+    <div className="project-row" onClick={() => openProject(project.folder_name, "doc")}>
       <div className="thumb">
         {thumbnail ? (
           <img src={thumbnail} alt="" />

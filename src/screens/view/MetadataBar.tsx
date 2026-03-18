@@ -42,7 +42,7 @@ export function MetadataBar({ status, tags, date, updated, links, urls = [] }: P
         return (
           <button
             key={link}
-            onClick={() => target && openProject(folderName, "view")}
+            onClick={() => target && openProject(folderName, "doc")}
             className="link-pill"
             style={!target ? { background: "var(--status-neutral-bg)", color: "var(--status-draft-fg)" } : undefined}
           >

@@ -129,7 +129,7 @@ export function GraphView() {
       .join("g")
       .attr("cursor", "pointer")
       .attr("opacity", (d) => d.dimmed ? 0.3 : 1)
-      .on("click", (_event, d) => openProject(d.id, "view"))
+      .on("click", (_event, d) => openProject(d.id, "doc"))
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       .call(d3.drag<any, Node>()
         .on("start", (event, d) => {
