@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { search, buildSearchIndex } from "../../search";
+import { search } from "../../search";
 import { useAppStore } from "../../store";
 import { StatusBadge } from "../../components/StatusBadge";
 
@@ -10,12 +10,7 @@ interface Props {
 export function SearchModal({ onClose }: Props) {
   const [query, setQuery] = useState("");
   const [selectedIdx, setSelectedIdx] = useState(0);
-  const projects = useAppStore((s) => s.projects);
   const openProject = useAppStore((s) => s.openProject);
-
-  useEffect(() => {
-    buildSearchIndex(projects);
-  }, [projects]);
 
   const results = query.trim() ? search(query) : [];
 

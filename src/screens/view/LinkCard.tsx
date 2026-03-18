@@ -1,19 +1,22 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, memo } from "react";
 import * as ipc from "../../ipc";
 import type { LinkMeta } from "../../types";
+
+const metaCache = new Map<string, LinkMeta>();
 
 interface Props {
   url: string;
 }
 
-export function LinkCard({ url }: Props) {
-  const [meta, setMeta] = useState<LinkMeta | null>(null);
-  const [loading, setLoading] = useState(true);
+export const LinkCard = memo(function LinkCard({ url }: Props) {
+  const [meta, setMeta] = useState<LinkMeta | null>(metaCache.get(url) || null);
+  const [loading, setLoading] = useState(!metaCache.has(url));
   const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
+    if (metaCache.has(url)) { setMeta(metaCache.get(url)!); setLoading(false); return; }
     ipc.fetchLinkMeta(url)
-      .then(setMeta)
+      .then((m) => { metaCache.set(url, m); setMeta(m); })
       .catch(console.error)
       .finally(() => setLoading(false));
   }, [url]);
@@ -102,4 +105,4 @@ export function LinkCard({ url }: Props) {
       </div>
     </div>
   );
-}
+});

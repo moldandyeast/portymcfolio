@@ -58,7 +58,7 @@ export function Editor() {
   function handleBodyChange(newBody: string) {
     setBody(newBody);
     if (saveTimer.current) clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => save(fmRef.current, newBody), 300);
+    saveTimer.current = setTimeout(() => save(fmRef.current, newBody), 1000);
   }
 
   function handleFrontmatterChange(fm: Record<string, unknown>) {

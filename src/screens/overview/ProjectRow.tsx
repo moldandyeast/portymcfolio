@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { StatusBadge } from "../../components/StatusBadge";
 import { useAppStore } from "../../store";
 import { useFileUrl } from "../../hooks/useFileUrl";
@@ -7,7 +8,7 @@ interface Props {
   project: Project;
 }
 
-export function ProjectRow({ project }: Props) {
+export const ProjectRow = memo(function ProjectRow({ project }: Props) {
   const vaultPath = useAppStore((s) => s.vaultPath)!;
   const openProject = useAppStore((s) => s.openProject);
   const thumbnail = useFileUrl(vaultPath, project.folder_name, project.featured[0] || null);
@@ -39,7 +40,7 @@ export function ProjectRow({ project }: Props) {
       <span className="date">{formatDate(project.updated || project.date)}</span>
     </div>
   );
-}
+});
 
 function hashCode(s: string): number {
   let hash = 0;

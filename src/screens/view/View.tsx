@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
 import { parse } from "yaml";
 import { marked } from "marked";
+import { convertFileSrc } from "@tauri-apps/api/core";
 import { useAppStore } from "../../store";
 import * as ipc from "../../ipc";
-import { getFileUrl } from "../../hooks/useFileUrl";
 import { MetadataBar } from "./MetadataBar";
 import { BacklinksSection } from "./BacklinksSection";
 import { LinkCard } from "./LinkCard";
@@ -22,38 +22,38 @@ function parseFrontmatter(content: string): { frontmatter: Record<string, unknow
   catch { return { frontmatter: {}, body: content }; }
 }
 
-async function renderMarkdown(md: string, fileUrls: Map<string, string>): Promise<string> {
-  // Pre-process: resolve local file references
-  let processed = md;
+function resolveUrl(filename: string, vaultPath: string, projectName: string): string {
+  return convertFileSrc(`${vaultPath}/${projectName}/${filename}`);
+}
 
-  // Convert video links [▶ file.mov](file.mov) to <video> tags
-  processed = processed.replace(/\[▶\s*([^\]]+)\]\(([^)]+)\)/g, (_m, _text, src) => {
-    const url = fileUrls.get(src) || "";
-    if (url) return `<video src="${url}" controls style="width:100%;border-radius:8px;margin:16px 0;background:#111"></video>`;
-    return `<em>[Video: ${src}]</em>`;
+function preprocessMarkdown(md: string, vaultPath: string, projectName: string): string {
+  let out = md;
+
+  // Video links → <video> tags
+  out = out.replace(/\[▶\s*([^\]]+)\]\(([^)]+)\)/g, (_m, _text, src) => {
+    if (src.startsWith("http")) return `<video src="${src}" controls style="width:100%;border-radius:8px;margin:16px 0;background:#111"></video>`;
+    const url = resolveUrl(src, vaultPath, projectName);
+    return `<video src="${url}" controls style="width:100%;border-radius:8px;margin:16px 0;background:#111"></video>`;
   });
 
-  // Convert file links [📎 file.pdf](file.pdf) to styled links
-  processed = processed.replace(/\[📎\s*([^\]]+)\]\(([^)]+)\)/g, (_m, text, _src) => {
+  // File attachment links → styled chips
+  out = out.replace(/\[📎\s*([^\]]+)\]\(([^)]+)\)/g, (_m, text) => {
     return `<span style="display:inline-flex;align-items:center;gap:4px;padding:4px 12px;background:#252525;border-radius:6px;font-size:12px;color:#aaa">📎 ${text}</span>`;
   });
 
-  // Resolve image paths to data URLs
-  processed = processed.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_m, alt, src) => {
+  // Images → resolve local paths
+  out = out.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_m, alt, src) => {
     if (src.startsWith("http") || src.startsWith("data:")) return _m;
-    const url = fileUrls.get(src);
-    if (url) return `![${alt}](${url})`;
-    return `![${alt || src}](${src})`;
+    const url = resolveUrl(src, vaultPath, projectName);
+    return `![${alt}](${url})`;
   });
 
-  // Convert project links to clickable spans
-  processed = processed.replace(/\[([^\]]+)\]\(\.\.\/([^)]+)\)/g, (_m, text, folder) => {
+  // Project links → clickable spans (before marked processes them)
+  out = out.replace(/\[([^\]]+)\]\(\.\.\/([^)]+)\)/g, (_m, text, folder) => {
     return `<span class="project-link" data-folder="${folder}">${text}</span>`;
   });
 
-  // Use marked for proper markdown rendering
-  const html = await marked.parse(processed, { breaks: true });
-  return html;
+  return out;
 }
 
 export function View() {
@@ -68,10 +68,8 @@ export function View() {
   const [loaded, setLoaded] = useState(false);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [tab, setTab] = useState<ViewTab>("document");
-  const [fileUrls, setFileUrls] = useState<Map<string, string>>(new Map());
   const [renderedHtml, setRenderedHtml] = useState("");
 
-  // Load readme
   useEffect(() => {
     ipc.readReadme(vaultPath, currentProject).then((content) => {
       const { frontmatter: fm, body: b } = parseFrontmatter(content);
@@ -81,43 +79,17 @@ export function View() {
     }).catch(console.error);
   }, [vaultPath, currentProject]);
 
-  // Load file data URLs
+  // Render markdown
   useEffect(() => {
     if (!loaded) return;
-    const featured = (frontmatter.featured as string[]) || [];
-
-    // Extract all file references from body
-    const refs: string[] = [];
-    const imgRe = /!\[[^\]]*\]\(([^)]+)\)/g;
-    const vidRe = /\[▶\s*[^\]]+\]\(([^)]+)\)/g;
-    const fileRe = /\[📎\s*[^\]]+\]\(([^)]+)\)/g;
-    let m;
-    for (const re of [imgRe, vidRe, fileRe]) {
-      while ((m = re.exec(body)) !== null) {
-        if (!m[1].startsWith("http")) refs.push(m[1]);
-      }
+    const processed = preprocessMarkdown(body, vaultPath, currentProject);
+    const result = marked.parse(processed, { breaks: true });
+    if (result instanceof Promise) {
+      result.then(setRenderedHtml);
+    } else {
+      setRenderedHtml(result);
     }
-
-    const allFiles = [...new Set([...featured, ...refs])];
-    if (allFiles.length === 0) { setFileUrls(new Map()); return; }
-
-    Promise.all(
-      allFiles.map(async (name) => {
-        try { return [name, await getFileUrl(vaultPath, currentProject, name)] as [string, string]; }
-        catch { return null; }
-      })
-    ).then((results) => {
-      const map = new Map<string, string>();
-      results.forEach((r) => { if (r) map.set(r[0], r[1]); });
-      setFileUrls(map);
-    });
-  }, [loaded, body, frontmatter, vaultPath, currentProject]);
-
-  // Render markdown when body or fileUrls change
-  useEffect(() => {
-    if (!body && !loaded) return;
-    renderMarkdown(body, fileUrls).then(setRenderedHtml);
-  }, [body, fileUrls, loaded]);
+  }, [body, loaded, vaultPath, currentProject]);
 
   // Project link clicks
   useEffect(() => {
@@ -141,9 +113,14 @@ export function View() {
 
   const galleryItems = featured.map((name) => {
     const ext = name.split(".").pop()?.toLowerCase() || "";
-    return { name, ext, isImage: IMAGE_EXTS.has(ext), isVideo: VIDEO_EXTS.has(ext), src: fileUrls.get(name) || "" };
+    return {
+      name, ext,
+      isImage: IMAGE_EXTS.has(ext),
+      isVideo: VIDEO_EXTS.has(ext),
+      src: resolveUrl(name, vaultPath, currentProject),
+    };
   });
-  const imageItems = galleryItems.filter((i) => i.isImage && i.src);
+  const imageItems = galleryItems.filter((i) => i.isImage);
   const imageSrcs = imageItems.map((i) => i.src);
   const hasGallery = galleryItems.length > 0 || featuredUrls.length > 0;
 
@@ -177,9 +154,9 @@ export function View() {
               <div className={`gallery ${galleryItems.length === 1 ? "cols-1" : galleryItems.length === 2 ? "cols-2" : "cols-3"}`}>
                 {galleryItems.map((item) => (
                   <div key={item.name} className="item">
-                    {item.isImage && item.src ? (
-                      <img src={item.src} alt={item.name} onClick={() => setLightboxIdx(imageItems.indexOf(item))} />
-                    ) : item.isVideo && item.src ? (
+                    {item.isImage ? (
+                      <img src={item.src} alt={item.name} loading="lazy" onClick={() => setLightboxIdx(imageItems.indexOf(item))} />
+                    ) : item.isVideo ? (
                       <video src={item.src} controls style={{ width: "100%", height: 240, background: "#111" }} />
                     ) : (
                       <div style={{ height: 240, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8 }}>
@@ -201,21 +178,13 @@ export function View() {
         ) : (
           <div className="view-content" dangerouslySetInnerHTML={{ __html: renderedHtml }} />
         )}
-
         {tab === "document" && (
-          <div className="view-content">
-            <BacklinksSection projectName={currentProject} />
-          </div>
+          <div className="view-content"><BacklinksSection projectName={currentProject} /></div>
         )}
       </div>
 
       {lightboxIdx !== null && (
-        <ImageLightbox
-          images={imageSrcs}
-          currentIndex={lightboxIdx}
-          onClose={() => setLightboxIdx(null)}
-          onNavigate={setLightboxIdx}
-        />
+        <ImageLightbox images={imageSrcs} currentIndex={lightboxIdx} onClose={() => setLightboxIdx(null)} onNavigate={setLightboxIdx} />
       )}
     </div>
   );

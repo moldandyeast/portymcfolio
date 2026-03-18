@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { FileIcon } from "../../components/FileIcon";
 import { useFileUrl } from "../../hooks/useFileUrl";
 import type { FileEntry } from "../../types";
@@ -14,7 +15,7 @@ interface Props {
   onInsert?: () => void;
 }
 
-export function FileCard({ file, vaultPath, projectName, isFeatured, onToggleFeatured, onDelete, onInsert }: Props) {
+export const FileCard = memo(function FileCard({ file, vaultPath, projectName, isFeatured, onToggleFeatured, onDelete, onInsert }: Props) {
   const url = useFileUrl(vaultPath, projectName, (file.is_image || VIDEO_EXTS.has(file.extension.toLowerCase())) ? file.name : null);
   const isVideo = VIDEO_EXTS.has(file.extension.toLowerCase());
 
@@ -55,4 +56,4 @@ export function FileCard({ file, vaultPath, projectName, isFeatured, onToggleFea
       </button>
     </div>
   );
-}
+});
