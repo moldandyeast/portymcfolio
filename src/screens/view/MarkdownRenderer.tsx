@@ -6,6 +6,7 @@ import rehypeReact from "rehype-react";
 import { createElement, Fragment } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { useAppStore } from "../../store";
+import { LinkCard } from "./LinkCard";
 
 interface Props {
   markdown: string;
@@ -34,6 +35,13 @@ function ProjectLink({ href, children }: { href?: string; children?: React.React
         {isBroken && " ⚠"}
       </button>
     );
+  }
+
+  // If the link text IS the URL (standalone link), render as a rich card
+  const childText = typeof children === "string" ? children :
+    Array.isArray(children) ? children.join("") : "";
+  if (href?.startsWith("http") && (childText === href || childText === "")) {
+    return <LinkCard url={href} />;
   }
 
   return (
