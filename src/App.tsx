@@ -102,6 +102,9 @@ function App() {
     });
   }, []);
 
+  const searchOpen = useAppStore((s) => s.searchOpen);
+  const setSearchOpen = useAppStore((s) => s.setSearchOpen);
+
   // No vault selected — welcome screen
   if (!vaultPath) {
     return (
@@ -124,9 +127,6 @@ function App() {
       </div>
     );
   }
-
-  const searchOpen = useAppStore((s) => s.searchOpen);
-  const setSearchOpen = useAppStore((s) => s.setSearchOpen);
 
   // Vault loaded — render screens
   let content;
