@@ -1,6 +1,6 @@
-import { convertFileSrc } from "@tauri-apps/api/core";
 import { StatusBadge } from "../../components/StatusBadge";
 import { useAppStore } from "../../store";
+import { useFileUrl } from "../../hooks/useFileUrl";
 import type { Project } from "../../types";
 
 interface Props {
@@ -10,16 +10,13 @@ interface Props {
 export function ProjectRow({ project }: Props) {
   const vaultPath = useAppStore((s) => s.vaultPath)!;
   const openProject = useAppStore((s) => s.openProject);
-
-  const thumbnail = project.featured[0]
-    ? convertFileSrc(`${vaultPath}/${project.folder_name}/${project.featured[0]}`)
-    : null;
+  const thumbnail = useFileUrl(vaultPath, project.folder_name, project.featured[0] || null);
 
   return (
     <div className="project-row" onClick={() => openProject(project.folder_name, "view")}>
       <div className="thumb">
         {thumbnail ? (
-          <img src={thumbnail} alt="" loading="lazy" />
+          <img src={thumbnail} alt="" />
         ) : (
           <div
             style={{
@@ -52,7 +49,6 @@ function hashCode(s: string): number {
 
 function formatDate(date: string | null): string {
   if (!date) return "";
-  try {
-    return new Date(date).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  } catch { return date; }
+  try { return new Date(date).toLocaleDateString("en-US", { month: "short", day: "numeric" }); }
+  catch { return date; }
 }

@@ -1,12 +1,10 @@
 import { useState, useEffect, useCallback } from "react";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
-import { convertFileSrc } from "@tauri-apps/api/core";
-import { FileIcon } from "../../components/FileIcon";
+import { FileCard } from "./FileCard";
 import * as ipc from "../../ipc";
 import type { FileEntry } from "../../types";
 
 type Tab = "files" | "urls";
-const VIDEO_EXTS = new Set(["mp4", "mov", "webm"]);
 
 interface Props {
   vaultPath: string;
@@ -66,7 +64,6 @@ export function FilePanel({
 
   return (
     <div className="file-panel">
-      {/* Tabs */}
       <div style={{ display: "flex", borderBottom: "1px solid #2a2a2a", flexShrink: 0 }}>
         <button onClick={() => setTab("files")} style={tabStyle(tab === "files")}>
           Files ({files.length})
@@ -76,73 +73,28 @@ export function FilePanel({
         </button>
       </div>
 
-      {/* Files tab */}
       {tab === "files" && (
         <>
           <div className={`dropzone ${dragging ? "active" : ""}`}>
             {dragging ? "Release to add" : "Drag files here"}
           </div>
           <div className="grid">
-            {files.map((file) => {
-              const isFeat = featured.includes(file.name);
-              const src = convertFileSrc(`${vaultPath}/${projectName}/${file.name}`);
-              const isVideo = VIDEO_EXTS.has(file.extension.toLowerCase());
-              return (
-                <div
-                  key={file.name}
-                  className={`file-card ${isFeat ? "featured" : ""}`}
-                  onContextMenu={(e) => { e.preventDefault(); if (window.confirm(`Delete ${file.name}?`)) ipc.deleteFile(vaultPath, projectName, file.name).then(loadFiles); }}
-                  draggable
-                  onDragStart={(e) => {
-                    e.dataTransfer.setData("text/plain", `![${file.name}](${file.name})`);
-                    e.dataTransfer.setData("application/x-designvault-file", file.name);
-                  }}
-                >
-                  <div className="preview">
-                    {file.is_image ? (
-                      <img src={src} alt={file.name} loading="lazy" draggable={false} />
-                    ) : isVideo ? (
-                      <video src={src} style={{ width: "100%", height: "100%", objectFit: "cover" }} muted />
-                    ) : (
-                      <FileIcon extension={file.extension} />
-                    )}
-                  </div>
-                  <div className="name">{file.name}</div>
-                  {/* Insert into doc */}
-                  {onInsertFile && (
-                    <button
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        console.log("Insert button clicked for:", file.name);
-                        onInsertFile(file.name);
-                      }}
-                      title="Insert into document"
-                      style={{
-                        position: "absolute", top: 2, left: 2, width: 20, height: 20,
-                        borderRadius: 4, border: "none", fontSize: 11, cursor: "pointer",
-                        display: "flex", alignItems: "center", justifyContent: "center",
-                        background: "#4a9eff", color: "#fff", zIndex: 10,
-                        pointerEvents: "auto",
-                      }}
-                    >
-                      +
-                    </button>
-                  )}
-                  <button
-                    className={`star ${isFeat ? "on" : "off"}`}
-                    onClick={(e) => { e.stopPropagation(); onToggleFeatured(file.name); }}
-                  >
-                    ★
-                  </button>
-                </div>
-              );
-            })}
+            {files.map((file) => (
+              <FileCard
+                key={file.name}
+                file={file}
+                vaultPath={vaultPath}
+                projectName={projectName}
+                isFeatured={featured.includes(file.name)}
+                onToggleFeatured={() => onToggleFeatured(file.name)}
+                onDelete={() => ipc.deleteFile(vaultPath, projectName, file.name).then(loadFiles)}
+                onInsert={onInsertFile ? () => onInsertFile(file.name) : undefined}
+              />
+            ))}
           </div>
         </>
       )}
 
-      {/* URLs tab */}
       {tab === "urls" && (
         <div style={{ flex: 1, overflow: "auto", padding: 8 }}>
           <div style={{ marginBottom: 8 }}>

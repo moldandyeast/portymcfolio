@@ -25,6 +25,7 @@ pub fn run() {
             commands::delete_file,
             commands::copy_files_to_project,
             commands::open_in_finder,
+            commands::read_file_base64,
             commands::fetch_link_meta,
             watcher::subscribe_watcher,
         ])

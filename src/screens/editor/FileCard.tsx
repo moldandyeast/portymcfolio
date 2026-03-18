@@ -1,9 +1,8 @@
-import { convertFileSrc } from "@tauri-apps/api/core";
 import { FileIcon } from "../../components/FileIcon";
+import { useFileUrl } from "../../hooks/useFileUrl";
 import type { FileEntry } from "../../types";
 
 const VIDEO_EXTS = new Set(["mp4", "mov", "webm"]);
-const PDF_EXTS = new Set(["pdf"]);
 
 interface Props {
   file: FileEntry;
@@ -12,37 +11,42 @@ interface Props {
   isFeatured: boolean;
   onToggleFeatured: () => void;
   onDelete: () => void;
+  onInsert?: () => void;
 }
 
-export function FileCard({ file, vaultPath, projectName, isFeatured, onToggleFeatured, onDelete }: Props) {
-  const filePath = `${vaultPath}/${projectName}/${file.name}`;
-  const src = convertFileSrc(filePath);
-  const ext = file.extension.toLowerCase();
-  const isVideo = VIDEO_EXTS.has(ext);
-  const isPdf = PDF_EXTS.has(ext);
+export function FileCard({ file, vaultPath, projectName, isFeatured, onToggleFeatured, onDelete, onInsert }: Props) {
+  const url = useFileUrl(vaultPath, projectName, (file.is_image || VIDEO_EXTS.has(file.extension.toLowerCase())) ? file.name : null);
+  const isVideo = VIDEO_EXTS.has(file.extension.toLowerCase());
 
   return (
     <div
       className={`file-card ${isFeatured ? "featured" : ""}`}
-      onContextMenu={(e) => {
-        e.preventDefault();
-        if (window.confirm(`Delete ${file.name}?`)) onDelete();
-      }}
+      onContextMenu={(e) => { e.preventDefault(); if (window.confirm(`Delete ${file.name}?`)) onDelete(); }}
     >
       <div className="preview">
-        {file.is_image ? (
-          <img src={src} alt={file.name} loading="lazy" />
-        ) : isVideo ? (
-          <video src={src} style={{ width: "100%", height: "100%", objectFit: "cover" }} muted />
-        ) : isPdf ? (
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", height: "100%", background: "#2a2020" }}>
-            <span style={{ fontSize: 20 }}>📄</span>
-          </div>
+        {file.is_image && url ? (
+          <img src={url} alt={file.name} />
+        ) : isVideo && url ? (
+          <video src={url} style={{ width: "100%", height: "100%", objectFit: "cover" }} muted />
         ) : (
           <FileIcon extension={file.extension} />
         )}
       </div>
       <div className="name">{file.name}</div>
+      {onInsert && (
+        <button
+          onClick={(e) => { e.preventDefault(); e.stopPropagation(); onInsert(); }}
+          title="Insert into document"
+          style={{
+            position: "absolute", top: 2, left: 2, width: 20, height: 20,
+            borderRadius: 4, border: "none", fontSize: 11, cursor: "pointer",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            background: "#4a9eff", color: "#fff", zIndex: 10,
+          }}
+        >
+          +
+        </button>
+      )}
       <button
         className={`star ${isFeatured ? "on" : "off"}`}
         onClick={(e) => { e.stopPropagation(); onToggleFeatured(); }}

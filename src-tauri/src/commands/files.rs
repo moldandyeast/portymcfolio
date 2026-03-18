@@ -1,6 +1,7 @@
 use std::fs;
 use std::path::Path;
 
+use base64::Engine;
 use crate::index;
 use crate::types::FileEntry;
 
@@ -109,4 +110,43 @@ pub fn open_in_finder(path: String) -> Result<(), String> {
         .spawn()
         .map_err(|e| format!("Failed to open in Finder: {}", e))?;
     Ok(())
+}
+
+#[tauri::command]
+pub fn read_file_base64(
+    vault_path: String,
+    project_name: String,
+    filename: String,
+) -> Result<String, String> {
+    let file_path = Path::new(&vault_path)
+        .join(&project_name)
+        .join(&filename);
+
+    if !file_path.exists() {
+        return Err(format!("File '{}' does not exist", filename));
+    }
+
+    let data = fs::read(&file_path)
+        .map_err(|e| format!("Failed to read file: {}", e))?;
+
+    let ext = file_path
+        .extension()
+        .map(|e| e.to_string_lossy().to_lowercase())
+        .unwrap_or_default();
+
+    let mime = match ext.as_str() {
+        "png" => "image/png",
+        "jpg" | "jpeg" => "image/jpeg",
+        "gif" => "image/gif",
+        "svg" => "image/svg+xml",
+        "webp" => "image/webp",
+        "mp4" => "video/mp4",
+        "mov" => "video/quicktime",
+        "webm" => "video/webm",
+        "pdf" => "application/pdf",
+        _ => "application/octet-stream",
+    };
+
+    let b64 = base64::engine::general_purpose::STANDARD.encode(&data);
+    Ok(format!("data:{};base64,{}", mime, b64))
 }

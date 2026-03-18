@@ -6,7 +6,7 @@ import Image from "@tiptap/extension-image";
 import Link from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
 import { Markdown } from "tiptap-markdown";
-import { convertFileSrc } from "@tauri-apps/api/core";
+import { getFileUrl } from "../../hooks/useFileUrl";
 import { EditorToolbar } from "./EditorToolbar";
 
 interface Props {
@@ -17,26 +17,52 @@ interface Props {
 }
 
 export interface EditorHandle {
-  insertFile: (filename: string) => void;
+  insertFile: (filename: string) => Promise<void> | void;
   getEditor: () => Editor | null;
 }
 
-// Match both asset:// and https://asset.localhost/ URL formats
-const ASSET_URL_RE = /!\[([^\]]*)\]\(((?:asset:\/\/localhost|https?:\/\/asset\.localhost)[^)]+)\)/g;
+// Data URLs start with data: — strip them back to filenames when saving
+const DATA_URL_RE = /!\[([^\]]*)\]\((data:[^)]+)\)/g;
 
-function resolveImagePaths(md: string, vaultPath: string, projectName: string): string {
-  return md.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_match, alt, src) => {
-    if (src.startsWith("http") || src.startsWith("asset:") || src.startsWith("blob:")) return _match;
-    const resolved = convertFileSrc(`${vaultPath}/${projectName}/${src}`);
-    return `![${alt}](${resolved})`;
+// We store a mapping of filename -> data URL for the editor session
+const resolvedUrls = new Map<string, string>();
+
+async function resolveImagePathsAsync(md: string, vaultPath: string, projectName: string): Promise<string> {
+  const imgRe = /!\[([^\]]*)\]\(([^)]+)\)/g;
+  const filenames: string[] = [];
+  let match;
+  while ((match = imgRe.exec(md)) !== null) {
+    const src = match[2];
+    if (!src.startsWith("http") && !src.startsWith("data:") && !src.startsWith("blob:")) {
+      filenames.push(src);
+    }
+  }
+
+  // Load all file URLs
+  await Promise.all(
+    filenames.map(async (name) => {
+      if (!resolvedUrls.has(name)) {
+        try {
+          const url = await getFileUrl(vaultPath, projectName, name);
+          resolvedUrls.set(name, url);
+        } catch { /* ignore */ }
+      }
+    })
+  );
+
+  return md.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_m, alt, src) => {
+    if (src.startsWith("http") || src.startsWith("data:") || src.startsWith("blob:")) return _m;
+    const resolved = resolvedUrls.get(src);
+    return resolved ? `![${alt}](${resolved})` : _m;
   });
 }
 
 function unresolveImagePaths(md: string): string {
-  return md.replace(ASSET_URL_RE, (_match, alt, src) => {
-    const parts = src.split("/");
-    const filename = decodeURIComponent(parts[parts.length - 1]);
-    return `![${alt}](${filename})`;
+  // Find data URLs and map them back to filenames
+  return md.replace(DATA_URL_RE, (_match, alt, _src) => {
+    // The alt text is the filename
+    const filename = alt || "image";
+    return `![${filename}](${filename})`;
   });
 }
 
@@ -87,7 +113,7 @@ export const MarkdownEditor = forwardRef<EditorHandle, Props>(function MarkdownE
         transformCopiedText: true,
       }),
     ],
-    content: resolveImagePaths(value, vaultPath, projectName),
+    content: value, // will be resolved async in useEffect
     editorProps: {
       attributes: { class: "tiptap-editor" },
     },
@@ -102,7 +128,7 @@ export const MarkdownEditor = forwardRef<EditorHandle, Props>(function MarkdownE
 
   // Expose insert method to parent
   useImperativeHandle(ref, () => ({
-    insertFile(filename: string) {
+    async insertFile(filename: string) {
       if (!editor || !editorReady.current) {
         console.warn("Editor not ready, cannot insert file:", filename);
         return;
@@ -112,28 +138,36 @@ export const MarkdownEditor = forwardRef<EditorHandle, Props>(function MarkdownE
       const isImage = ["png", "jpg", "jpeg", "gif", "svg", "webp"].includes(ext);
 
       if (isImage) {
-        const src = convertFileSrc(`${vaultPath}/${projectName}/${filename}`);
-        console.log("Inserting image:", { filename, src });
-        editor.chain().focus().setImage({ src, alt: filename }).run();
+        try {
+          const src = await getFileUrl(vaultPath, projectName, filename);
+          resolvedUrls.set(filename, src);
+          console.log("Inserting image:", filename);
+          editor.chain().focus().setImage({ src, alt: filename }).run();
+        } catch (err) {
+          console.error("Failed to load image for insert:", err);
+          editor.chain().focus().insertContent(`![${filename}](${filename})`).run();
+        }
       } else {
         const isVideo = ["mp4", "mov", "webm"].includes(ext);
         const prefix = isVideo ? "▶" : "📎";
-        console.log("Inserting file link:", filename);
-        editor.chain().focus().insertContent(`\n[${prefix} ${filename}](${filename})\n`).run();
+        editor.chain().focus().insertContent(`[${prefix} ${filename}](${filename})`).run();
       }
     },
     getEditor() { return editor; },
   }), [editor, vaultPath, projectName]);
 
-  // Sync external value changes
+  // Resolve images on mount and when value changes externally
   useEffect(() => {
     if (!editor || !editorReady.current) return;
-    const current = unresolveImagePaths(getMarkdownSafe(editor));
-    if (current !== value) {
-      isExternalUpdate.current = true;
-      editor.commands.setContent(resolveImagePaths(value, vaultPath, projectName));
-      isExternalUpdate.current = false;
-    }
+
+    resolveImagePathsAsync(value, vaultPath, projectName).then((resolved) => {
+      const current = unresolveImagePaths(getMarkdownSafe(editor));
+      if (current !== value) {
+        isExternalUpdate.current = true;
+        editor.commands.setContent(resolved);
+        isExternalUpdate.current = false;
+      }
+    });
   }, [value, editor, vaultPath, projectName]);
 
   return (
