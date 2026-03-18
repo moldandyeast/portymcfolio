@@ -50,26 +50,28 @@ export function Editor() {
     }).catch(console.error);
   }, [vaultPath, currentProject]);
 
-  const updateProject = useAppStore((s) => s.updateProject);
+  const projectRef = useRef(project);
+  projectRef.current = project;
 
   const save = useCallback((fm: Record<string, unknown>, b: string) => {
     const content = serializeReadme(fm, b);
     ipc.writeReadme(vaultPath, currentProject, content).catch(console.error);
 
     // Update store so search index stays current
-    if (project) {
-      updateProject({
-        ...project,
-        title: (fm.title as string) || project.title,
-        status: (fm.status as string) || project.status,
-        tags: (fm.tags as string[]) || project.tags,
-        links: (fm.links as string[]) || project.links,
-        featured: (fm.featured as string[]) || project.featured,
+    const p = projectRef.current;
+    if (p) {
+      useAppStore.getState().updateProject({
+        ...p,
+        title: (fm.title as string) || p.title,
+        status: (fm.status as string) || p.status,
+        tags: (fm.tags as string[]) || p.tags,
+        links: (fm.links as string[]) || p.links,
+        featured: (fm.featured as string[]) || p.featured,
         body: b,
         first_line: b.split("\n").find((l) => l.trim()) || "",
       });
     }
-  }, [vaultPath, currentProject, project, updateProject]);
+  }, [vaultPath, currentProject]);
 
   function handleBodyChange(newBody: string) {
     setBody(newBody);
