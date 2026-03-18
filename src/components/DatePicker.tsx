@@ -139,9 +139,12 @@ export function DatePicker({ value, onChange }: Props) {
 
   return (
     <div ref={ref} style={{ position: "relative" }}>
-      <button className="date-display" onClick={() => setOpen(!open)}>
-        {value ? formatDateDisplay(value) : <span style={{ color: "var(--text-muted)" }}>Set date...</span>}
-      </button>
+      <div className="input-clearable">
+        <button className="date-display" onClick={() => setOpen(!open)}>
+          {value ? formatDateDisplay(value) : <span style={{ color: "var(--text-muted)" }}>Set date...</span>}
+        </button>
+        {value && <button className="input-clear" onClick={() => { setStart(""); setEnd(""); onChange(""); }}>×</button>}
+      </div>
 
       {open && (
         <div className="date-dropdown">
@@ -221,7 +224,6 @@ export function DatePicker({ value, onChange }: Props) {
             <button onClick={() => { setStart(today()); setMode("date"); commit("date", today(), ""); setOpen(false); }}>Today</button>
             <button onClick={() => { setStart(thisMonth()); setMode("month"); commit("month", thisMonth(), ""); setOpen(false); }}>This month</button>
             <button onClick={() => { setStart(thisYear()); setMode("year"); commit("year", thisYear(), ""); setOpen(false); }}>This year</button>
-            {value && <button onClick={() => { setStart(""); setEnd(""); onChange(""); setOpen(false); }}>Clear</button>}
           </div>
         </div>
       )}

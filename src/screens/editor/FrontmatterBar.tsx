@@ -57,12 +57,15 @@ export function FrontmatterBar({ frontmatter, onChange }: Props) {
       {/* Title */}
       <div className="meta-field">
         <label className="meta-label">Title</label>
-        <input
-          className="meta-input"
-          value={title}
-          onChange={(e) => onChange({ ...frontmatter, title: e.target.value })}
-          placeholder="Project title"
-        />
+        <div className="input-clearable">
+          <input
+            className="meta-input"
+            value={title}
+            onChange={(e) => onChange({ ...frontmatter, title: e.target.value })}
+            placeholder="Project title"
+          />
+          {title && <button className="input-clear" onClick={() => onChange({ ...frontmatter, title: "" })}>×</button>}
+        </div>
       </div>
 
       {/* Date */}

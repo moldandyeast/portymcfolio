@@ -1249,6 +1249,35 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 }
 .date-quick button:hover { background: var(--hover); color: var(--text-secondary); }
 
+/* ── Clearable Input ── */
+.input-clearable {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.input-clearable .meta-input,
+.input-clearable .date-display {
+  flex: 1;
+  padding-right: 24px;
+}
+.input-clear {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.846rem;
+  padding: 2px 4px;
+  line-height: 1;
+  border-radius: 3px;
+  opacity: 0.4;
+  transition: opacity 0.12s;
+}
+.input-clear:hover { opacity: 0.8; }
+
 /* ── Meta Sidebar ── */
 .meta-sidebar {
   width: 240px;
