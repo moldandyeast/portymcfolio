@@ -1145,14 +1145,14 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   position: absolute;
   top: 100%;
   left: 0;
-  right: 0;
+  width: 220px;
   margin-top: 4px;
   background: var(--bg-raised);
   border: 1px solid var(--border-light);
   border-radius: 6px;
   box-shadow: 0 8px 24px rgba(0,0,0,0.4);
   z-index: 50;
-  overflow: hidden;
+  overflow: visible;
 }
 .date-modes {
   display: flex;
@@ -1230,14 +1230,14 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 .cal-year.selected { background: var(--accent); color: var(--bg); }
 .date-quick {
   display: flex;
-  gap: 2px;
-  padding: 6px 8px;
+  gap: 1px;
+  padding: 4px 8px 6px;
   border-top: 1px solid var(--border);
 }
 .date-quick button {
   flex: 1;
-  padding: 4px 0;
-  font-size: 0.692rem;
+  padding: 3px 0;
+  font-size: 0.615rem;
   font-family: inherit;
   background: none;
   border: none;
@@ -1245,6 +1245,8 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   cursor: pointer;
   border-radius: 3px;
   transition: all 0.12s;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
 }
 .date-quick button:hover { background: var(--hover); color: var(--text-secondary); }
 
