@@ -29,6 +29,27 @@ function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Global keyboard shortcuts
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      // Cmd+E: toggle edit/view
+      if ((e.metaKey || e.ctrlKey) && e.key === "e" && currentProject) {
+        e.preventDefault();
+        const store = useAppStore.getState();
+        if (store.screen === "editor") store.openProject(currentProject, "view");
+        else if (store.screen === "view") store.openProject(currentProject, "editor");
+      }
+      // Escape: go back
+      if (e.key === "Escape") {
+        const store = useAppStore.getState();
+        if (store.searchOpen) return; // let search handle its own escape
+        if (store.screen !== "overview") store.goHome();
+      }
+    };
+    document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
+  }, [currentProject]);
+
   // Listen for watcher events
   useEffect(() => {
     const unlisten = listen<Project>("vault:project-updated", (event) => {
