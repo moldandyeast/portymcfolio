@@ -137,17 +137,27 @@ export function DatePicker({ value, onChange }: Props) {
   const days = getCalendarDays(viewYear, viewMonth);
   const startYear = viewYear - (viewYear % 12);
 
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const [pos, setPos] = useState({ top: 0, left: 0 });
+
+  useEffect(() => {
+    if (open && btnRef.current) {
+      const r = btnRef.current.getBoundingClientRect();
+      setPos({ top: r.bottom + 4, left: Math.max(r.left, 8) });
+    }
+  }, [open]);
+
   return (
     <div ref={ref} style={{ position: "relative" }}>
       <div className="input-clearable">
-        <button className="date-display" onClick={() => setOpen(!open)}>
+        <button ref={btnRef} className="date-display" onClick={() => setOpen(!open)}>
           {value ? formatDateDisplay(value) : <span style={{ color: "var(--text-muted)" }}>Set date...</span>}
         </button>
         {value && <button className="input-clear" onClick={() => { setStart(""); setEnd(""); onChange(""); }}>×</button>}
       </div>
 
       {open && (
-        <div className="date-dropdown">
+        <div className="date-dropdown" style={{ top: pos.top, left: pos.left }}>
           {/* Mode tabs */}
           <div className="date-modes">
             {MODES.map((m) => (

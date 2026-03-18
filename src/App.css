@@ -1143,16 +1143,13 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 }
 .date-display:hover { border-color: var(--text-muted); }
 .date-dropdown {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  width: 200px;
-  margin-top: 4px;
+  position: fixed;
+  z-index: 100;
+  width: 260px;
   background: var(--bg-raised);
   border: 1px solid var(--border-light);
-  border-radius: 6px;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-  z-index: 50;
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.5);
 }
 .date-modes {
   display: flex;
@@ -1160,47 +1157,45 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 }
 .date-mode {
   flex: 1;
-  padding: 5px 0;
-  font-size: 0.615rem;
+  padding: 8px 0;
+  font-size: 0.769rem;
   font-family: inherit;
   background: none;
   border: none;
   cursor: pointer;
   color: var(--text-muted);
   transition: all 0.12s;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
   border-bottom: 2px solid transparent;
 }
 .date-mode:hover { color: var(--text-secondary); }
 .date-mode.active { color: var(--accent); border-bottom-color: var(--accent); }
 /* Calendar */
-.cal { padding: 6px; }
+.cal { padding: 10px; }
 .cal-nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 4px;
+  margin-bottom: 8px;
 }
-.cal-nav span { font-size: 0.769rem; color: var(--text); font-weight: 500; }
+.cal-nav span { font-size: 0.923rem; color: var(--text); font-weight: 500; }
 .cal-nav button {
   background: none; border: none; color: var(--text-muted); cursor: pointer;
-  font-size: 0.923rem; padding: 2px 6px; border-radius: 3px; font-family: inherit;
+  font-size: 1.154rem; padding: 4px 8px; border-radius: 4px; font-family: inherit;
 }
 .cal-nav button:hover { background: var(--hover); color: var(--text); }
 .cal-hint {
-  font-size: 0.692rem; color: var(--accent); text-align: center; margin-bottom: 4px;
+  font-size: 0.769rem; color: var(--accent); text-align: center; margin-bottom: 6px;
 }
 .cal-grid {
-  display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; text-align: center;
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center;
 }
 .cal-head {
-  font-size: 0.615rem; color: var(--text-muted); padding: 2px 0;
+  font-size: 0.692rem; color: var(--text-muted); padding: 4px 0;
   text-transform: uppercase; letter-spacing: 0.5px;
 }
 .cal-day {
-  font-size: 0.692rem; padding: 3px 0; border: none; background: none;
-  color: var(--text-secondary); cursor: pointer; border-radius: 3px;
+  font-size: 0.846rem; padding: 6px 0; border: none; background: none;
+  color: var(--text-secondary); cursor: pointer; border-radius: 4px;
   font-family: inherit; transition: all 0.1s;
 }
 .cal-day:hover { background: var(--hover); color: var(--text); }
@@ -1211,7 +1206,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
 }
 .cal-month {
-  font-size: 0.692rem; padding: 6px 0; border: none; background: none;
+  font-size: 0.846rem; padding: 10px 0; border: none; background: none;
   color: var(--text-secondary); cursor: pointer; border-radius: 4px;
   font-family: inherit; transition: all 0.1s;
 }
@@ -1221,7 +1216,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
 }
 .cal-year {
-  font-size: 0.692rem; padding: 5px 0; border: none; background: none;
+  font-size: 0.846rem; padding: 10px 0; border: none; background: none;
   color: var(--text-secondary); cursor: pointer; border-radius: 4px;
   font-family: inherit; transition: all 0.1s;
 }
@@ -1230,24 +1225,24 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 .cal-year.selected { background: var(--accent); color: var(--bg); }
 .date-quick {
   display: flex;
-  padding: 4px 8px 5px;
+  padding: 8px 10px;
   border-top: 1px solid var(--border);
-  flex-wrap: wrap;
-  gap: 2px;
+  gap: 4px;
 }
 .date-quick button {
-  padding: 2px 6px;
-  font-size: 0.615rem;
+  flex: 1;
+  padding: 5px 0;
+  font-size: 0.769rem;
   font-family: inherit;
-  background: none;
-  border: none;
-  color: var(--text-muted);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
   cursor: pointer;
-  border-radius: 3px;
+  border-radius: 4px;
   transition: all 0.12s;
   white-space: nowrap;
 }
-.date-quick button:hover { background: var(--hover); color: var(--text-secondary); }
+.date-quick button:hover { background: var(--hover); color: var(--text); border-color: var(--text-muted); }
 
 /* ── Clearable Input ── */
 .input-clearable {
