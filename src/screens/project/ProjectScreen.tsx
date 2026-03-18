@@ -179,17 +179,7 @@ export function ProjectScreen() {
             <button className={projectTab === "edit" ? "active" : ""} onClick={() => setProjectTab("edit")}>Edit</button>
           </div>
 
-          {/* Edit-only controls */}
-          {projectTab === "edit" && (
-            <>
-              <button className="btn-ghost" onClick={() => setMetaOpen(!metaOpen)} title="Toggle metadata">
-                <IconSidebarLeft size={14} />
-              </button>
-              <button className="btn-ghost" onClick={() => setPanelOpen(!panelOpen)} title="Toggle assets">
-                <IconSidebarRight size={14} />
-              </button>
-            </>
-          )}
+          {/* (sidebar toggles are now inside the panels) */}
         </div>
       </div>
 
@@ -238,7 +228,25 @@ export function ProjectScreen() {
 
       {projectTab === "edit" && (
         <div style={{ display: "flex", flex: 1, overflow: "hidden" }}>
-          {metaOpen && <FrontmatterBar frontmatter={frontmatter} onChange={handleFrontmatterChange} />}
+          {/* Left: Metadata */}
+          {metaOpen ? (
+            <div className="collapsible-panel left">
+              <div className="collapsible-header" onClick={() => setMetaOpen(false)}>
+                <span className="collapsible-title">Metadata</span>
+                <IconSidebarLeft size={12} />
+              </div>
+              <div className="collapsible-body">
+                <FrontmatterBar frontmatter={frontmatter} onChange={handleFrontmatterChange} />
+              </div>
+            </div>
+          ) : (
+            <button className="collapsed-strip left" onClick={() => setMetaOpen(true)}>
+              <IconSidebarLeft size={12} />
+              <span>Metadata</span>
+            </button>
+          )}
+
+          {/* Center: Editor */}
           <MarkdownEditor
             ref={editorRef}
             value={body}
@@ -246,18 +254,33 @@ export function ProjectScreen() {
             vaultPath={vaultPath}
             projectName={currentProject}
           />
-          {panelOpen && (
-            <FilePanel
-              vaultPath={vaultPath}
-              projectName={currentProject}
-              featured={featured}
-              urls={(frontmatter.urls as string[]) || []}
-              featuredUrls={featuredUrls}
-              onToggleFeatured={handleToggleFeatured}
-              onUrlsChange={(urls) => handleFrontmatterChange({ ...frontmatter, urls })}
-              onFeaturedUrlsChange={(fu) => handleFrontmatterChange({ ...frontmatter, featuredUrls: fu })}
-              onInsertFile={handleInsertFile}
-            />
+
+          {/* Right: Content Browser */}
+          {panelOpen ? (
+            <div className="collapsible-panel right">
+              <div className="collapsible-header" onClick={() => setPanelOpen(false)}>
+                <span className="collapsible-title">Content</span>
+                <IconSidebarRight size={12} />
+              </div>
+              <div className="collapsible-body">
+                <FilePanel
+                  vaultPath={vaultPath}
+                  projectName={currentProject}
+                  featured={featured}
+                  urls={(frontmatter.urls as string[]) || []}
+                  featuredUrls={featuredUrls}
+                  onToggleFeatured={handleToggleFeatured}
+                  onUrlsChange={(urls) => handleFrontmatterChange({ ...frontmatter, urls })}
+                  onFeaturedUrlsChange={(fu) => handleFrontmatterChange({ ...frontmatter, featuredUrls: fu })}
+                  onInsertFile={handleInsertFile}
+                />
+              </div>
+            </div>
+          ) : (
+            <button className="collapsed-strip right" onClick={() => setPanelOpen(true)}>
+              <IconSidebarRight size={12} />
+              <span>Content</span>
+            </button>
           )}
         </div>
       )}
