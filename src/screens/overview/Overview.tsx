@@ -4,6 +4,7 @@ import { buildSearchIndex } from "../../search";
 import { ProjectList } from "./ProjectList";
 import { NewProjectDialog } from "./NewProjectDialog";
 import { SearchModal } from "./SearchModal";
+import { GraphView } from "./GraphView";
 import * as ipc from "../../ipc";
 import type { SortField } from "../../types";
 
@@ -24,6 +25,8 @@ export function Overview() {
   const searchOpen = useAppStore((s) => s.searchOpen);
   const setSearchOpen = useAppStore((s) => s.setSearchOpen);
   const setVault = useAppStore((s) => s.setVault);
+  const overviewMode = useAppStore((s) => s.overviewMode);
+  const setOverviewMode = useAppStore((s) => s.setOverviewMode);
 
   const [showNewProject, setShowNewProject] = useState(false);
 
@@ -76,8 +79,18 @@ export function Overview() {
         </div>
         <div className="flex items-center gap-4">
           <div className="flex bg-surface rounded-md overflow-hidden border border-border">
-            <span className="px-3 py-1.5 text-xs bg-[#333] text-white">List</span>
-            <span className="px-3 py-1.5 text-xs text-text-muted cursor-not-allowed">Graph</span>
+            <button
+              onClick={() => setOverviewMode("list")}
+              className={`px-3 py-1.5 text-xs ${overviewMode === "list" ? "bg-[#333] text-white" : "text-text-muted hover:text-text-secondary"}`}
+            >
+              List
+            </button>
+            <button
+              onClick={() => setOverviewMode("graph")}
+              className={`px-3 py-1.5 text-xs ${overviewMode === "graph" ? "bg-[#333] text-white" : "text-text-muted hover:text-text-secondary"}`}
+            >
+              Graph
+            </button>
           </div>
           <button
             onClick={() => setSearchOpen(true)}
@@ -131,8 +144,8 @@ export function Overview() {
         ))}
       </div>
 
-      {/* Project list */}
-      <ProjectList />
+      {/* Main content */}
+      {overviewMode === "list" ? <ProjectList /> : <GraphView />}
 
       {/* Modals */}
       {showNewProject && <NewProjectDialog onClose={() => setShowNewProject(false)} />}
