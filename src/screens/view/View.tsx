@@ -49,7 +49,7 @@ export function View() {
   const tags = (frontmatter.tags as string[]) || [];
   const links = (frontmatter.links as string[]) || [];
   const featured = (frontmatter.featured as string[]) || [];
-  const urls = (frontmatter.urls as string[]) || [];
+  const featuredUrls = (frontmatter.featuredUrls as string[]) || [];
 
   return (
     <div style={{ height: "100vh", display: "flex", flexDirection: "column", background: "#1a1a1a", overflow: "hidden" }}>
@@ -66,15 +66,15 @@ export function View() {
         </div>
       </div>
 
-      <MetadataBar status={status} tags={tags} date={project?.date || null} updated={project?.updated || null} links={links} urls={urls} />
+      <MetadataBar status={status} tags={tags} date={project?.date || null} updated={project?.updated || null} links={links} urls={featuredUrls} />
 
       <div style={{ flex: 1, overflowY: "auto" }}>
         <div className="view-content">
           <FeaturedGallery featured={featured} vaultPath={vaultPath} projectName={currentProject} />
 
-          {urls.length > 0 && (
+          {featuredUrls.length > 0 && (
             <div style={{ marginBottom: 24 }}>
-              {urls.map((url) => (
+              {featuredUrls.map((url) => (
                 <LinkCard key={url} url={url} />
               ))}
             </div>

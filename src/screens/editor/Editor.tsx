@@ -32,6 +32,7 @@ export function Editor() {
   const [body, setBody] = useState("");
   const [frontmatter, setFrontmatter] = useState<Record<string, unknown>>({});
   const [loaded, setLoaded] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(true);
 
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fmRef = useRef(frontmatter);
@@ -84,6 +85,14 @@ export function Editor() {
           <span className="title">{project?.title || currentProject}</span>
         </div>
         <div className="topbar-right">
+          <button
+            className="btn-ghost"
+            onClick={() => setPanelOpen(!panelOpen)}
+            style={{ fontSize: 14, padding: "4px 8px" }}
+            title={panelOpen ? "Hide panel" : "Show panel"}
+          >
+            {panelOpen ? "◧" : "◨"}
+          </button>
           <div className="toggle-group">
             <button className="active">Edit</button>
             <button onClick={() => openProject(currentProject, "view")}>View</button>
@@ -97,12 +106,16 @@ export function Editor() {
         <div className="editor-pane">
           <MarkdownEditor value={body} onChange={handleBodyChange} />
         </div>
-        <FilePanel
+        {panelOpen && <FilePanel
           vaultPath={vaultPath}
           projectName={currentProject}
           featured={(frontmatter.featured as string[]) || []}
+          urls={(frontmatter.urls as string[]) || []}
+          featuredUrls={(frontmatter.featuredUrls as string[]) || []}
           onToggleFeatured={handleToggleFeatured}
-        />
+          onUrlsChange={(urls) => handleFrontmatterChange({ ...frontmatter, urls })}
+          onFeaturedUrlsChange={(featuredUrls) => handleFrontmatterChange({ ...frontmatter, featuredUrls })}
+        />}
       </div>
     </div>
   );
