@@ -609,6 +609,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 .collapsible-body {
   flex: 1;
   overflow-y: auto;
+  overflow-x: visible;
 }
 /* When collapsed: thin vertical strip */
 .collapsed-strip {
@@ -1145,14 +1146,13 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   position: absolute;
   top: 100%;
   left: 0;
-  width: 220px;
+  width: 200px;
   margin-top: 4px;
   background: var(--bg-raised);
   border: 1px solid var(--border-light);
   border-radius: 6px;
   box-shadow: 0 8px 24px rgba(0,0,0,0.4);
   z-index: 50;
-  overflow: visible;
 }
 .date-modes {
   display: flex;
@@ -1160,8 +1160,8 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 }
 .date-mode {
   flex: 1;
-  padding: 6px 0;
-  font-size: 0.692rem;
+  padding: 5px 0;
+  font-size: 0.615rem;
   font-family: inherit;
   background: none;
   border: none;
@@ -1175,14 +1175,14 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 .date-mode:hover { color: var(--text-secondary); }
 .date-mode.active { color: var(--accent); border-bottom-color: var(--accent); }
 /* Calendar */
-.cal { padding: 8px; }
+.cal { padding: 6px; }
 .cal-nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
-.cal-nav span { font-size: 0.846rem; color: var(--text); font-weight: 500; }
+.cal-nav span { font-size: 0.769rem; color: var(--text); font-weight: 500; }
 .cal-nav button {
   background: none; border: none; color: var(--text-muted); cursor: pointer;
   font-size: 0.923rem; padding: 2px 6px; border-radius: 3px; font-family: inherit;
@@ -1199,7 +1199,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   text-transform: uppercase; letter-spacing: 0.5px;
 }
 .cal-day {
-  font-size: 0.769rem; padding: 4px 0; border: none; background: none;
+  font-size: 0.692rem; padding: 3px 0; border: none; background: none;
   color: var(--text-secondary); cursor: pointer; border-radius: 3px;
   font-family: inherit; transition: all 0.1s;
 }
@@ -1211,7 +1211,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
 }
 .cal-month {
-  font-size: 0.769rem; padding: 8px 0; border: none; background: none;
+  font-size: 0.692rem; padding: 6px 0; border: none; background: none;
   color: var(--text-secondary); cursor: pointer; border-radius: 4px;
   font-family: inherit; transition: all 0.1s;
 }
@@ -1221,7 +1221,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
 }
 .cal-year {
-  font-size: 0.769rem; padding: 8px 0; border: none; background: none;
+  font-size: 0.692rem; padding: 5px 0; border: none; background: none;
   color: var(--text-secondary); cursor: pointer; border-radius: 4px;
   font-family: inherit; transition: all 0.1s;
 }
@@ -1230,13 +1230,13 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 .cal-year.selected { background: var(--accent); color: var(--bg); }
 .date-quick {
   display: flex;
-  gap: 1px;
-  padding: 4px 8px 6px;
+  padding: 4px 8px 5px;
   border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+  gap: 2px;
 }
 .date-quick button {
-  flex: 1;
-  padding: 3px 0;
+  padding: 2px 6px;
   font-size: 0.615rem;
   font-family: inherit;
   background: none;
@@ -1245,8 +1245,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   cursor: pointer;
   border-radius: 3px;
   transition: all 0.12s;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
+  white-space: nowrap;
 }
 .date-quick button:hover { background: var(--hover); color: var(--text-secondary); }
 
