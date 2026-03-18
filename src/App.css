@@ -544,6 +544,8 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   transition: background 0.12s;
 }
 .collapsible-header:hover { background: var(--hover); }
+.collapsible-header svg { color: var(--text-muted); opacity: 0.5; }
+.collapsible-header:hover svg { opacity: 0.8; }
 .collapsible-title {
   font-size: 0.769rem;
   text-transform: uppercase;
