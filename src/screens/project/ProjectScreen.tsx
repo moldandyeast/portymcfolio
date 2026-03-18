@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { parse, stringify } from "yaml";
 import { useAppStore } from "../../store";
 import * as ipc from "../../ipc";
-import { ArrowLeft, SidebarLeft, SidebarRight } from "geist-icons";
+// import { ArrowLeft, SidebarLeft, SidebarRight } from "geist-icons";
 
 // Editor components
 import { MarkdownEditor } from "../editor/MarkdownEditor";
@@ -168,7 +168,7 @@ export function ProjectScreen() {
       {/* Top bar */}
       <div className="topbar">
         <div className="topbar-left">
-          <button className="back-btn" onClick={goHome}><ArrowLeft size={14} /></button>
+          <button className="back-btn" onClick={goHome}>← </button>
           <span className="title">{project?.title || currentProject}</span>
         </div>
         <div className="topbar-right">
@@ -183,10 +183,10 @@ export function ProjectScreen() {
           {projectTab === "edit" && (
             <>
               <button className="btn-ghost" onClick={() => setMetaOpen(!metaOpen)} title="Toggle metadata">
-                <SidebarLeft size={14} />
+                ◧
               </button>
               <button className="btn-ghost" onClick={() => setPanelOpen(!panelOpen)} title="Toggle assets">
-                <SidebarRight size={14} />
+                ◨
               </button>
             </>
           )}

@@ -1,13 +1,11 @@
-import { Image, File, FileText, Video, Pen } from "geist-icons";
-
-const ICON_MAP: Record<string, React.ComponentType<{ size?: number; color?: string }>> = {
-  png: Image, jpg: Image, jpeg: Image, gif: Image, svg: Image, webp: Image,
-  fig: Pen, sketch: Pen, xd: Pen,
-  pdf: FileText,
-  mp4: Video, mov: Video, webm: Video,
+const ICONS: Record<string, string> = {
+  png: "🖼", jpg: "🖼", jpeg: "🖼", gif: "🖼", svg: "🖼", webp: "🖼",
+  fig: "◎", sketch: "◎", xd: "◎",
+  pdf: "📄",
+  mp4: "▶", mov: "▶", webm: "▶",
 };
 
 export function FileIcon({ extension, size = 20 }: { extension: string; size?: number }) {
-  const Icon = ICON_MAP[extension.toLowerCase()] || File;
-  return <Icon size={size} color="var(--text-muted)" />;
+  const icon = ICONS[extension.toLowerCase()] || "📁";
+  return <span style={{ fontSize: size, lineHeight: 1 }}>{icon}</span>;
 }

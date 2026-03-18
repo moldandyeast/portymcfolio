@@ -2,14 +2,13 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import { search } from "../../search";
 import { useAppStore } from "../../store";
 import * as ipc from "../../ipc";
-import { FolderOpen, Plus, Tag, SettingsGear, MagnifyingGlass } from "geist-icons";
 
 interface SearchResult {
   id: string;
   type: "project" | "action" | "tag";
   title: string;
   subtitle?: string;
-  icon: React.ReactNode;
+  icon: string;
   action: () => void;
 }
 
@@ -42,7 +41,7 @@ export function SearchModal({ onClose }: Props) {
           type: "project",
           title: p.title,
           subtitle: p.first_line || p.status,
-          icon: <FolderOpen size={16} />,
+          icon: "📁",
           action: () => { openProject(p.folder_name, "doc"); onClose(); },
         });
       });
@@ -51,7 +50,7 @@ export function SearchModal({ onClose }: Props) {
         type: "action",
         title: "New Project",
         subtitle: "Create a new project in the vault",
-        icon: <Plus size={16} />,
+        icon: "＋",
         action: async () => {
           const name = window.prompt("Project name:");
           if (name?.trim() && vaultPath) {
@@ -73,7 +72,7 @@ export function SearchModal({ onClose }: Props) {
         type: "project",
         title: r.title as string,
         subtitle: r.first_line as string,
-        icon: <FolderOpen size={16} />,
+        icon: "📁",
         action: () => { openProject(r.folder_name as string, "doc"); onClose(); },
       });
     });
@@ -91,7 +90,7 @@ export function SearchModal({ onClose }: Props) {
           type: "tag",
           title: `#${tag}`,
           subtitle: `${count} project${count !== 1 ? "s" : ""}`,
-          icon: <Tag size={16} />,
+          icon: "🏷",
           action: () => { toggleTag(tag); onClose(); },
         });
       });
@@ -103,7 +102,7 @@ export function SearchModal({ onClose }: Props) {
         type: "action",
         title: "New Project",
         subtitle: "Create a new project",
-        icon: <Plus size={16} />,
+        icon: "＋",
         action: async () => {
           const name = window.prompt("Project name:");
           if (name?.trim() && vaultPath) {
@@ -123,7 +122,7 @@ export function SearchModal({ onClose }: Props) {
         type: "action",
         title: "Settings",
         subtitle: "Theme, preferences",
-        icon: <SettingsGear size={16} />,
+        icon: "⚙",
         action: () => { useAppStore.getState().setScreen("settings"); onClose(); },
       });
     }
@@ -163,7 +162,7 @@ export function SearchModal({ onClose }: Props) {
       <div className="command-palette" onClick={(e) => e.stopPropagation()}>
         {/* Input */}
         <div className="command-input-wrap">
-          <span className="command-icon"><MagnifyingGlass size={16} /></span>
+          <span className="command-icon">🔍</span>
           <input
             autoFocus
             value={query}

@@ -1,4 +1,3 @@
-import { SettingsGear } from "geist-icons";
 import { useState, useMemo } from "react";
 import { useAppStore } from "../../store";
 import { ProjectList } from "./ProjectList";
@@ -64,7 +63,7 @@ export function Overview() {
             <kbd>⌘K</kbd> Search
           </button>
           <button className="btn btn-primary" onClick={() => setShowNewProject(true)}>+ New</button>
-          <button className="btn-ghost" onClick={() => useAppStore.getState().setScreen("settings")} title="Settings" style={{ fontSize: "1.077rem" }}><SettingsGear size={14} /></button>
+          <button className="btn-ghost" onClick={() => useAppStore.getState().setScreen("settings")} title="Settings" style={{ fontSize: "1.077rem" }}>⚙</button>
         </div>
       </div>
 
