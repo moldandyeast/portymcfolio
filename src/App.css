@@ -1113,6 +1113,65 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 }
 .theme-icon { font-size: 14px; }
 
+/* ── Theme Presets ── */
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.preset-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px;
+  background: var(--bg-raised);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.preset-card:hover { border-color: var(--text-muted); }
+.preset-card.active { border-color: var(--accent); }
+.preset-preview {
+  width: 100%;
+  height: 52px;
+  border-radius: 6px;
+  border: 1px solid;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  position: relative;
+}
+.preset-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+.preset-line {
+  height: 3px;
+  border-radius: 2px;
+  width: 60%;
+}
+.preset-line.short { width: 40%; opacity: 0.5; }
+.preset-name {
+  font-size: 11px;
+  color: var(--text);
+  font-weight: 500;
+}
+.preset-mode {
+  font-size: 9px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
 /* ── Color Customizer ── */
 .color-grid {
   display: grid;

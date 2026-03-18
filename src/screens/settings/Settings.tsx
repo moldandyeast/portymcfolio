@@ -1,175 +1,140 @@
 import { useState, useEffect, useCallback } from "react";
 import { useAppStore } from "../../store";
+import { PRESETS, deriveAccentColors } from "./themes";
+import type { ThemePreset } from "./themes";
 
 const CUSTOM_COLORS_KEY = "designvault:customColors";
+const PRESET_KEY = "designvault:preset";
+const ACCENT_KEY = "designvault:accent";
 
-interface ColorGroup {
-  label: string;
-  vars: { key: string; label: string }[];
-}
-
-const COLOR_GROUPS: ColorGroup[] = [
-  {
-    label: "Base",
-    vars: [
-      { key: "--bg", label: "Background" },
-      { key: "--bg-surface", label: "Surface" },
-      { key: "--bg-raised", label: "Raised" },
-      { key: "--border", label: "Border" },
-      { key: "--border-light", label: "Border Light" },
-      { key: "--hover", label: "Hover" },
-    ],
-  },
-  {
-    label: "Text",
-    vars: [
-      { key: "--text", label: "Primary" },
-      { key: "--text-secondary", label: "Secondary" },
-      { key: "--text-muted", label: "Muted" },
-    ],
-  },
-  {
-    label: "Accent",
-    vars: [
-      { key: "--accent", label: "Accent" },
-      { key: "--link-pill-bg", label: "Link Pill BG" },
-      { key: "--link-pill-fg", label: "Link Pill Text" },
-    ],
-  },
-  {
-    label: "Status",
-    vars: [
-      { key: "--status-draft-fg", label: "Draft" },
-      { key: "--status-draft-bg", label: "Draft BG" },
-      { key: "--status-progress-fg", label: "In Progress" },
-      { key: "--status-progress-bg", label: "In Progress BG" },
-      { key: "--status-review-fg", label: "Review" },
-      { key: "--status-review-bg", label: "Review BG" },
-      { key: "--status-shipped-fg", label: "Shipped" },
-      { key: "--status-shipped-bg", label: "Shipped BG" },
-    ],
-  },
-  {
-    label: "Tags",
-    vars: [
-      { key: "--tag-0-fg", label: "Tag 1" },
-      { key: "--tag-0-bg", label: "Tag 1 BG" },
-      { key: "--tag-1-fg", label: "Tag 2" },
-      { key: "--tag-1-bg", label: "Tag 2 BG" },
-      { key: "--tag-2-fg", label: "Tag 3" },
-      { key: "--tag-2-bg", label: "Tag 3 BG" },
-      { key: "--tag-3-fg", label: "Tag 4" },
-      { key: "--tag-3-bg", label: "Tag 4 BG" },
-      { key: "--tag-4-fg", label: "Tag 5" },
-      { key: "--tag-4-bg", label: "Tag 5 BG" },
-      { key: "--tag-5-fg", label: "Tag 6" },
-      { key: "--tag-5-bg", label: "Tag 6 BG" },
-    ],
-  },
+interface ColorVar { key: string; label: string }
+const ADVANCED_GROUPS = [
+  { label: "Base", vars: [
+    { key: "--bg", label: "Background" }, { key: "--bg-surface", label: "Surface" },
+    { key: "--bg-raised", label: "Raised" }, { key: "--border", label: "Border" },
+    { key: "--border-light", label: "Border Light" }, { key: "--hover", label: "Hover" },
+  ] as ColorVar[] },
+  { label: "Text", vars: [
+    { key: "--text", label: "Primary" }, { key: "--text-secondary", label: "Secondary" },
+    { key: "--text-muted", label: "Muted" },
+  ] as ColorVar[] },
+  { label: "Status", vars: [
+    { key: "--status-draft-fg", label: "Draft" }, { key: "--status-draft-bg", label: "Draft BG" },
+    { key: "--status-review-fg", label: "Review" }, { key: "--status-review-bg", label: "Review BG" },
+    { key: "--status-shipped-fg", label: "Shipped" }, { key: "--status-shipped-bg", label: "Shipped BG" },
+  ] as ColorVar[] },
 ];
 
-function loadCustomColors(): Record<string, string> {
-  try {
-    const raw = localStorage.getItem(CUSTOM_COLORS_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch {}
-  return {};
+function loadCustom(): Record<string, string> {
+  try { const r = localStorage.getItem(CUSTOM_COLORS_KEY); if (r) return JSON.parse(r); } catch {} return {};
+}
+function saveCustom(c: Record<string, string>) { localStorage.setItem(CUSTOM_COLORS_KEY, JSON.stringify(c)); }
+
+function applyColors(colors: Record<string, string>) {
+  const root = document.documentElement;
+  Object.entries(colors).forEach(([k, v]) => root.style.setProperty(k, v));
 }
 
-function saveCustomColors(colors: Record<string, string>) {
-  localStorage.setItem(CUSTOM_COLORS_KEY, JSON.stringify(colors));
+function clearAllOverrides() {
+  const root = document.documentElement;
+  const allKeys = new Set<string>();
+  ADVANCED_GROUPS.forEach((g) => g.vars.forEach((v) => allKeys.add(v.key)));
+  ["--accent", "--accent-bg", "--link-pill-bg", "--link-pill-fg",
+   "--status-progress-fg", "--status-progress-bg",
+   "--bg", "--bg-surface", "--bg-raised", "--border", "--border-light", "--hover",
+   "--text", "--text-secondary", "--text-muted"].forEach((k) => allKeys.add(k));
+  allKeys.forEach((k) => root.style.removeProperty(k));
 }
 
 export function applyCustomColors() {
-  const colors = loadCustomColors();
-  const root = document.documentElement;
-  Object.entries(colors).forEach(([key, value]) => {
-    root.style.setProperty(key, value);
-  });
+  const presetId = localStorage.getItem(PRESET_KEY);
+  const accent = localStorage.getItem(ACCENT_KEY);
+  const custom = loadCustom();
+
+  if (presetId) {
+    const preset = PRESETS.find((p) => p.id === presetId);
+    if (preset) applyColors(preset.colors);
+  }
+  if (accent && presetId) {
+    const preset = PRESETS.find((p) => p.id === presetId);
+    if (preset) applyColors(deriveAccentColors(accent, preset.mode));
+  }
+  if (Object.keys(custom).length > 0) applyColors(custom);
 }
 
-export function clearCustomColors() {
-  localStorage.removeItem(CUSTOM_COLORS_KEY);
-  const root = document.documentElement;
-  COLOR_GROUPS.forEach((g) => g.vars.forEach((v) => root.style.removeProperty(v.key)));
-}
-
-function getResolvedColor(key: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(key).trim();
-}
-
-function ColorSwatch({ varKey, label, value, onChange }: {
-  varKey: string;
-  label: string;
-  value: string;
-  onChange: (key: string, value: string) => void;
-}) {
-  return (
-    <div className="color-swatch">
-      <input
-        type="color"
-        value={value}
-        onChange={(e) => onChange(varKey, e.target.value)}
-        className="color-input"
-      />
-      <div className="color-info">
-        <span className="color-label">{label}</span>
-        <span className="color-value">{value}</span>
-      </div>
-    </div>
-  );
+function getResolved(key: string): string {
+  return getComputedStyle(document.documentElement).getPropertyValue(key).trim() || "#888888";
 }
 
 export function Settings() {
   const goHome = useAppStore((s) => s.goHome);
   const theme = useAppStore((s) => s.theme);
   const setTheme = useAppStore((s) => s.setTheme);
-  const [customColors, setCustomColors] = useState<Record<string, string>>(loadCustomColors());
+
+  const [activePreset, setActivePreset] = useState<string>(localStorage.getItem(PRESET_KEY) || "midnight");
+  const [accent, setAccent] = useState<string>(localStorage.getItem(ACCENT_KEY) || "#4a9eff");
+  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [customColors, setCustomColors] = useState<Record<string, string>>(loadCustom());
   const [resolvedColors, setResolvedColors] = useState<Record<string, string>>({});
 
-  // Load resolved colors on mount and theme change
   const loadResolved = useCallback(() => {
-    const resolved: Record<string, string> = {};
-    COLOR_GROUPS.forEach((g) =>
-      g.vars.forEach((v) => {
-        resolved[v.key] = customColors[v.key] || getResolvedColor(v.key) || "#888888";
-      })
-    );
-    setResolvedColors(resolved);
+    const r: Record<string, string> = {};
+    ADVANCED_GROUPS.forEach((g) => g.vars.forEach((v) => {
+      r[v.key] = customColors[v.key] || getResolved(v.key);
+    }));
+    setResolvedColors(r);
   }, [customColors]);
 
-  useEffect(() => {
-    // Small delay to let theme CSS apply first
-    const t = setTimeout(loadResolved, 50);
-    return () => clearTimeout(t);
-  }, [theme, loadResolved]);
+  useEffect(() => { const t = setTimeout(loadResolved, 60); return () => clearTimeout(t); }, [theme, activePreset, loadResolved]);
 
-  function handleColorChange(key: string, value: string) {
+  function handlePreset(preset: ThemePreset) {
+    setActivePreset(preset.id);
+    localStorage.setItem(PRESET_KEY, preset.id);
+    setTheme(preset.mode);
+
+    clearAllOverrides();
+    applyColors(preset.colors);
+
+    // Update accent to match preset
+    setAccent(preset.accent);
+    localStorage.setItem(ACCENT_KEY, preset.accent);
+    applyColors(deriveAccentColors(preset.accent, preset.mode));
+
+    // Clear custom overrides when switching preset
+    setCustomColors({});
+    saveCustom({});
+    setTimeout(loadResolved, 60);
+  }
+
+  function handleAccentChange(color: string) {
+    setAccent(color);
+    localStorage.setItem(ACCENT_KEY, color);
+    const preset = PRESETS.find((p) => p.id === activePreset);
+    const mode = preset?.mode || (theme === "light" ? "light" : "dark");
+    applyColors(deriveAccentColors(color, mode));
+  }
+
+  function handleAdvancedChange(key: string, value: string) {
     const next = { ...customColors, [key]: value };
     setCustomColors(next);
-    saveCustomColors(next);
+    saveCustom(next);
     document.documentElement.style.setProperty(key, value);
     setResolvedColors((prev) => ({ ...prev, [key]: value }));
   }
 
-  function handleReset() {
-    clearCustomColors();
+  function handleResetAdvanced() {
     setCustomColors({});
-    setTimeout(loadResolved, 50);
+    saveCustom({});
+    clearAllOverrides();
+    const preset = PRESETS.find((p) => p.id === activePreset);
+    if (preset) {
+      applyColors(preset.colors);
+      applyColors(deriveAccentColors(accent, preset.mode));
+    }
+    setTimeout(loadResolved, 60);
   }
 
-  function handleResetGroup(group: ColorGroup) {
-    const next = { ...customColors };
-    group.vars.forEach((v) => {
-      delete next[v.key];
-      document.documentElement.style.removeProperty(v.key);
-    });
-    setCustomColors(next);
-    saveCustomColors(next);
-    setTimeout(loadResolved, 50);
-  }
-
-  const hasCustom = Object.keys(customColors).length > 0;
+  const currentPreset = PRESETS.find((p) => p.id === activePreset);
 
   return (
     <div style={{ height: "100vh", display: "flex", flexDirection: "column", overflow: "hidden" }}>
@@ -178,59 +143,98 @@ export function Settings() {
           <button className="back-btn" onClick={goHome}>← Back</button>
           <span className="title">Settings</span>
         </div>
-        {hasCustom && (
-          <div className="topbar-right">
-            <button className="btn btn-secondary" onClick={handleReset}>Reset All Colors</button>
-          </div>
-        )}
       </div>
 
       <div style={{ flex: 1, overflowY: "auto", padding: 24 }}>
         <div className="settings-section">
-          {/* Theme Mode */}
+
+          {/* Theme Presets */}
           <h3 className="settings-heading">Theme</h3>
-          <div className="settings-row">
-            <div className="settings-label">
-              <span className="settings-label-title">Mode</span>
-              <span className="settings-label-desc">Light, dark, or match system</span>
-            </div>
-            <div className="theme-switcher">
-              <button className={`theme-option ${theme === "light" ? "active" : ""}`} onClick={() => setTheme("light")}>
-                <span className="theme-icon">☀</span> Light
+          <div className="preset-grid">
+            {PRESETS.map((preset) => (
+              <button
+                key={preset.id}
+                className={`preset-card ${activePreset === preset.id ? "active" : ""}`}
+                onClick={() => handlePreset(preset)}
+              >
+                <div className="preset-preview" style={{
+                  background: preset.colors["--bg"],
+                  borderColor: preset.colors["--border-light"],
+                }}>
+                  <div className="preset-dot" style={{ background: preset.accent }} />
+                  <div className="preset-line" style={{ background: preset.colors["--text"] }} />
+                  <div className="preset-line short" style={{ background: preset.colors["--text-muted"] }} />
+                </div>
+                <span className="preset-name">{preset.name}</span>
+                <span className="preset-mode">{preset.mode}</span>
               </button>
-              <button className={`theme-option ${theme === "dark" ? "active" : ""}`} onClick={() => setTheme("dark")}>
-                <span className="theme-icon">☾</span> Dark
-              </button>
-              <button className={`theme-option ${theme === "system" ? "active" : ""}`} onClick={() => setTheme("system")}>
-                <span className="theme-icon">◐</span> System
-              </button>
+            ))}
+          </div>
+
+          {/* Accent Color */}
+          <div style={{ marginTop: 28 }}>
+            <h3 className="settings-heading">Accent Color</h3>
+            <div className="settings-row">
+              <div className="settings-label">
+                <span className="settings-label-title">Accent</span>
+                <span className="settings-label-desc">Used for buttons, links, and highlights</span>
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <input
+                  type="color"
+                  value={accent}
+                  onChange={(e) => handleAccentChange(e.target.value)}
+                  className="color-input"
+                  style={{ width: 36, height: 36 }}
+                />
+                <span style={{ fontSize: 11, color: "var(--text-muted)", fontFamily: "var(--font-mono)" }}>{accent}</span>
+              </div>
             </div>
           </div>
 
-          {/* Color Groups */}
-          {COLOR_GROUPS.map((group) => (
-            <div key={group.label} style={{ marginTop: 32 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <h3 className="settings-heading" style={{ margin: 0, border: "none", paddingBottom: 0 }}>{group.label}</h3>
-                {group.vars.some((v) => customColors[v.key]) && (
-                  <button className="btn-ghost" style={{ fontSize: 10 }} onClick={() => handleResetGroup(group)}>
-                    Reset
+          {/* Advanced */}
+          <div style={{ marginTop: 28 }}>
+            <button
+              className="btn-ghost"
+              onClick={() => setShowAdvanced(!showAdvanced)}
+              style={{ fontSize: 12, padding: 0, display: "flex", alignItems: "center", gap: 6 }}
+            >
+              <span style={{ transition: "transform 0.15s", transform: showAdvanced ? "rotate(90deg)" : "rotate(0)" }}>▸</span>
+              Advanced Customization
+            </button>
+
+            {showAdvanced && (
+              <div style={{ marginTop: 16 }}>
+                {Object.keys(customColors).length > 0 && (
+                  <button className="btn btn-secondary" onClick={handleResetAdvanced} style={{ marginBottom: 16 }}>
+                    Reset to {currentPreset?.name || "default"}
                   </button>
                 )}
-              </div>
-              <div className="color-grid">
-                {group.vars.map((v) => (
-                  <ColorSwatch
-                    key={v.key}
-                    varKey={v.key}
-                    label={v.label}
-                    value={resolvedColors[v.key] || "#888888"}
-                    onChange={handleColorChange}
-                  />
+                {ADVANCED_GROUPS.map((group) => (
+                  <div key={group.label} style={{ marginBottom: 20 }}>
+                    <h3 className="settings-heading" style={{ marginBottom: 8, border: "none", paddingBottom: 0 }}>{group.label}</h3>
+                    <div className="color-grid">
+                      {group.vars.map((v) => (
+                        <div key={v.key} className="color-swatch">
+                          <input
+                            type="color"
+                            value={resolvedColors[v.key] || "#888888"}
+                            onChange={(e) => handleAdvancedChange(v.key, e.target.value)}
+                            className="color-input"
+                          />
+                          <div className="color-info">
+                            <span className="color-label">{v.label}</span>
+                            <span className="color-value">{resolvedColors[v.key] || ""}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 ))}
               </div>
-            </div>
-          ))}
+            )}
+          </div>
+
         </div>
       </div>
     </div>
