@@ -1,84 +1,117 @@
-import { useRef, useEffect } from "react";
-import { EditorView, keymap, placeholder as cmPlaceholder } from "@codemirror/view";
-import { EditorState } from "@codemirror/state";
-import { markdown } from "@codemirror/lang-markdown";
-import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
-import { bracketMatching } from "@codemirror/language";
-
-const darkTheme = EditorView.theme({
-  "&": {
-    backgroundColor: "#1a1a1a",
-    color: "#e0e0e0",
-    fontSize: "14px",
-    fontFamily: "'SF Mono', 'JetBrains Mono', 'Fira Code', monospace",
-  },
-  ".cm-content": {
-    maxWidth: "680px",
-    margin: "0 auto",
-    padding: "24px 0",
-    lineHeight: "1.7",
-    caretColor: "#4a9eff",
-  },
-  ".cm-cursor": { borderLeftColor: "#4a9eff" },
-  ".cm-selectionBackground": { backgroundColor: "#264f78 !important" },
-  "&.cm-focused .cm-selectionBackground": { backgroundColor: "#264f78 !important" },
-  ".cm-gutters": { display: "none" },
-  ".cm-activeLine": { backgroundColor: "#1e1e1e" },
-  ".cm-scroller": { overflow: "auto" },
-  "&.cm-focused": { outline: "none" },
-}, { dark: true });
+import { useEffect, useRef } from "react";
+import { useEditor, EditorContent } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import Image from "@tiptap/extension-image";
+import Link from "@tiptap/extension-link";
+import Placeholder from "@tiptap/extension-placeholder";
+import { Markdown } from "tiptap-markdown";
+import { convertFileSrc } from "@tauri-apps/api/core";
 
 interface Props {
   value: string;
   onChange: (value: string) => void;
+  vaultPath: string;
+  projectName: string;
+  onFileDrop?: (filename: string) => void;
 }
 
-export function MarkdownEditor({ value, onChange }: Props) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const viewRef = useRef<EditorView | null>(null);
-  const onChangeRef = useRef(onChange);
-  onChangeRef.current = onChange;
+export function MarkdownEditor({ value, onChange, vaultPath, projectName }: Props) {
+  const isExternalUpdate = useRef(false);
 
-  useEffect(() => {
-    if (!containerRef.current) return;
-
-    const state = EditorState.create({
-      doc: value,
-      extensions: [
-        markdown(),
-        history(),
-        bracketMatching(),
-        keymap.of([...defaultKeymap, ...historyKeymap]),
-        darkTheme,
-        cmPlaceholder("Start writing..."),
-        EditorView.lineWrapping,
-        EditorView.updateListener.of((update) => {
-          if (update.docChanged) {
-            onChangeRef.current(update.state.doc.toString());
+  const editor = useEditor({
+    extensions: [
+      StarterKit.configure({
+        heading: { levels: [1, 2, 3] },
+        codeBlock: { HTMLAttributes: { class: "code-block" } },
+      }),
+      Image.configure({
+        inline: false,
+        allowBase64: false,
+        HTMLAttributes: { class: "editor-image" },
+      }),
+      Link.configure({
+        openOnClick: false,
+        HTMLAttributes: { class: "editor-link" },
+      }),
+      Placeholder.configure({
+        placeholder: "Start writing...",
+      }),
+      Markdown.configure({
+        html: true,
+        transformPastedText: true,
+        transformCopiedText: true,
+      }),
+    ],
+    content: value,
+    editorProps: {
+      attributes: {
+        class: "tiptap-editor",
+      },
+      handleDrop: (view, event) => {
+        const files = event.dataTransfer?.files;
+        if (files && files.length > 0) {
+          event.preventDefault();
+          // Handle dropped files — insert image references
+          for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            if (file.type.startsWith("image/")) {
+              const src = convertFileSrc(`${vaultPath}/${projectName}/${file.name}`);
+              const pos = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos;
+              if (pos !== undefined) {
+                const node = view.state.schema.nodes.image.create({ src, alt: file.name });
+                const tr = view.state.tr.insert(pos, node);
+                view.dispatch(tr);
+              }
+            }
           }
-        }),
-      ],
-    });
+          return true;
+        }
+        return false;
+      },
+    },
+    onUpdate: ({ editor: ed }) => {
+      if (isExternalUpdate.current) return;
+      const md = (ed.storage as any).markdown.getMarkdown();
+      onChange(md);
+    },
+  });
 
-    const view = new EditorView({ state, parent: containerRef.current });
-    viewRef.current = view;
-
-    return () => { view.destroy(); viewRef.current = null; };
-    // Only create once
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Handle external value changes (e.g., initial load)
+  // Sync external value changes
   useEffect(() => {
-    const view = viewRef.current;
-    if (!view) return;
-    const currentDoc = view.state.doc.toString();
-    if (currentDoc !== value) {
-      view.dispatch({
-        changes: { from: 0, to: currentDoc.length, insert: value },
-      });
+    if (!editor) return;
+    const current = (editor.storage as any).markdown.getMarkdown();
+    if (current !== value) {
+      isExternalUpdate.current = true;
+      editor.commands.setContent(value);
+      isExternalUpdate.current = false;
     }
-  }, [value]);
+  }, [value, editor]);
 
-  return <div ref={containerRef} className="flex-1 overflow-auto" />;
+  return (
+    <div
+      style={{ flex: 1, overflow: "auto", background: "#1a1a1a" }}
+      onClick={() => editor?.commands.focus()}
+    >
+      <EditorContent editor={editor} />
+    </div>
+  );
+}
+
+// Helper: insert a file reference into the editor from the file panel
+export function insertFileReference(
+  editor: ReturnType<typeof useEditor>,
+  filename: string,
+  vaultPath: string,
+  projectName: string,
+) {
+  if (!editor) return;
+  const ext = filename.split(".").pop()?.toLowerCase() || "";
+  const isImage = ["png", "jpg", "jpeg", "gif", "svg", "webp"].includes(ext);
+  if (isImage) {
+    const src = convertFileSrc(`${vaultPath}/${projectName}/${filename}`);
+    editor.chain().focus().setImage({ src, alt: filename }).run();
+  } else {
+    // Insert as a markdown link
+    editor.chain().focus().insertContent(`[${filename}](${filename})`).run();
+  }
 }

@@ -1,10 +1,13 @@
 import { useState, useEffect, useCallback } from "react";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
-import { FileCard } from "./FileCard";
+import { convertFileSrc } from "@tauri-apps/api/core";
+import { FileIcon } from "../../components/FileIcon";
 import * as ipc from "../../ipc";
 import type { FileEntry } from "../../types";
 
 type Tab = "files" | "urls";
+
+const VIDEO_EXTS = new Set(["mp4", "mov", "webm"]);
 
 interface Props {
   vaultPath: string;
@@ -31,9 +34,7 @@ export function FilePanel({
     try {
       const list = await ipc.getFileList(vaultPath, projectName);
       setFiles(list);
-    } catch (err) {
-      console.error("Failed to load files:", err);
-    }
+    } catch (err) { console.error("Failed to load files:", err); }
   }, [vaultPath, projectName]);
 
   useEffect(() => { loadFiles(); }, [loadFiles]);
@@ -44,10 +45,9 @@ export function FilePanel({
       if (event.payload.type === "over") setDragging(true);
       else if (event.payload.type === "drop") {
         setDragging(false);
-        const paths = event.payload.paths;
-        if (paths.length > 0) {
+        if (event.payload.paths.length > 0) {
           try {
-            await ipc.copyFilesToProject(vaultPath, projectName, paths);
+            await ipc.copyFilesToProject(vaultPath, projectName, event.payload.paths);
             await loadFiles();
           } catch (err) { console.error("Failed to copy files:", err); }
         }
@@ -56,7 +56,7 @@ export function FilePanel({
     return () => { unlisten?.(); };
   }, [vaultPath, projectName, loadFiles]);
 
-  async function handleDelete(filename: string) {
+  async function handleDeleteFile(filename: string) {
     try {
       await ipc.deleteFile(vaultPath, projectName, filename);
       await loadFiles();
@@ -67,162 +67,136 @@ export function FilePanel({
     const url = urlInput.trim();
     if (!url) return;
     const fullUrl = url.startsWith("http") ? url : `https://${url}`;
-    if (!urls.includes(fullUrl)) {
-      onUrlsChange([...urls, fullUrl]);
-    }
-    setUrlInput("");
-    setAddingUrl(false);
-  }
-
-  function handleRemoveUrl(url: string) {
-    onUrlsChange(urls.filter((u) => u !== url));
-    onFeaturedUrlsChange(featuredUrls.filter((u) => u !== url));
-  }
-
-  function toggleFeaturedUrl(url: string) {
-    if (featuredUrls.includes(url)) {
-      onFeaturedUrlsChange(featuredUrls.filter((u) => u !== url));
-    } else {
-      onFeaturedUrlsChange([...featuredUrls, url]);
-    }
+    if (!urls.includes(fullUrl)) onUrlsChange([...urls, fullUrl]);
+    setUrlInput(""); setAddingUrl(false);
   }
 
   function displayUrl(url: string): string {
-    try {
-      const u = new URL(url);
-      return u.hostname + (u.pathname !== "/" ? u.pathname : "");
-    } catch { return url; }
+    try { return new URL(url).hostname; } catch { return url; }
   }
 
   return (
-    <div className="file-panel">
-      {/* Tabs */}
-      <div style={{ display: "flex", borderBottom: "1px solid #2a2a2a" }}>
-        <button
-          onClick={() => setTab("files")}
-          style={{
-            flex: 1, padding: "10px 0", fontSize: 12, fontFamily: "inherit",
-            background: "none", border: "none", cursor: "pointer",
-            color: tab === "files" ? "#eee" : "#666",
-            borderBottom: tab === "files" ? "2px solid #4a9eff" : "2px solid transparent",
-          }}
-        >
-          Files <span style={{ color: "#555", fontSize: 10 }}>({files.length})</span>
+    <div style={{ display: "flex", flexDirection: "column", maxHeight: 220 }}>
+      {/* Tab row */}
+      <div style={{ display: "flex", background: "#1c1c1c", borderBottom: "1px solid #2a2a2a", flexShrink: 0 }}>
+        <button onClick={() => setTab("files")} style={tabStyle(tab === "files")}>
+          Files ({files.length})
         </button>
-        <button
-          onClick={() => setTab("urls")}
-          style={{
-            flex: 1, padding: "10px 0", fontSize: 12, fontFamily: "inherit",
-            background: "none", border: "none", cursor: "pointer",
-            color: tab === "urls" ? "#eee" : "#666",
-            borderBottom: tab === "urls" ? "2px solid #4a9eff" : "2px solid transparent",
-          }}
-        >
-          URLs <span style={{ color: "#555", fontSize: 10 }}>({urls.length})</span>
+        <button onClick={() => setTab("urls")} style={tabStyle(tab === "urls")}>
+          URLs ({urls.length})
         </button>
+        {dragging && (
+          <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", color: "#4a9eff", fontSize: 11 }}>
+            Release to add files
+          </div>
+        )}
       </div>
 
-      {tab === "files" && (
-        <>
-          <div className={`dropzone ${dragging ? "active" : ""}`}>
-            {dragging ? "Release to add files" : "Drag files here"}
-          </div>
-          <div className="grid">
-            {files.map((file) => (
-              <FileCard
-                key={file.name}
-                file={file}
-                vaultPath={vaultPath}
-                projectName={projectName}
-                isFeatured={featured.includes(file.name)}
-                onToggleFeatured={() => onToggleFeatured(file.name)}
-                onDelete={() => handleDelete(file.name)}
-              />
-            ))}
-          </div>
-        </>
-      )}
-
-      {tab === "urls" && (
-        <div style={{ flex: 1, overflow: "auto", display: "flex", flexDirection: "column" }}>
-          {/* Add URL */}
-          <div style={{ padding: 8 }}>
-            {addingUrl ? (
-              <input
-                autoFocus
-                value={urlInput}
-                onChange={(e) => setUrlInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") handleAddUrl();
-                  if (e.key === "Escape") { setUrlInput(""); setAddingUrl(false); }
-                }}
-                onBlur={() => { if (!urlInput.trim()) setAddingUrl(false); }}
-                placeholder="https://..."
-                style={{
-                  width: "100%", padding: "8px 10px", fontSize: 12,
-                  background: "#1a1a1a", border: "1px solid #333", borderRadius: 6,
-                  color: "#eee", fontFamily: "inherit", outline: "none",
-                }}
-              />
-            ) : (
-              <button
-                onClick={() => setAddingUrl(true)}
-                style={{
-                  width: "100%", padding: "8px 10px", fontSize: 11,
-                  background: "none", border: "1px dashed #3a3a3a", borderRadius: 6,
-                  color: "#666", fontFamily: "inherit", cursor: "pointer",
-                }}
-              >
-                + Add URL
-              </button>
+      {/* Content */}
+      <div style={{ flex: 1, overflow: "auto", background: "#1c1c1c" }}>
+        {tab === "files" && (
+          <div style={{ display: "flex", gap: 6, padding: 8, flexWrap: "wrap", alignContent: "start" }}>
+            {files.length === 0 && !dragging && (
+              <div style={{ width: "100%", padding: 16, textAlign: "center", color: "#555", fontSize: 11 }}>
+                Drag files here from Finder
+              </div>
             )}
-          </div>
-
-          {/* URL list */}
-          <div style={{ flex: 1, overflow: "auto" }}>
-            {urls.map((url) => {
-              const isFeatured = featuredUrls.includes(url);
+            {files.map((file) => {
+              const isFeat = featured.includes(file.name);
+              const src = convertFileSrc(`${vaultPath}/${projectName}/${file.name}`);
+              const ext = file.extension.toLowerCase();
+              const isVideo = VIDEO_EXTS.has(ext);
               return (
                 <div
-                  key={url}
+                  key={file.name}
                   style={{
-                    display: "flex", alignItems: "center", gap: 8,
-                    padding: "8px 10px", borderBottom: "1px solid #222",
-                    background: isFeatured ? "rgba(74,158,255,0.05)" : "transparent",
+                    width: 80, flexShrink: 0, borderRadius: 6, overflow: "hidden",
+                    background: "#252525", position: "relative",
+                    boxShadow: isFeat ? "0 0 0 2px #4a9eff" : "none",
                   }}
+                  onContextMenu={(e) => { e.preventDefault(); if (window.confirm(`Delete ${file.name}?`)) handleDeleteFile(file.name); }}
                 >
+                  <div style={{ height: 54, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    {file.is_image ? (
+                      <img src={src} alt={file.name} loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover" }} draggable />
+                    ) : isVideo ? (
+                      <video src={src} style={{ width: "100%", height: "100%", objectFit: "cover" }} muted />
+                    ) : (
+                      <FileIcon extension={file.extension} />
+                    )}
+                  </div>
+                  <div style={{ padding: "2px 4px", fontSize: 9, color: "#999", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {file.name}
+                  </div>
                   <button
-                    onClick={() => toggleFeaturedUrl(url)}
+                    onClick={() => onToggleFeatured(file.name)}
                     style={{
-                      width: 18, height: 18, borderRadius: 4, border: "none",
-                      cursor: "pointer", fontSize: 10, flexShrink: 0,
+                      position: "absolute", top: 2, right: 2, width: 16, height: 16,
+                      borderRadius: 3, border: "none", fontSize: 8, cursor: "pointer",
                       display: "flex", alignItems: "center", justifyContent: "center",
-                      background: isFeatured ? "#4a9eff" : "#333",
-                      color: isFeatured ? "#fff" : "#666",
+                      background: isFeat ? "#4a9eff" : "rgba(40,40,40,0.8)",
+                      color: isFeat ? "#fff" : "#666",
                     }}
                   >
                     ★
-                  </button>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 11, color: "#6fcf97", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                      {displayUrl(url)}
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => handleRemoveUrl(url)}
-                    style={{
-                      background: "none", border: "none", color: "#555",
-                      cursor: "pointer", fontSize: 14, fontFamily: "inherit",
-                    }}
-                  >
-                    ×
                   </button>
                 </div>
               );
             })}
           </div>
-        </div>
-      )}
+        )}
+
+        {tab === "urls" && (
+          <div style={{ padding: 8 }}>
+            <div style={{ marginBottom: 8 }}>
+              {addingUrl ? (
+                <input
+                  autoFocus
+                  value={urlInput}
+                  onChange={(e) => setUrlInput(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter") handleAddUrl(); if (e.key === "Escape") { setUrlInput(""); setAddingUrl(false); } }}
+                  onBlur={() => { if (!urlInput.trim()) setAddingUrl(false); }}
+                  placeholder="https://..."
+                  style={{ width: "100%", padding: "6px 8px", fontSize: 12, background: "#1a1a1a", border: "1px solid #333", borderRadius: 4, color: "#eee", fontFamily: "inherit", outline: "none" }}
+                />
+              ) : (
+                <button onClick={() => setAddingUrl(true)} style={{ width: "100%", padding: "6px 8px", fontSize: 11, background: "none", border: "1px dashed #3a3a3a", borderRadius: 4, color: "#666", fontFamily: "inherit", cursor: "pointer" }}>
+                  + Add URL
+                </button>
+              )}
+            </div>
+            {urls.map((url) => {
+              const isFeat = featuredUrls.includes(url);
+              return (
+                <div key={url} style={{ display: "flex", alignItems: "center", gap: 6, padding: "5px 0", borderBottom: "1px solid #222" }}>
+                  <button
+                    onClick={() => {
+                      if (isFeat) onFeaturedUrlsChange(featuredUrls.filter((u) => u !== url));
+                      else onFeaturedUrlsChange([...featuredUrls, url]);
+                    }}
+                    style={{ width: 16, height: 16, borderRadius: 3, border: "none", fontSize: 8, cursor: "pointer", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: isFeat ? "#4a9eff" : "#333", color: isFeat ? "#fff" : "#666" }}
+                  >
+                    ★
+                  </button>
+                  <span style={{ flex: 1, fontSize: 11, color: "#6fcf97", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {displayUrl(url)}
+                  </span>
+                  <button onClick={() => { onUrlsChange(urls.filter((u) => u !== url)); onFeaturedUrlsChange(featuredUrls.filter((u) => u !== url)); }} style={{ background: "none", border: "none", color: "#555", cursor: "pointer", fontSize: 13, fontFamily: "inherit" }}>×</button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
     </div>
   );
+}
+
+function tabStyle(active: boolean): React.CSSProperties {
+  return {
+    padding: "8px 16px", fontSize: 11, fontFamily: "inherit",
+    background: "none", border: "none", cursor: "pointer",
+    color: active ? "#eee" : "#666",
+    borderBottom: active ? "2px solid #4a9eff" : "2px solid transparent",
+  };
 }

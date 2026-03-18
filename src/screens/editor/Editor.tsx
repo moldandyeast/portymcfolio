@@ -84,23 +84,23 @@ export function Editor() {
         <div className="topbar-left">
           <button className="back-btn" onClick={goHome}>← Back</button>
           <span className="title">{project?.title || currentProject}</span>
-          <button
-            className="btn-ghost"
-            onClick={() => setMetaOpen(!metaOpen)}
-            style={{ fontSize: 14, padding: "4px 8px" }}
-            title={metaOpen ? "Hide metadata" : "Show metadata"}
-          >
-            {metaOpen ? "◨" : "◧"}
-          </button>
         </div>
         <div className="topbar-right">
           <button
             className="btn-ghost"
-            onClick={() => setPanelOpen(!panelOpen)}
-            style={{ fontSize: 14, padding: "4px 8px" }}
-            title={panelOpen ? "Hide panel" : "Show panel"}
+            onClick={() => setMetaOpen(!metaOpen)}
+            style={{ fontSize: 11 }}
+            title={metaOpen ? "Hide metadata" : "Show metadata"}
           >
-            {panelOpen ? "◧" : "◨"}
+            {metaOpen ? "Hide Meta" : "Meta"}
+          </button>
+          <button
+            className="btn-ghost"
+            onClick={() => setPanelOpen(!panelOpen)}
+            style={{ fontSize: 11 }}
+            title={panelOpen ? "Hide assets" : "Show assets"}
+          >
+            {panelOpen ? "Hide Assets" : "Assets"}
           </button>
           <div className="toggle-group">
             <button className="active">Edit</button>
@@ -109,21 +109,35 @@ export function Editor() {
         </div>
       </div>
 
+      {/* Main area: optional meta sidebar + editor */}
       <div className="editor-layout">
-        {metaOpen && <FrontmatterBar frontmatter={frontmatter} onChange={handleFrontmatterChange} />}
-        <div className="editor-pane">
-          <MarkdownEditor value={body} onChange={handleBodyChange} />
+        <div className="editor-main">
+          {metaOpen && <FrontmatterBar frontmatter={frontmatter} onChange={handleFrontmatterChange} />}
+          <div className="editor-pane">
+            <MarkdownEditor
+              value={body}
+              onChange={handleBodyChange}
+              vaultPath={vaultPath}
+              projectName={currentProject}
+            />
+          </div>
         </div>
-        {panelOpen && <FilePanel
-          vaultPath={vaultPath}
-          projectName={currentProject}
-          featured={(frontmatter.featured as string[]) || []}
-          urls={(frontmatter.urls as string[]) || []}
-          featuredUrls={(frontmatter.featuredUrls as string[]) || []}
-          onToggleFeatured={handleToggleFeatured}
-          onUrlsChange={(urls) => handleFrontmatterChange({ ...frontmatter, urls })}
-          onFeaturedUrlsChange={(featuredUrls) => handleFrontmatterChange({ ...frontmatter, featuredUrls })}
-        />}
+
+        {/* Bottom panel: files + urls */}
+        {panelOpen && (
+          <div className="editor-bottom">
+            <FilePanel
+              vaultPath={vaultPath}
+              projectName={currentProject}
+              featured={(frontmatter.featured as string[]) || []}
+              urls={(frontmatter.urls as string[]) || []}
+              featuredUrls={(frontmatter.featuredUrls as string[]) || []}
+              onToggleFeatured={handleToggleFeatured}
+              onUrlsChange={(urls) => handleFrontmatterChange({ ...frontmatter, urls })}
+              onFeaturedUrlsChange={(featuredUrls) => handleFrontmatterChange({ ...frontmatter, featuredUrls })}
+            />
+          </div>
+        )}
       </div>
     </div>
   );
