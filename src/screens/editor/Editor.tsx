@@ -33,6 +33,7 @@ export function Editor() {
   const [frontmatter, setFrontmatter] = useState<Record<string, unknown>>({});
   const [loaded, setLoaded] = useState(false);
   const [panelOpen, setPanelOpen] = useState(true);
+  const [metaOpen, setMetaOpen] = useState(true);
 
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fmRef = useRef(frontmatter);
@@ -83,6 +84,14 @@ export function Editor() {
         <div className="topbar-left">
           <button className="back-btn" onClick={goHome}>← Back</button>
           <span className="title">{project?.title || currentProject}</span>
+          <button
+            className="btn-ghost"
+            onClick={() => setMetaOpen(!metaOpen)}
+            style={{ fontSize: 14, padding: "4px 8px" }}
+            title={metaOpen ? "Hide metadata" : "Show metadata"}
+          >
+            {metaOpen ? "◨" : "◧"}
+          </button>
         </div>
         <div className="topbar-right">
           <button
@@ -100,7 +109,7 @@ export function Editor() {
         </div>
       </div>
 
-      <FrontmatterBar frontmatter={frontmatter} onChange={handleFrontmatterChange} />
+      {metaOpen && <FrontmatterBar frontmatter={frontmatter} onChange={handleFrontmatterChange} />}
 
       <div className="editor-layout">
         <div className="editor-pane">
