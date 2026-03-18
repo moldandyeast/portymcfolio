@@ -1161,22 +1161,38 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 .date-mode {
   flex: 1;
   padding: 6px 0;
-  font-size: 0.769rem;
+  font-size: 0.692rem;
   font-family: inherit;
   background: none;
   border: none;
   cursor: pointer;
   color: var(--text-muted);
   transition: all 0.12s;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
   border-bottom: 2px solid transparent;
 }
 .date-mode:hover { color: var(--text-secondary); }
-.date-mode.active { color: var(--text); border-bottom-color: var(--accent); }
+.date-mode.active { color: var(--accent); border-bottom-color: var(--accent); }
 .date-inputs {
   padding: 8px;
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+.date-inputs .meta-input {
+  -webkit-appearance: none;
+  appearance: none;
+  font-size: 0.846rem;
+  color-scheme: inherit;
+}
+.date-inputs input[type="number"] {
+  -moz-appearance: textfield;
+}
+.date-inputs input[type="number"]::-webkit-inner-spin-button,
+.date-inputs input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 .date-range-label {
   font-size: 0.692rem;
@@ -1187,7 +1203,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 }
 .date-quick {
   display: flex;
-  gap: 4px;
+  gap: 2px;
   padding: 6px 8px;
   border-top: 1px solid var(--border);
 }
