@@ -580,9 +580,11 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   cursor: pointer;
 }
 .tiptap-editor img, .tiptap-editor .editor-image {
-  max-width: 100%;
+  width: 100%;
   border-radius: 8px;
-  margin: 12px 0;
+  margin: 16px 0;
+  display: block;
+  cursor: pointer;
 }
 .tiptap-editor .is-editor-empty:first-child::before {
   content: attr(data-placeholder);
@@ -613,7 +615,8 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 .view-content code { background: #252525; padding: 2px 6px; border-radius: 4px; font-size: 13px; font-family: var(--font-mono); }
 .view-content pre { background: #1e1e1e; padding: 16px; border-radius: 8px; overflow-x: auto; margin-bottom: 16px; }
 .view-content blockquote { border-left: 2px solid #3a3a3a; padding-left: 14px; color: #888; margin: 16px 0; }
-.view-content img { border-radius: 8px; max-width: 100%; margin: 16px 0; }
+.view-content img { border-radius: 8px; width: 100%; margin: 20px 0; display: block; }
+.view-content video { border-radius: 8px; width: 100%; margin: 20px 0; display: block; background: #111; }
 .view-content a { color: #4a9eff; text-decoration: none; }
 .view-content a:hover { text-decoration: underline; }
 .view-content hr { border: none; border-top: 1px solid #2a2a2a; margin: 32px 0; }

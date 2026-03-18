@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useCallback } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
@@ -15,8 +15,36 @@ interface Props {
   projectName: string;
 }
 
+// Convert relative image paths to asset:// URLs for display in editor
+function resolveImagePaths(md: string, vaultPath: string, projectName: string): string {
+  return md.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_match, alt, src) => {
+    if (src.startsWith("http") || src.startsWith("asset:") || src.startsWith("blob:")) return _match;
+    const resolved = convertFileSrc(`${vaultPath}/${projectName}/${src}`);
+    return `![${alt}](${resolved})`;
+  });
+}
+
+// Convert asset:// URLs back to relative filenames for storage
+function unresolveImagePaths(md: string): string {
+  return md.replace(/!\[([^\]]*)\]\((https?:\/\/asset\.localhost\/[^)]+)\)/g, (_match, alt, src) => {
+    // Extract filename from asset URL
+    const parts = src.split("/");
+    const filename = decodeURIComponent(parts[parts.length - 1]);
+    return `![${alt}](${filename})`;
+  });
+}
+
 export function MarkdownEditor({ value, onChange, vaultPath, projectName }: Props) {
   const isExternalUpdate = useRef(false);
+  const vaultPathRef = useRef(vaultPath);
+  const projectNameRef = useRef(projectName);
+  vaultPathRef.current = vaultPath;
+  projectNameRef.current = projectName;
+
+  const handleChange = useCallback((md: string) => {
+    const cleaned = unresolveImagePaths(md);
+    onChange(cleaned);
+  }, [onChange]);
 
   const editor = useEditor({
     extensions: [
@@ -42,26 +70,30 @@ export function MarkdownEditor({ value, onChange, vaultPath, projectName }: Prop
         transformCopiedText: true,
       }),
     ],
-    content: value,
+    content: resolveImagePaths(value, vaultPath, projectName),
     editorProps: {
       attributes: {
         class: "tiptap-editor",
       },
       handleDrop: (view, event) => {
-        // Handle file drops from the file panel
         const fileName = event.dataTransfer?.getData("application/x-designvault-file");
         if (fileName) {
           event.preventDefault();
           const ext = fileName.split(".").pop()?.toLowerCase() || "";
           const isImage = ["png", "jpg", "jpeg", "gif", "svg", "webp"].includes(ext);
+          const isVideo = ["mp4", "mov", "webm"].includes(ext);
           const pos = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos;
           if (pos !== undefined) {
             if (isImage) {
-              const src = convertFileSrc(`${vaultPath}/${projectName}/${fileName}`);
+              const src = convertFileSrc(`${vaultPathRef.current}/${projectNameRef.current}/${fileName}`);
               const node = view.state.schema.nodes.image.create({ src, alt: fileName });
               view.dispatch(view.state.tr.insert(pos, node));
+            } else if (isVideo) {
+              // Insert as a markdown video link
+              const text = `\n[▶ ${fileName}](${fileName})\n`;
+              view.dispatch(view.state.tr.insertText(text, pos));
             } else {
-              const text = `[${fileName}](${fileName})`;
+              const text = `\n[📎 ${fileName}](${fileName})\n`;
               view.dispatch(view.state.tr.insertText(text, pos));
             }
           }
@@ -73,19 +105,21 @@ export function MarkdownEditor({ value, onChange, vaultPath, projectName }: Prop
     onUpdate: ({ editor: ed }) => {
       if (isExternalUpdate.current) return;
       const md = (ed.storage as any).markdown.getMarkdown();
-      onChange(md);
+      handleChange(md);
     },
   });
 
+  // Sync external value changes (e.g. initial load)
   useEffect(() => {
     if (!editor) return;
-    const current = (editor.storage as any).markdown.getMarkdown();
+    const current = unresolveImagePaths((editor.storage as any).markdown.getMarkdown());
     if (current !== value) {
       isExternalUpdate.current = true;
-      editor.commands.setContent(value);
+      const resolved = resolveImagePaths(value, vaultPath, projectName);
+      editor.commands.setContent(resolved);
       isExternalUpdate.current = false;
     }
-  }, [value, editor]);
+  }, [value, editor, vaultPath, projectName]);
 
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
