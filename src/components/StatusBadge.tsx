@@ -1,15 +1,17 @@
 import { useState, useRef, useEffect } from "react";
 
-const STATUS_COLORS: Record<string, { text: string; bg: string }> = {
-  draft: { text: "#cfb86f", bg: "#2e2a1e" },
-  "in-progress": { text: "#6fb3cf", bg: "#1a2e3e" },
-  review: { text: "#b06fcf", bg: "#2e1e2e" },
-  shipped: { text: "#6fcf6f", bg: "#1e3a1e" },
-  paused: { text: "#888", bg: "#2a2a2a" },
-  archived: { text: "#888", bg: "#2a2a2a" },
-};
-
 const STATUSES = ["draft", "in-progress", "review", "shipped", "paused", "archived"];
+
+function statusClass(status: string): string {
+  const s = status.toLowerCase();
+  if (s === "draft") return "status-draft";
+  if (s === "in-progress") return "status-in-progress";
+  if (s === "review") return "status-review";
+  if (s === "shipped") return "status-shipped";
+  if (s === "paused") return "status-paused";
+  if (s === "archived") return "status-archived";
+  return "status-default";
+}
 
 interface Props {
   status: string;
@@ -19,7 +21,6 @@ interface Props {
 export function StatusBadge({ status, onChange }: Props) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const colors = STATUS_COLORS[status] || { text: "#888", bg: "#2a2a2a" };
 
   useEffect(() => {
     if (!open) return;
@@ -31,29 +32,25 @@ export function StatusBadge({ status, onChange }: Props) {
   }, [open]);
 
   return (
-    <div ref={ref} className="relative inline-block">
+    <div ref={ref} style={{ position: "relative", display: "inline-block" }}>
       <button
+        className={`status-badge ${statusClass(status)}`}
         onClick={() => onChange && setOpen(!open)}
-        className="text-[11px] px-2 py-0.5 rounded-[10px] cursor-pointer"
-        style={{ color: colors.text, backgroundColor: colors.bg }}
       >
         {status}
       </button>
       {open && (
-        <div className="absolute top-full left-0 mt-1 bg-surface border border-border rounded-md shadow-lg z-50 py-1 min-w-[120px]">
-          {STATUSES.map((s) => {
-            const c = STATUS_COLORS[s]!;
-            return (
-              <button
-                key={s}
-                onClick={() => { onChange?.(s); setOpen(false); }}
-                className="block w-full text-left px-3 py-1 text-[12px] hover:bg-border transition-colors"
-                style={{ color: c.text }}
-              >
-                {s}
-              </button>
-            );
-          })}
+        <div className="status-dropdown">
+          {STATUSES.map((s) => (
+            <button
+              key={s}
+              className={statusClass(s)}
+              style={{ background: "none" }}
+              onClick={() => { onChange?.(s); setOpen(false); }}
+            >
+              {s}
+            </button>
+          ))}
         </div>
       )}
     </div>

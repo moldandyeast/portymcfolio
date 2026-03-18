@@ -17,36 +17,23 @@ export function FileCard({ file, vaultPath, projectName, isFeatured, onToggleFea
 
   return (
     <div
-      className={`relative rounded-md overflow-hidden bg-[#252525] ${
-        isFeatured ? "ring-2 ring-accent" : ""
-      }`}
+      className={`file-card ${isFeatured ? "featured" : ""}`}
       onContextMenu={(e) => {
         e.preventDefault();
         if (window.confirm(`Delete ${file.name}?`)) onDelete();
       }}
     >
-      <div className="h-16 flex items-center justify-center bg-[#252525]">
+      <div className="preview">
         {imgSrc ? (
-          <img
-            src={imgSrc}
-            alt={file.name}
-            loading="lazy"
-            className="w-full h-full object-cover"
-          />
+          <img src={imgSrc} alt={file.name} loading="lazy" />
         ) : (
           <FileIcon extension={file.extension} />
         )}
       </div>
-      <div className="px-1.5 py-1">
-        <div className="text-[10px] text-[#ccc] truncate">{file.name}</div>
-      </div>
+      <div className="name">{file.name}</div>
       <button
+        className={`star ${isFeatured ? "on" : "off"}`}
         onClick={(e) => { e.stopPropagation(); onToggleFeatured(); }}
-        className={`absolute top-1 right-1 w-4 h-4 rounded-sm flex items-center justify-center text-[10px] ${
-          isFeatured
-            ? "bg-accent text-white"
-            : "bg-[#333] text-[#888] opacity-50 hover:opacity-100"
-        }`}
       >
         ★
       </button>

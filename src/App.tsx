@@ -63,30 +63,20 @@ function App() {
   // No vault selected — welcome screen
   if (!vaultPath) {
     return (
-      <div className="h-screen bg-bg text-text font-mono flex flex-col items-center justify-center gap-6">
-        <h1 className="text-2xl font-bold">DesignVault</h1>
-        <p className="text-text-muted">Select a folder to use as your vault.</p>
-        <button
-          onClick={handleSelectVault}
-          className="px-6 py-2 bg-accent text-bg rounded hover:opacity-90 transition-opacity"
-        >
+      <div className="welcome">
+        <h1>DesignVault</h1>
+        <p>Select a folder to use as your vault.</p>
+        <button className="btn btn-primary" style={{ padding: "8px 24px", fontSize: 13 }} onClick={handleSelectVault}>
           Select Vault
         </button>
         {recentVaults.length > 0 && (
-          <div className="mt-4 text-sm text-text-muted">
-            <p className="mb-2">Recent vaults:</p>
-            <ul className="space-y-1">
-              {recentVaults.map((v) => (
-                <li key={v}>
-                  <button
-                    onClick={() => handleOpenVault(v)}
-                    className="underline hover:text-text transition-colors"
-                  >
-                    {v}
-                  </button>
-                </li>
-              ))}
-            </ul>
+          <div className="recent">
+            <h4>Recent vaults</h4>
+            {recentVaults.map((v) => (
+              <button key={v} onClick={() => handleOpenVault(v)}>
+                {v.split("/").slice(-2).join("/")}
+              </button>
+            ))}
           </div>
         )}
       </div>

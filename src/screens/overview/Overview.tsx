@@ -30,12 +30,8 @@ export function Overview() {
 
   const [showNewProject, setShowNewProject] = useState(false);
 
-  // Build search index when projects change
-  useEffect(() => {
-    buildSearchIndex(projects);
-  }, [projects]);
+  useEffect(() => { buildSearchIndex(projects); }, [projects]);
 
-  // Cmd+K shortcut
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
@@ -47,7 +43,6 @@ export function Overview() {
     return () => document.removeEventListener("keydown", handler);
   }, [setSearchOpen]);
 
-  // Collect all tags
   const allTags = useMemo(() => {
     const tagSet = new Set<string>();
     projects.forEach((p) => p.tags.forEach((t) => tagSet.add(t)));
@@ -68,86 +63,52 @@ export function Overview() {
   }
 
   return (
-    <div className="h-screen flex flex-col bg-bg">
+    <div style={{ height: "100vh", display: "flex", flexDirection: "column", background: "#1a1a1a", overflow: "hidden" }}>
       {/* Top bar */}
-      <div className="flex items-center justify-between px-6 py-3 border-b border-border">
-        <div className="flex items-center gap-3">
-          <span className="text-sm text-text-secondary">{vaultDisplay}</span>
-          <button onClick={handleChangeVault} className="text-[11px] text-text-muted hover:text-text-secondary">
-            change vault
-          </button>
+      <div className="topbar">
+        <div className="topbar-left">
+          <span style={{ fontSize: 12, color: "#888" }}>{vaultDisplay}</span>
+          <button className="btn-ghost" onClick={handleChangeVault}>change</button>
         </div>
-        <div className="flex items-center gap-4">
-          <div className="flex bg-surface rounded-md overflow-hidden border border-border">
-            <button
-              onClick={() => setOverviewMode("list")}
-              className={`px-3 py-1.5 text-xs ${overviewMode === "list" ? "bg-[#333] text-white" : "text-text-muted hover:text-text-secondary"}`}
-            >
-              List
-            </button>
-            <button
-              onClick={() => setOverviewMode("graph")}
-              className={`px-3 py-1.5 text-xs ${overviewMode === "graph" ? "bg-[#333] text-white" : "text-text-muted hover:text-text-secondary"}`}
-            >
-              Graph
-            </button>
+        <div className="topbar-right">
+          <div className="toggle-group">
+            <button className={overviewMode === "list" ? "active" : ""} onClick={() => setOverviewMode("list")}>List</button>
+            <button className={overviewMode === "graph" ? "active" : ""} onClick={() => setOverviewMode("graph")}>Graph</button>
           </div>
-          <button
-            onClick={() => setSearchOpen(true)}
-            className="bg-surface border border-border rounded-md px-3 py-1.5 text-xs text-text-muted min-w-[200px] text-left hover:border-text-muted transition-colors"
-          >
-            ⌘K Search...
+          <button className="search-trigger" onClick={() => setSearchOpen(true)}>
+            <kbd>⌘K</kbd> Search
           </button>
-          <button
-            onClick={() => setShowNewProject(true)}
-            className="bg-[#333] text-white px-3 py-1.5 rounded-md text-xs hover:bg-[#444] transition-colors"
-          >
-            + New
-          </button>
+          <button className="btn btn-primary" onClick={() => setShowNewProject(true)}>+ New</button>
         </div>
       </div>
 
-      {/* Tag filter bar */}
+      {/* Tag filter */}
       {allTags.length > 0 && (
-        <div className="flex gap-2 px-6 py-2.5 border-b border-[#222] flex-wrap">
-          {allTags.map((tag) => {
-            const active = activeTags.includes(tag);
-            return (
-              <button
-                key={tag}
-                onClick={() => toggleTag(tag)}
-                className={`text-[11px] px-2.5 py-0.5 rounded-full transition-colors ${
-                  active
-                    ? "bg-accent/20 text-accent"
-                    : "bg-[#2a2a2a] text-text-secondary hover:text-text"
-                }`}
-              >
-                {tag}
-              </button>
-            );
-          })}
+        <div className="tag-bar">
+          {allTags.map((tag) => (
+            <button
+              key={tag}
+              className={`tag-pill ${activeTags.includes(tag) ? "tag-pill--active" : "tag-pill--inactive"}`}
+              onClick={() => toggleTag(tag)}
+            >
+              {tag}
+            </button>
+          ))}
         </div>
       )}
 
-      {/* Sort controls */}
-      <div className="flex gap-3 px-6 py-2 border-b border-[#1f1f1f]">
+      {/* Sort */}
+      <div className="sort-bar">
         {SORT_OPTIONS.map(({ field, label }) => (
-          <button
-            key={field}
-            onClick={() => setSortField(field)}
-            className={`text-[11px] ${
-              sortField === field ? "text-text" : "text-text-muted hover:text-text-secondary"
-            }`}
-          >
+          <button key={field} className={sortField === field ? "active" : ""} onClick={() => setSortField(field)}>
             {label}
           </button>
         ))}
       </div>
 
-      {/* Main content */}
+      {/* Content */}
       {overviewMode === "list" ? <ProjectList /> : <GraphView />}
 
-      {/* Modals */}
       {showNewProject && <NewProjectDialog onClose={() => setShowNewProject(false)} />}
       {searchOpen && <SearchModal onClose={() => setSearchOpen(false)} />}
     </div>

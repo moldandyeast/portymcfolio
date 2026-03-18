@@ -16,10 +16,9 @@ interface Frontmatter {
 interface Props {
   frontmatter: Frontmatter;
   onChange: (fm: Frontmatter) => void;
-  onInsertLink?: (folderName: string, title: string) => void;
 }
 
-export function FrontmatterBar({ frontmatter, onChange, onInsertLink }: Props) {
+export function FrontmatterBar({ frontmatter, onChange }: Props) {
   const projects = useAppStore((s) => s.projects);
   const [showLinkPicker, setShowLinkPicker] = useState(false);
   const addLinkRef = useRef<HTMLButtonElement>(null);
@@ -39,12 +38,11 @@ export function FrontmatterBar({ frontmatter, onChange, onInsertLink }: Props) {
     return !projects.some((p) => p.folder_name === folderName);
   }
 
-  function handleAddLink(folderName: string, title: string) {
+  function handleAddLink(folderName: string) {
     const linkPath = `../${folderName}`;
     if (!links.includes(linkPath)) {
       onChange({ ...frontmatter, links: [...links, linkPath] });
     }
-    onInsertLink?.(folderName, title);
     setShowLinkPicker(false);
   }
 
@@ -55,52 +53,33 @@ export function FrontmatterBar({ frontmatter, onChange, onInsertLink }: Props) {
   }
 
   return (
-    <div className="px-5 py-3 bg-[#1e1e1e] border-b border-border relative">
-      <div className="flex flex-wrap items-center gap-3 mb-2">
-        <span className="text-[11px] text-text-muted">status</span>
-        <StatusBadge
-          status={status}
-          onChange={(s) => onChange({ ...frontmatter, status: s })}
-        />
-        <span className="text-[11px] text-text-muted ml-3">tags</span>
-        <TagPills
-          tags={tags}
-          onChange={(t) => onChange({ ...frontmatter, tags: t })}
-        />
+    <div className="frontmatter-bar">
+      <div className="row">
+        <span className="label">Status</span>
+        <StatusBadge status={status} onChange={(s) => onChange({ ...frontmatter, status: s })} />
+        <span className="label" style={{ marginLeft: 8 }}>Tags</span>
+        <TagPills tags={tags} onChange={(t) => onChange({ ...frontmatter, tags: t })} />
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[11px] text-text-muted">links</span>
+      <div className="row">
+        <span className="label">Links</span>
         {links.map((link) => (
-          <span
-            key={link}
-            className={`text-[11px] px-2 py-0.5 rounded-[10px] ${
-              isLinkBroken(link)
-                ? "bg-[#2e1e1e] text-[#cf6f6f]"
-                : "bg-[#252530] text-[#8888cf]"
-            }`}
-          >
+          <span key={link} className={`link-pill ${isLinkBroken(link) ? "link-pill--broken" : ""}`}>
             {resolveTitle(link)}
-            <button
-              onClick={() =>
-                onChange({ ...frontmatter, links: links.filter((l) => l !== link) })
-              }
-              className="ml-1 opacity-60 hover:opacity-100"
-            >
-              ×
-            </button>
+            <button onClick={() => onChange({ ...frontmatter, links: links.filter((l) => l !== link) })}>×</button>
           </span>
         ))}
         <button
           ref={addLinkRef}
           onClick={() => setShowLinkPicker(true)}
-          className="text-[11px] px-2 py-0.5 rounded-[10px] bg-[#2a2a2a] text-text-muted hover:text-text-secondary"
+          className="btn-ghost"
+          style={{ fontSize: 11 }}
         >
           [[ add link
         </button>
       </div>
       {showLinkPicker && (
         <LinkAutocomplete
-          onSelect={handleAddLink}
+          onSelect={(folderName) => handleAddLink(folderName)}
           onClose={() => setShowLinkPicker(false)}
           position={getPickerPosition()}
         />

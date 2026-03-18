@@ -72,38 +72,31 @@ export function Editor() {
   }
 
   if (!loaded) {
-    return (
-      <div className="h-screen flex items-center justify-center text-text-muted">
-        Loading...
-      </div>
-    );
+    return <div className="empty-state" style={{ height: "100vh" }}>Loading...</div>;
   }
 
   return (
-    <div className="h-screen flex flex-col bg-bg">
+    <div style={{ height: "100vh", display: "flex", flexDirection: "column", background: "#1a1a1a", overflow: "hidden" }}>
       {/* Top bar */}
-      <div className="flex items-center justify-between px-5 py-3 border-b border-border">
-        <div className="flex items-center gap-3">
-          <button onClick={goHome} className="text-xs text-text-muted hover:text-text-secondary">
-            ← Back
-          </button>
-          <span className="text-[13px] text-[#ccc]">{project?.title || currentProject}</span>
+      <div className="topbar">
+        <div className="topbar-left">
+          <button className="back-btn" onClick={goHome}>← Back</button>
+          <span className="title">{project?.title || currentProject}</span>
         </div>
-        <div className="flex gap-2">
-          <span className="text-[11px] px-2.5 py-1 bg-[#333] rounded text-white">Edit</span>
-          <button
-            onClick={() => openProject(currentProject, "view")}
-            className="text-[11px] px-2.5 py-1 text-text-muted hover:text-text-secondary"
-          >
-            View
-          </button>
+        <div className="topbar-right">
+          <div className="toggle-group">
+            <button className="active">Edit</button>
+            <button onClick={() => openProject(currentProject, "view")}>View</button>
+          </div>
         </div>
       </div>
 
       <FrontmatterBar frontmatter={frontmatter} onChange={handleFrontmatterChange} />
 
-      <div className="flex flex-1 overflow-hidden">
-        <MarkdownEditor value={body} onChange={handleBodyChange} />
+      <div className="editor-layout">
+        <div className="editor-pane">
+          <MarkdownEditor value={body} onChange={handleBodyChange} />
+        </div>
         <FilePanel
           vaultPath={vaultPath}
           projectName={currentProject}
