@@ -4,6 +4,9 @@ import "./App.css";
 import * as ipc from "./ipc";
 import { useAppStore } from "./store";
 import type { Project } from "./types";
+import { Overview } from "./screens/overview/Overview";
+import { Editor } from "./screens/editor/Editor";
+import { View } from "./screens/view/View";
 
 function App() {
   const vaultPath = useAppStore((s) => s.vaultPath);
@@ -69,30 +72,10 @@ function App() {
     );
   }
 
-  // Vault loaded — render screen placeholders
-  return (
-    <div className="h-screen bg-bg text-text font-mono flex flex-col">
-      {screen === "overview" && (
-        <div className="flex-1 flex items-center justify-center">
-          <p className="text-text-muted">Overview screen placeholder</p>
-        </div>
-      )}
-      {screen === "editor" && (
-        <div className="flex-1 flex items-center justify-center">
-          <p className="text-text-muted">
-            Editor screen placeholder — {currentProject}
-          </p>
-        </div>
-      )}
-      {screen === "view" && (
-        <div className="flex-1 flex items-center justify-center">
-          <p className="text-text-muted">
-            View screen placeholder — {currentProject}
-          </p>
-        </div>
-      )}
-    </div>
-  );
+  // Vault loaded — render screens
+  if (screen === "editor" && currentProject) return <Editor />;
+  if (screen === "view" && currentProject) return <View />;
+  return <Overview />;
 
   async function handleSelectVault() {
     try {

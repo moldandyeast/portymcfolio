@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.1",
+    "@codemirror/commands": "^6.10.3",
     "@codemirror/lang-markdown": "^6.5.0",
     "@codemirror/language": "^6.12.2",
     "@codemirror/state": "^6.6.0",
@@ -27,6 +28,7 @@
     "remark-parse": "^11.0.0",
     "remark-rehype": "^11.1.2",
     "unified": "^11.0.5",
+    "yaml": "^2.8.2",
     "zustand": "^5.0.12"
   },
   "devDependencies": {
