@@ -59,7 +59,7 @@
 
 /* ── Base ── */
 :root {
-  font-family: var(--font-mono);
+  font-family: var(--font-ui, var(--font-sans));
   font-size: 13px;
   line-height: 1.5;
   background-color: var(--bg);

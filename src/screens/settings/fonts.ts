@@ -41,12 +41,16 @@ export function applyFonts(config?: FontConfig) {
 
   if (c.presetId === "custom") {
     if (c.customMono) root.style.setProperty("--font-mono", c.customMono);
-    if (c.customSans) root.style.setProperty("--font-sans", c.customSans);
+    if (c.customSans) {
+      root.style.setProperty("--font-sans", c.customSans);
+      root.style.setProperty("--font-ui", c.customSans);
+    }
   } else if (c.presetId) {
     const preset = FONT_PRESETS.find((p) => p.id === c.presetId);
     if (preset) {
       root.style.setProperty("--font-mono", preset.mono);
       root.style.setProperty("--font-sans", preset.sans);
+      root.style.setProperty("--font-ui", preset.sans);
     }
   }
 }
