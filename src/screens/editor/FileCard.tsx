@@ -40,7 +40,7 @@ export const FileCard = memo(function FileCard({ file, vaultPath, projectName, i
           title="Insert into document"
           style={{
             position: "absolute", top: 2, left: 2, width: 20, height: 20,
-            borderRadius: 4, border: "none", fontSize: 11, cursor: "pointer",
+            borderRadius: 4, border: "none", fontSize: "0.846rem", cursor: "pointer",
             display: "flex", alignItems: "center", justifyContent: "center",
             background: "var(--accent)", color: "var(--text)", zIndex: 10,
           }}

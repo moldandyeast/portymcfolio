@@ -60,7 +60,7 @@
 /* ── Base ── */
 :root {
   font-family: var(--font-ui, var(--font-sans));
-  font-size: 13px;
+  font-size: var(--font-size-base, 13px);
   line-height: 1.5;
   background-color: var(--bg);
   color: var(--text);
@@ -104,7 +104,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 }
 .topbar .back-btn {
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 0.923rem;
   cursor: pointer;
   background: none;
   border: none;
@@ -113,7 +113,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 }
 .topbar .back-btn:hover { color: var(--text-secondary); }
 .topbar .title {
-  font-size: 13px;
+  font-size: 1rem;
   color: var(--text-secondary);
   font-weight: 500;
 }
@@ -128,7 +128,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 }
 .toggle-group button {
   padding: 5px 12px;
-  font-size: 11px;
+  font-size: 0.846rem;
   font-family: inherit;
   border: none;
   cursor: pointer;
@@ -145,7 +145,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 /* ── Buttons ── */
 .btn {
   padding: 5px 14px;
-  font-size: 11px;
+  font-size: 0.846rem;
   font-family: inherit;
   border: 1px solid var(--border-light);
   border-radius: 6px;
@@ -183,14 +183,14 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   border: 1px solid var(--border-light);
   border-radius: 6px;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: 0.846rem;
   font-family: inherit;
   cursor: pointer;
   transition: border-color 0.15s;
 }
 .search-trigger:hover { border-color: var(--text-muted); }
 .search-trigger kbd {
-  font-size: 10px;
+  font-size: 0.769rem;
   padding: 1px 4px;
   background: var(--border-light);
   border-radius: 3px;
@@ -207,7 +207,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   flex-shrink: 0;
 }
 .tag-pill {
-  font-size: 11px;
+  font-size: 0.846rem;
   padding: 2px 10px;
   border-radius: 12px;
   cursor: pointer;
@@ -234,7 +234,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   flex-shrink: 0;
 }
 .sort-bar button {
-  font-size: 11px;
+  font-size: 0.846rem;
   font-family: inherit;
   background: none;
   border: none;
@@ -275,13 +275,13 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   min-width: 0;
 }
 .project-row .info .name {
-  font-size: 13px;
+  font-size: 1rem;
   color: var(--text);
   margin-bottom: 2px;
   font-weight: 500;
 }
 .project-row .info .desc {
-  font-size: 11px;
+  font-size: 0.846rem;
   color: var(--text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -293,14 +293,14 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   flex-shrink: 0;
 }
 .project-row .tags span {
-  font-size: 10px;
+  font-size: 0.769rem;
   padding: 2px 8px;
   border-radius: 10px;
   background: var(--bg-raised);
   color: var(--text-muted);
 }
 .project-row .date {
-  font-size: 11px;
+  font-size: 0.846rem;
   color: var(--text-muted);
   flex-shrink: 0;
   width: 64px;
@@ -309,7 +309,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 
 /* ── Status Badge ── */
 .status-badge {
-  font-size: 10px;
+  font-size: 0.769rem;
   padding: 2px 8px;
   border-radius: 10px;
   font-family: inherit;
@@ -346,7 +346,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   width: 100%;
   text-align: left;
   padding: 5px 10px;
-  font-size: 11px;
+  font-size: 0.846rem;
   font-family: inherit;
   border: none;
   background: none;
@@ -373,14 +373,14 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   flex-wrap: wrap;
 }
 .frontmatter-bar .label {
-  font-size: 10px;
+  font-size: 0.769rem;
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
   min-width: 36px;
 }
 .frontmatter-bar .link-pill {
-  font-size: 11px;
+  font-size: 0.846rem;
   padding: 2px 8px;
   border-radius: 10px;
   background: var(--link-pill-bg);
@@ -399,7 +399,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   color: inherit;
   cursor: pointer;
   opacity: 0.5;
-  font-size: 12px;
+  font-size: 0.923rem;
   font-family: inherit;
 }
 .frontmatter-bar .link-pill button:hover { opacity: 1; }
@@ -419,17 +419,17 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 12px;
+  font-size: 0.923rem;
   color: var(--text-muted);
 }
-.file-panel .header .count { font-size: 11px; color: var(--text-muted); }
+.file-panel .header .count { font-size: 0.846rem; color: var(--text-muted); }
 .file-panel .dropzone {
   margin: 8px;
   padding: 14px;
   border: 1px dashed var(--border-light);
   border-radius: 8px;
   text-align: center;
-  font-size: 11px;
+  font-size: 0.846rem;
   color: var(--text-muted);
   transition: all 0.15s;
 }
@@ -474,7 +474,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 }
 .file-card .name {
   padding: 4px 6px;
-  font-size: 10px;
+  font-size: 0.769rem;
   color: var(--text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -490,7 +490,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
+  font-size: 0.769rem;
   cursor: pointer;
   border: none;
   transition: all 0.15s;
@@ -546,7 +546,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 }
 .editor-toolbar button {
   padding: 4px 8px;
-  font-size: 11px;
+  font-size: 0.846rem;
   font-family: inherit;
   background: none;
   border: none;
@@ -572,15 +572,15 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   padding: 24px 32px;
   min-height: 100%;
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: 1.154rem;
   line-height: 1.75;
   color: var(--text);
   outline: none;
 }
 .tiptap-editor > *:first-child { margin-top: 0; }
-.tiptap-editor h1 { font-size: 26px; font-weight: 600; color: var(--text); margin: 32px 0 12px; letter-spacing: -0.3px; }
-.tiptap-editor h2 { font-size: 20px; font-weight: 600; color: var(--text); margin: 28px 0 10px; }
-.tiptap-editor h3 { font-size: 16px; font-weight: 600; color: var(--text); margin: 24px 0 8px; }
+.tiptap-editor h1 { font-size: 2rem; font-weight: 600; color: var(--text); margin: 32px 0 12px; letter-spacing: -0.3px; }
+.tiptap-editor h2 { font-size: 1.538rem; font-weight: 600; color: var(--text); margin: 28px 0 10px; }
+.tiptap-editor h3 { font-size: 1.231rem; font-weight: 600; color: var(--text); margin: 24px 0 8px; }
 .tiptap-editor p { margin-bottom: 12px; }
 .tiptap-editor ul, .tiptap-editor ol { padding-left: 24px; margin-bottom: 12px; }
 .tiptap-editor li { margin-bottom: 4px; }
@@ -595,7 +595,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   background: var(--bg-raised);
   padding: 2px 6px;
   border-radius: 4px;
-  font-size: 13px;
+  font-size: 1rem;
   font-family: var(--font-mono);
   color: var(--accent);
 }
@@ -647,17 +647,17 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   margin: 0 auto;
   padding: 32px 24px;
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: 1.154rem;
   line-height: 1.75;
   color: var(--text-secondary);
 }
-.view-content h1 { font-size: 26px; font-weight: 600; color: var(--text); margin-bottom: 16px; letter-spacing: -0.3px; }
-.view-content h2 { font-size: 18px; font-weight: 600; color: var(--text); margin-top: 32px; margin-bottom: 12px; }
-.view-content h3 { font-size: 15px; font-weight: 600; color: var(--text-secondary); margin-top: 24px; margin-bottom: 8px; }
+.view-content h1 { font-size: 2rem; font-weight: 600; color: var(--text); margin-bottom: 16px; letter-spacing: -0.3px; }
+.view-content h2 { font-size: 1.385rem; font-weight: 600; color: var(--text); margin-top: 32px; margin-bottom: 12px; }
+.view-content h3 { font-size: 1.154rem; font-weight: 600; color: var(--text-secondary); margin-top: 24px; margin-bottom: 8px; }
 .view-content p { margin-bottom: 16px; }
 .view-content ul, .view-content ol { padding-left: 20px; margin-bottom: 16px; }
 .view-content li { margin-bottom: 4px; }
-.view-content code { background: var(--bg-raised); padding: 2px 6px; border-radius: 4px; font-size: 13px; font-family: var(--font-mono); }
+.view-content code { background: var(--bg-raised); padding: 2px 6px; border-radius: 4px; font-size: 1rem; font-family: var(--font-mono); }
 .view-content pre { background: var(--bg-surface); padding: 16px; border-radius: 8px; overflow-x: auto; margin-bottom: 16px; }
 .view-content blockquote { border-left: 2px solid var(--border-light); padding-left: 14px; color: var(--text-muted); margin: 16px 0; }
 .view-content img { border-radius: 8px; width: 100%; margin: 20px 0; display: block; }
@@ -667,7 +667,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 .view-content hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
 .view-content .project-link {
   display: inline-flex;
-  font-size: 12px;
+  font-size: 0.923rem;
   padding: 2px 10px;
   border-radius: 12px;
   background: var(--link-pill-bg);
@@ -686,7 +686,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   border-bottom: 1px solid var(--border);
   flex-wrap: wrap;
   flex-shrink: 0;
-  font-size: 11px;
+  font-size: 0.846rem;
 }
 
 /* ── Gallery ── */
@@ -713,7 +713,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 .gallery .item img:hover { opacity: 0.85; }
 .gallery .item .caption {
   padding: 6px 10px;
-  font-size: 11px;
+  font-size: 0.846rem;
   color: var(--text-muted);
   font-family: var(--font-mono);
 }
@@ -725,7 +725,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   border-top: 1px solid var(--border);
 }
 .backlinks h4 {
-  font-size: 10px;
+  font-size: 0.769rem;
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -737,7 +737,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   gap: 6px;
 }
 .backlinks .pill {
-  font-size: 11px;
+  font-size: 0.846rem;
   padding: 4px 12px;
   border-radius: 14px;
   background: var(--link-pill-bg);
@@ -769,9 +769,9 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   padding: 10px 14px;
   background: var(--bg-surface);
 }
-.link-card .body .title { font-size: 13px; color: var(--text); margin-bottom: 2px; }
-.link-card .body .description { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
-.link-card .body .url { font-size: 10px; color: var(--accent); font-family: var(--font-mono); }
+.link-card .body .title { font-size: 1rem; color: var(--text); margin-bottom: 2px; }
+.link-card .body .description { font-size: 0.846rem; color: var(--text-muted); margin-bottom: 4px; }
+.link-card .body .url { font-size: 0.769rem; color: var(--accent); font-family: var(--font-mono); }
 
 /* ── Modal / Overlay ── */
 .modal-backdrop {
@@ -798,7 +798,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   border: none;
   border-bottom: 1px solid var(--border-light);
   color: var(--text);
-  font-size: 14px;
+  font-size: 1.077rem;
   font-family: inherit;
   outline: none;
 }
@@ -824,7 +824,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   border-bottom: 1px solid var(--border);
 }
 .command-icon {
-  font-size: 16px;
+  font-size: 1.231rem;
   color: var(--text-muted);
   flex-shrink: 0;
   width: 24px;
@@ -835,14 +835,14 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   background: none;
   border: none;
   color: var(--text);
-  font-size: 16px;
+  font-size: 1.231rem;
   font-family: inherit;
   outline: none;
   line-height: 1.4;
 }
 .command-input::placeholder { color: var(--text-muted); }
 .command-hint {
-  font-size: 10px;
+  font-size: 0.769rem;
   padding: 2px 6px;
   background: var(--border-light);
   border-radius: 4px;
@@ -856,7 +856,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 }
 .command-group-label {
   padding: 6px 16px 4px;
-  font-size: 10px;
+  font-size: 0.769rem;
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -876,7 +876,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   background: var(--bg-raised);
 }
 .command-item-icon {
-  font-size: 16px;
+  font-size: 1.231rem;
   width: 24px;
   text-align: center;
   flex-shrink: 0;
@@ -889,7 +889,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   gap: 1px;
 }
 .command-item-title {
-  font-size: 13px;
+  font-size: 1rem;
   color: var(--text);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -897,14 +897,14 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 }
 .command-item.selected .command-item-title { color: var(--text); }
 .command-item-sub {
-  font-size: 11px;
+  font-size: 0.846rem;
   color: var(--text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .command-item-type {
-  font-size: 9px;
+  font-size: 0.692rem;
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -914,18 +914,18 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   padding: 24px 16px;
   text-align: center;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 1rem;
 }
 .command-footer {
   display: flex;
   gap: 16px;
   padding: 8px 16px;
   border-top: 1px solid var(--border);
-  font-size: 10px;
+  font-size: 0.769rem;
   color: var(--text-muted);
 }
 .command-footer kbd {
-  font-size: 10px;
+  font-size: 0.769rem;
   padding: 1px 4px;
   background: var(--border-light);
   border-radius: 3px;
@@ -954,7 +954,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   top: 50%;
   transform: translateY(-50%);
   color: var(--text);
-  font-size: 32px;
+  font-size: 2.462rem;
   background: none;
   border: none;
   cursor: pointer;
@@ -969,7 +969,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   position: absolute;
   bottom: 20px;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 0.923rem;
 }
 
 /* ── Welcome Screen ── */
@@ -982,18 +982,18 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   gap: 16px;
 }
 .welcome h1 {
-  font-size: 24px;
+  font-size: 1.846rem;
   font-weight: 600;
   color: var(--text);
   letter-spacing: -0.5px;
 }
-.welcome p { color: var(--text-muted); font-size: 13px; }
+.welcome p { color: var(--text-muted); font-size: 1rem; }
 .welcome .recent {
   margin-top: 20px;
   text-align: center;
 }
 .welcome .recent h4 {
-  font-size: 11px;
+  font-size: 0.846rem;
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -1006,7 +1006,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   border: none;
   color: var(--text-muted);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 0.923rem;
   cursor: pointer;
   text-decoration: underline;
 }
@@ -1033,7 +1033,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 }
 .meta-field:last-of-type { border-bottom: none; }
 .meta-label {
-  font-size: 10px;
+  font-size: 0.769rem;
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -1041,7 +1041,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 .meta-input {
   width: 100%;
   padding: 5px 8px;
-  font-size: 12px;
+  font-size: 0.923rem;
   font-family: inherit;
   background: var(--bg);
   border: 1px solid var(--border);
@@ -1059,7 +1059,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   margin: 0 auto;
 }
 .settings-heading {
-  font-size: 12px;
+  font-size: 0.923rem;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   color: var(--text-muted);
@@ -1075,13 +1075,13 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   border-bottom: 1px solid var(--border);
 }
 .settings-label-title {
-  font-size: 13px;
+  font-size: 1rem;
   color: var(--text);
   display: block;
   margin-bottom: 2px;
 }
 .settings-label-desc {
-  font-size: 11px;
+  font-size: 0.846rem;
   color: var(--text-muted);
 }
 .theme-switcher {
@@ -1096,7 +1096,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   align-items: center;
   gap: 6px;
   padding: 6px 14px;
-  font-size: 12px;
+  font-size: 0.923rem;
   font-family: inherit;
   border: none;
   border-radius: 6px;
@@ -1111,7 +1111,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   color: var(--text);
   box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 }
-.theme-icon { font-size: 14px; }
+.theme-icon { font-size: 1.077rem; }
 
 /* ── Theme Presets ── */
 .preset-grid {
@@ -1161,12 +1161,12 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 }
 .preset-line.short { width: 40%; opacity: 0.5; }
 .preset-name {
-  font-size: 11px;
+  font-size: 0.846rem;
   color: var(--text);
   font-weight: 500;
 }
 .preset-mode {
-  font-size: 9px;
+  font-size: 0.692rem;
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -1195,12 +1195,12 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 .font-preset:hover { border-color: var(--text-muted); }
 .font-preset.active { border-color: var(--accent); }
 .font-preset-sample {
-  font-size: 20px;
+  font-size: 1.538rem;
   color: var(--text);
   line-height: 1;
 }
 .font-preset-name {
-  font-size: 10px;
+  font-size: 0.769rem;
   color: var(--text-muted);
   text-align: center;
 }
@@ -1216,7 +1216,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 }
 .font-suggestion {
   padding: 4px 10px;
-  font-size: 12px;
+  font-size: 0.923rem;
   background: var(--bg-raised);
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -1233,6 +1233,26 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   border-radius: 8px;
   border: 1px solid var(--border);
   color: var(--text-secondary);
+}
+
+/* ── Size Slider ── */
+.size-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 120px;
+  height: 4px;
+  background: var(--bg-raised);
+  border-radius: 2px;
+  outline: none;
+}
+.size-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
 }
 
 /* ── Color Customizer ── */
@@ -1274,14 +1294,14 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   min-width: 0;
 }
 .color-label {
-  font-size: 11px;
+  font-size: 0.846rem;
   color: var(--text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .color-value {
-  font-size: 10px;
+  font-size: 0.769rem;
   color: var(--text-muted);
   font-family: var(--font-mono);
 }
@@ -1293,5 +1313,5 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   align-items: center;
   justify-content: center;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 1rem;
 }

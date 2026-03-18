@@ -97,7 +97,7 @@ export function FrontmatterBar({ frontmatter, onChange }: Props) {
               <button onClick={() => onChange({ ...frontmatter, links: links.filter((l) => l !== link) })}>×</button>
             </span>
           ))}
-          <button onClick={() => setShowLinkPicker(true)} className="btn-ghost" style={{ fontSize: 11, textAlign: "left", padding: "2px 0" }}>
+          <button onClick={() => setShowLinkPicker(true)} className="btn-ghost" style={{ fontSize: "0.846rem", textAlign: "left", padding: "2px 0" }}>
             + link project
           </button>
         </div>
@@ -138,7 +138,7 @@ function AddCustomField({ onAdd }: { onAdd: (key: string, value: string) => void
       <button
         onClick={() => setAdding(true)}
         className="btn-ghost"
-        style={{ fontSize: 11, marginTop: 8, padding: "4px 0", color: "var(--text-muted)" }}
+        style={{ fontSize: "0.846rem", marginTop: 8, padding: "4px 0", color: "var(--text-muted)" }}
       >
         + custom field
       </button>

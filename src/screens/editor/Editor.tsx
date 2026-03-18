@@ -114,10 +114,10 @@ export function Editor() {
           <span className="title">{project?.title || currentProject}</span>
         </div>
         <div className="topbar-right">
-          <button className="btn-ghost" onClick={() => setMetaOpen(!metaOpen)} style={{ fontSize: 11 }}>
+          <button className="btn-ghost" onClick={() => setMetaOpen(!metaOpen)} style={{ fontSize: "0.846rem" }}>
             {metaOpen ? "Hide Meta" : "Meta"}
           </button>
-          <button className="btn-ghost" onClick={() => setPanelOpen(!panelOpen)} style={{ fontSize: 11 }}>
+          <button className="btn-ghost" onClick={() => setPanelOpen(!panelOpen)} style={{ fontSize: "0.846rem" }}>
             {panelOpen ? "Hide Assets" : "Assets"}
           </button>
           <div className="toggle-group">

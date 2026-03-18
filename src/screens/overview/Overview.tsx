@@ -51,7 +51,7 @@ export function Overview() {
       {/* Top bar */}
       <div className="topbar">
         <div className="topbar-left">
-          <span style={{ fontSize: 12, color: "var(--text-muted)" }}>{vaultDisplay}</span>
+          <span style={{ fontSize: "0.923rem", color: "var(--text-muted)" }}>{vaultDisplay}</span>
           <button className="btn-ghost" onClick={handleChangeVault}>change</button>
         </div>
         <div className="topbar-right">
@@ -63,7 +63,7 @@ export function Overview() {
             <kbd>⌘K</kbd> Search
           </button>
           <button className="btn btn-primary" onClick={() => setShowNewProject(true)}>+ New</button>
-          <button className="btn-ghost" onClick={() => useAppStore.getState().setScreen("settings")} title="Settings" style={{ fontSize: 14 }}>⚙</button>
+          <button className="btn-ghost" onClick={() => useAppStore.getState().setScreen("settings")} title="Settings" style={{ fontSize: "1.077rem" }}>⚙</button>
         </div>
       </div>
 

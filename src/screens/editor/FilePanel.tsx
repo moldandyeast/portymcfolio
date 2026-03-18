@@ -122,10 +122,10 @@ export function FilePanel({
                   onClick={() => isFeat ? onFeaturedUrlsChange(featuredUrls.filter(u => u !== url)) : onFeaturedUrlsChange([...featuredUrls, url])}
                   style={{ width: 16, height: 16, borderRadius: 3, border: "none", fontSize: 8, cursor: "pointer", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: isFeat ? "var(--accent)" : "var(--border-light)", color: isFeat ? "var(--bg)" : "var(--text-muted)" }}
                 >★</button>
-                <span style={{ flex: 1, fontSize: 11, color: "var(--tag-green-fg)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                <span style={{ flex: 1, fontSize: "0.846rem", color: "var(--tag-green-fg)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {displayUrl(url)}
                 </span>
-                <button onClick={() => { onUrlsChange(urls.filter(u => u !== url)); onFeaturedUrlsChange(featuredUrls.filter(u => u !== url)); }} style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: 13, fontFamily: "inherit" }}>×</button>
+                <button onClick={() => { onUrlsChange(urls.filter(u => u !== url)); onFeaturedUrlsChange(featuredUrls.filter(u => u !== url)); }} style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: "1rem", fontFamily: "inherit" }}>×</button>
               </div>
             );
           })}
@@ -137,7 +137,7 @@ export function FilePanel({
 
 function tabStyle(active: boolean): React.CSSProperties {
   return {
-    flex: 1, padding: "8px 0", fontSize: 11, fontFamily: "inherit",
+    flex: 1, padding: "8px 0", fontSize: "0.846rem", fontFamily: "inherit",
     background: "none", border: "none", cursor: "pointer", textAlign: "center",
     color: active ? "var(--text)" : "var(--text-muted)",
     borderBottom: active ? "2px solid #4a9eff" : "2px solid transparent",

@@ -161,7 +161,7 @@ export function View() {
                     ) : (
                       <div style={{ height: 240, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8 }}>
                         <FileIcon extension={item.ext} />
-                        <span style={{ fontSize: 12, color: "var(--text-muted)" }}>{item.name}</span>
+                        <span style={{ fontSize: "0.923rem", color: "var(--text-muted)" }}>{item.name}</span>
                       </div>
                     )}
                     <div className="caption">{item.name}</div>

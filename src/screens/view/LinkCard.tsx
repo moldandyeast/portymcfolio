@@ -23,7 +23,7 @@ export const LinkCard = memo(function LinkCard({ url }: Props) {
 
   if (loading) {
     return (
-      <div className="link-card" style={{ padding: 14, color: "var(--text-muted)", fontSize: 12 }}>
+      <div className="link-card" style={{ padding: 14, color: "var(--text-muted)", fontSize: "0.923rem" }}>
         Loading {url}...
       </div>
     );
@@ -51,7 +51,7 @@ export const LinkCard = memo(function LinkCard({ url }: Props) {
               position: "absolute", top: 8, right: 8,
               background: "rgba(0,0,0,0.7)", color: "var(--text)",
               border: "none", borderRadius: 4, padding: "4px 10px",
-              fontSize: 11, cursor: "pointer", fontFamily: "inherit",
+              fontSize: "0.846rem", cursor: "pointer", fontFamily: "inherit",
             }}
           >
             Collapse
@@ -84,7 +84,7 @@ export const LinkCard = memo(function LinkCard({ url }: Props) {
               onClick={() => setExpanded(true)}
               style={{
                 background: "var(--border-light)", color: "var(--text-secondary)", border: "none",
-                borderRadius: 4, padding: "4px 10px", fontSize: 10,
+                borderRadius: 4, padding: "4px 10px", fontSize: "0.769rem",
                 cursor: "pointer", fontFamily: "inherit",
               }}
             >
@@ -95,7 +95,7 @@ export const LinkCard = memo(function LinkCard({ url }: Props) {
             onClick={() => window.open(url, "_blank")}
             style={{
               background: "var(--border-light)", color: "var(--text-secondary)", border: "none",
-              borderRadius: 4, padding: "4px 10px", fontSize: 10,
+              borderRadius: 4, padding: "4px 10px", fontSize: "0.769rem",
               cursor: "pointer", fontFamily: "inherit",
             }}
           >

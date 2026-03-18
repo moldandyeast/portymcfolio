@@ -21,6 +21,7 @@ export interface FontConfig {
   presetId: string | null;
   customMono: string;
   customSans: string;
+  baseSizePx: number;
 }
 
 export function loadFontConfig(): FontConfig {
@@ -28,7 +29,7 @@ export function loadFontConfig(): FontConfig {
     const raw = localStorage.getItem(FONTS_KEY);
     if (raw) return JSON.parse(raw);
   } catch {}
-  return { presetId: "inter", customMono: "", customSans: "" };
+  return { presetId: "inter", customMono: "", customSans: "", baseSizePx: 13 };
 }
 
 export function saveFontConfig(config: FontConfig) {
@@ -52,6 +53,10 @@ export function applyFonts(config?: FontConfig) {
       root.style.setProperty("--font-sans", preset.sans);
       root.style.setProperty("--font-ui", preset.sans);
     }
+  }
+
+  if (c.baseSizePx) {
+    root.style.setProperty("--font-size-base", `${c.baseSizePx}px`);
   }
 }
 

@@ -50,7 +50,7 @@ export function LinkAutocomplete({ onSelect, onClose }: Props) {
               onClick={() => onSelect(p.folder_name)}
               style={{
                 padding: "10px 16px",
-                fontSize: 13,
+                fontSize: "1rem",
                 cursor: "pointer",
                 background: i === selectedIdx ? "rgba(74,158,255,0.1)" : "transparent",
                 color: i === selectedIdx ? "var(--text)" : "var(--text-secondary)",
@@ -58,11 +58,11 @@ export function LinkAutocomplete({ onSelect, onClose }: Props) {
               }}
             >
               <div style={{ fontWeight: 500 }}>{p.title}</div>
-              {p.first_line && <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 2 }}>{p.first_line}</div>}
+              {p.first_line && <div style={{ fontSize: "0.846rem", color: "var(--text-muted)", marginTop: 2 }}>{p.first_line}</div>}
             </div>
           ))}
           {filtered.length === 0 && (
-            <div style={{ padding: 16, fontSize: 12, color: "var(--text-muted)", textAlign: "center" }}>
+            <div style={{ padding: 16, fontSize: "0.923rem", color: "var(--text-muted)", textAlign: "center" }}>
               {projects.length <= 1 ? "Create more projects to link between them" : "No matches"}
             </div>
           )}

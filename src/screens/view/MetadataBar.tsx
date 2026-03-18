@@ -32,7 +32,7 @@ export function MetadataBar({ status, tags, date, updated, links, urls = [] }: P
     <div className="metadata-bar">
       <StatusBadge status={status} />
       <TagPills tags={tags} readOnly />
-      <span style={{ fontSize: 11, color: "var(--text-muted)" }}>
+      <span style={{ fontSize: "0.846rem", color: "var(--text-muted)" }}>
         {formatDate(date)}
         {updated && updated !== date && ` → ${formatDate(updated)}`}
       </span>
@@ -57,7 +57,7 @@ export function MetadataBar({ status, tags, date, updated, links, urls = [] }: P
           target="_blank"
           rel="noopener noreferrer"
           className="link-pill"
-          style={{ background: "var(--tag-green-bg)", color: "var(--tag-green-fg)", textDecoration: "none", fontSize: 11 }}
+          style={{ background: "var(--tag-green-bg)", color: "var(--tag-green-fg)", textDecoration: "none", fontSize: "0.846rem" }}
         >
           ↗ {displayUrl(url)}
         </a>
