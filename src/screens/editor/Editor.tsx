@@ -109,34 +109,27 @@ export function Editor() {
         </div>
       </div>
 
-      {/* Main area: optional meta sidebar + editor */}
-      <div className="editor-layout">
-        <div className="editor-main">
-          {metaOpen && <FrontmatterBar frontmatter={frontmatter} onChange={handleFrontmatterChange} />}
-          <div className="editor-pane">
-            <MarkdownEditor
-              value={body}
-              onChange={handleBodyChange}
-              vaultPath={vaultPath}
-              projectName={currentProject}
-            />
-          </div>
+      <div style={{ display: "flex", flex: 1, overflow: "hidden" }}>
+        {metaOpen && <FrontmatterBar frontmatter={frontmatter} onChange={handleFrontmatterChange} />}
+        <div style={{ flex: 1, overflow: "auto", background: "#1a1a1a" }}>
+          <MarkdownEditor
+            value={body}
+            onChange={handleBodyChange}
+            vaultPath={vaultPath}
+            projectName={currentProject}
+          />
         </div>
-
-        {/* Bottom panel: files + urls */}
         {panelOpen && (
-          <div className="editor-bottom">
-            <FilePanel
-              vaultPath={vaultPath}
-              projectName={currentProject}
-              featured={(frontmatter.featured as string[]) || []}
-              urls={(frontmatter.urls as string[]) || []}
-              featuredUrls={(frontmatter.featuredUrls as string[]) || []}
-              onToggleFeatured={handleToggleFeatured}
-              onUrlsChange={(urls) => handleFrontmatterChange({ ...frontmatter, urls })}
-              onFeaturedUrlsChange={(featuredUrls) => handleFrontmatterChange({ ...frontmatter, featuredUrls })}
-            />
-          </div>
+          <FilePanel
+            vaultPath={vaultPath}
+            projectName={currentProject}
+            featured={(frontmatter.featured as string[]) || []}
+            urls={(frontmatter.urls as string[]) || []}
+            featuredUrls={(frontmatter.featuredUrls as string[]) || []}
+            onToggleFeatured={handleToggleFeatured}
+            onUrlsChange={(urls) => handleFrontmatterChange({ ...frontmatter, urls })}
+            onFeaturedUrlsChange={(featuredUrls) => handleFrontmatterChange({ ...frontmatter, featuredUrls })}
+          />
         )}
       </div>
     </div>
