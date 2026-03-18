@@ -6,13 +6,13 @@ import Link from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
 import { Markdown } from "tiptap-markdown";
 import { convertFileSrc } from "@tauri-apps/api/core";
+import { EditorToolbar } from "./EditorToolbar";
 
 interface Props {
   value: string;
   onChange: (value: string) => void;
   vaultPath: string;
   projectName: string;
-  onFileDrop?: (filename: string) => void;
 }
 
 export function MarkdownEditor({ value, onChange, vaultPath, projectName }: Props) {
@@ -48,20 +48,21 @@ export function MarkdownEditor({ value, onChange, vaultPath, projectName }: Prop
         class: "tiptap-editor",
       },
       handleDrop: (view, event) => {
-        const files = event.dataTransfer?.files;
-        if (files && files.length > 0) {
+        // Handle file drops from the file panel
+        const fileName = event.dataTransfer?.getData("application/x-designvault-file");
+        if (fileName) {
           event.preventDefault();
-          // Handle dropped files — insert image references
-          for (let i = 0; i < files.length; i++) {
-            const file = files[i];
-            if (file.type.startsWith("image/")) {
-              const src = convertFileSrc(`${vaultPath}/${projectName}/${file.name}`);
-              const pos = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos;
-              if (pos !== undefined) {
-                const node = view.state.schema.nodes.image.create({ src, alt: file.name });
-                const tr = view.state.tr.insert(pos, node);
-                view.dispatch(tr);
-              }
+          const ext = fileName.split(".").pop()?.toLowerCase() || "";
+          const isImage = ["png", "jpg", "jpeg", "gif", "svg", "webp"].includes(ext);
+          const pos = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos;
+          if (pos !== undefined) {
+            if (isImage) {
+              const src = convertFileSrc(`${vaultPath}/${projectName}/${fileName}`);
+              const node = view.state.schema.nodes.image.create({ src, alt: fileName });
+              view.dispatch(view.state.tr.insert(pos, node));
+            } else {
+              const text = `[${fileName}](${fileName})`;
+              view.dispatch(view.state.tr.insertText(text, pos));
             }
           }
           return true;
@@ -76,7 +77,6 @@ export function MarkdownEditor({ value, onChange, vaultPath, projectName }: Prop
     },
   });
 
-  // Sync external value changes
   useEffect(() => {
     if (!editor) return;
     const current = (editor.storage as any).markdown.getMarkdown();
@@ -88,30 +88,14 @@ export function MarkdownEditor({ value, onChange, vaultPath, projectName }: Prop
   }, [value, editor]);
 
   return (
-    <div
-      style={{ flex: 1, overflow: "auto", background: "#1a1a1a" }}
-      onClick={() => editor?.commands.focus()}
-    >
-      <EditorContent editor={editor} />
+    <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
+      <EditorToolbar editor={editor} />
+      <div
+        style={{ flex: 1, overflow: "auto", background: "#1a1a1a" }}
+        onClick={() => editor?.commands.focus()}
+      >
+        <EditorContent editor={editor} />
+      </div>
     </div>
   );
-}
-
-// Helper: insert a file reference into the editor from the file panel
-export function insertFileReference(
-  editor: ReturnType<typeof useEditor>,
-  filename: string,
-  vaultPath: string,
-  projectName: string,
-) {
-  if (!editor) return;
-  const ext = filename.split(".").pop()?.toLowerCase() || "";
-  const isImage = ["png", "jpg", "jpeg", "gif", "svg", "webp"].includes(ext);
-  if (isImage) {
-    const src = convertFileSrc(`${vaultPath}/${projectName}/${filename}`);
-    editor.chain().focus().setImage({ src, alt: filename }).run();
-  } else {
-    // Insert as a markdown link
-    editor.chain().focus().insertContent(`[${filename}](${filename})`).run();
-  }
 }
