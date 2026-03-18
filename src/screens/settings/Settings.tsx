@@ -1,7 +1,9 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { useAppStore } from "../../store";
 import { PRESETS, deriveAccentColors } from "./themes";
 import type { ThemePreset } from "./themes";
+import { FONT_PRESETS, SYSTEM_MONO_FONTS, SYSTEM_SANS_FONTS, isFontAvailable, loadFontConfig, saveFontConfig, applyFonts } from "./fonts";
+import type { FontConfig } from "./fonts";
 
 const CUSTOM_COLORS_KEY = "designvault:customColors";
 const PRESET_KEY = "designvault:preset";
@@ -192,6 +194,9 @@ export function Settings() {
             </div>
           </div>
 
+          {/* Fonts */}
+          <FontSection />
+
           {/* Advanced */}
           <div style={{ marginTop: 28 }}>
             <button
@@ -235,6 +240,158 @@ export function Settings() {
             )}
           </div>
 
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FontSection() {
+  const [config, setConfig] = useState<FontConfig>(loadFontConfig());
+  const [customMono, setCustomMono] = useState(config.customMono);
+  const [customSans, setCustomSans] = useState(config.customSans);
+
+  const availableMono = useMemo(() => SYSTEM_MONO_FONTS.filter(isFontAvailable), []);
+  const availableSans = useMemo(() => SYSTEM_SANS_FONTS.filter(isFontAvailable), []);
+
+  function handlePreset(presetId: string) {
+    const next: FontConfig = { presetId, customMono: "", customSans: "" };
+    setConfig(next);
+    saveFontConfig(next);
+    applyFonts(next);
+  }
+
+  function handleCustomMono(font: string) {
+    setCustomMono(font);
+    const next: FontConfig = { presetId: "custom", customMono: `'${font}', monospace`, customSans: config.customSans || customSans };
+    setConfig(next);
+    saveFontConfig(next);
+    applyFonts(next);
+  }
+
+  function handleCustomSans(font: string) {
+    setCustomSans(font);
+    const next: FontConfig = { presetId: "custom", customMono: config.customMono || customMono, customSans: `'${font}', sans-serif` };
+    setConfig(next);
+    saveFontConfig(next);
+    applyFonts(next);
+  }
+
+  function handleCustomInput(type: "mono" | "sans", value: string) {
+    if (type === "mono") {
+      setCustomMono(value);
+      const next: FontConfig = { presetId: "custom", customMono: value ? `'${value}', monospace` : "", customSans: config.customSans };
+      setConfig(next);
+      saveFontConfig(next);
+      applyFonts(next);
+    } else {
+      setCustomSans(value);
+      const next: FontConfig = { presetId: "custom", customMono: config.customMono, customSans: value ? `'${value}', sans-serif` : "" };
+      setConfig(next);
+      saveFontConfig(next);
+      applyFonts(next);
+    }
+  }
+
+  return (
+    <div style={{ marginTop: 28 }}>
+      <h3 className="settings-heading">Typography</h3>
+
+      {/* Font presets */}
+      <div className="font-preset-grid">
+        {FONT_PRESETS.map((preset) => (
+          <button
+            key={preset.id}
+            className={`font-preset ${config.presetId === preset.id ? "active" : ""}`}
+            onClick={() => handlePreset(preset.id)}
+          >
+            <span className="font-preset-sample" style={{ fontFamily: preset.mono }}>Aa</span>
+            <span className="font-preset-name">{preset.name}</span>
+          </button>
+        ))}
+        <button
+          className={`font-preset ${config.presetId === "custom" ? "active" : ""}`}
+          onClick={() => handlePreset("custom")}
+        >
+          <span className="font-preset-sample">✎</span>
+          <span className="font-preset-name">Custom</span>
+        </button>
+      </div>
+
+      {/* Custom font selection */}
+      {config.presetId === "custom" && (
+        <div style={{ marginTop: 16 }}>
+          {/* Mono font */}
+          <div className="settings-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}>
+            <div className="settings-label">
+              <span className="settings-label-title">Monospace Font</span>
+              <span className="settings-label-desc">Used for UI, code blocks, and the editor chrome</span>
+            </div>
+            <div className="font-picker">
+              <input
+                className="meta-input"
+                value={customMono}
+                onChange={(e) => handleCustomInput("mono", e.target.value)}
+                placeholder="Type any font name..."
+                style={{ fontFamily: customMono ? `'${customMono}', monospace` : "inherit" }}
+              />
+              {availableMono.length > 0 && (
+                <div className="font-suggestions">
+                  {availableMono.map((f) => (
+                    <button
+                      key={f}
+                      className={`font-suggestion ${customMono === f ? "active" : ""}`}
+                      onClick={() => handleCustomMono(f)}
+                      style={{ fontFamily: `'${f}', monospace` }}
+                    >
+                      {f}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Sans font */}
+          <div className="settings-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 8, marginTop: 12 }}>
+            <div className="settings-label">
+              <span className="settings-label-title">Sans-Serif Font</span>
+              <span className="settings-label-desc">Used for rendered markdown and the view screen</span>
+            </div>
+            <div className="font-picker">
+              <input
+                className="meta-input"
+                value={customSans}
+                onChange={(e) => handleCustomInput("sans", e.target.value)}
+                placeholder="Type any font name..."
+                style={{ fontFamily: customSans ? `'${customSans}', sans-serif` : "inherit" }}
+              />
+              {availableSans.length > 0 && (
+                <div className="font-suggestions">
+                  {availableSans.map((f) => (
+                    <button
+                      key={f}
+                      className={`font-suggestion ${customSans === f ? "active" : ""}`}
+                      onClick={() => handleCustomSans(f)}
+                      style={{ fontFamily: `'${f}', sans-serif` }}
+                    >
+                      {f}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Preview */}
+      <div className="font-preview" style={{ marginTop: 16 }}>
+        <div style={{ fontFamily: "var(--font-mono)", fontSize: 13, marginBottom: 8 }}>
+          Monospace: The quick brown fox jumps over the lazy dog. 0123456789
+        </div>
+        <div style={{ fontFamily: "var(--font-sans)", fontSize: 15 }}>
+          Sans-serif: The quick brown fox jumps over the lazy dog. 0123456789
         </div>
       </div>
     </div>

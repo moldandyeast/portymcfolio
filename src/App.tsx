@@ -11,6 +11,7 @@ import { View } from "./screens/view/View";
 import { SearchModal } from "./screens/overview/SearchModal";
 import { Settings } from "./screens/settings/Settings";
 import { applyCustomColors } from "./screens/settings/Settings";
+import { applyFonts } from "./screens/settings/fonts";
 
 function App() {
   const vaultPath = useAppStore((s) => s.vaultPath);
@@ -22,7 +23,7 @@ function App() {
 
   // Apply theme + custom colors
   const theme = useAppStore((s) => s.theme);
-  useEffect(() => { applyCustomColors(); }, []);
+  useEffect(() => { applyCustomColors(); applyFonts(); }, []);
   useEffect(() => {
     const resolved = theme === "system"
       ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")

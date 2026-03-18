@@ -1172,6 +1172,69 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   letter-spacing: 0.5px;
 }
 
+/* ── Font Picker ── */
+.font-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.font-preset {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 8px;
+  background: var(--bg-raised);
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.font-preset:hover { border-color: var(--text-muted); }
+.font-preset.active { border-color: var(--accent); }
+.font-preset-sample {
+  font-size: 20px;
+  color: var(--text);
+  line-height: 1;
+}
+.font-preset-name {
+  font-size: 10px;
+  color: var(--text-muted);
+  text-align: center;
+}
+.font-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.font-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.font-suggestion {
+  padding: 4px 10px;
+  font-size: 12px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.12s;
+}
+.font-suggestion:hover { border-color: var(--text-muted); color: var(--text); }
+.font-suggestion.active { border-color: var(--accent); color: var(--accent); }
+.font-preview {
+  padding: 14px;
+  background: var(--bg-raised);
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
 /* ── Color Customizer ── */
 .color-grid {
   display: grid;
