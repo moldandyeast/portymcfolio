@@ -7,14 +7,12 @@ export interface FontPreset {
 }
 
 export const FONT_PRESETS: FontPreset[] = [
-  // Curated options
-  { id: "sf", name: "SF Mono / System", mono: "'SF Mono', 'Menlo', monospace", sans: "-apple-system, 'Helvetica Neue', sans-serif", category: "curated" },
-  { id: "jetbrains", name: "JetBrains Mono", mono: "'JetBrains Mono', 'Fira Code', monospace", sans: "'Inter', -apple-system, sans-serif", category: "curated" },
-  { id: "fira", name: "Fira Code / Fira Sans", mono: "'Fira Code', monospace", sans: "'Fira Sans', -apple-system, sans-serif", category: "curated" },
-  { id: "ibm", name: "IBM Plex", mono: "'IBM Plex Mono', monospace", sans: "'IBM Plex Sans', -apple-system, sans-serif", category: "curated" },
-  { id: "source", name: "Source Code Pro", mono: "'Source Code Pro', monospace", sans: "'Source Sans 3', -apple-system, sans-serif", category: "curated" },
-  { id: "commit", name: "Commit Mono / Satoshi", mono: "'Commit Mono', 'SF Mono', monospace", sans: "'Satoshi', -apple-system, sans-serif", category: "curated" },
-  { id: "geist", name: "Geist", mono: "'Geist Mono', 'SF Mono', monospace", sans: "'Geist', -apple-system, sans-serif", category: "curated" },
+  { id: "poppins", name: "Poppins", mono: "'SF Mono', 'Menlo', monospace", sans: "'Poppins', sans-serif", category: "curated" },
+  { id: "geist", name: "Geist", mono: "'Geist Mono', 'SF Mono', monospace", sans: "'Geist', sans-serif", category: "curated" },
+  { id: "manrope", name: "Manrope", mono: "'SF Mono', 'Menlo', monospace", sans: "'Manrope', sans-serif", category: "curated" },
+  { id: "inter", name: "Inter", mono: "'SF Mono', 'Menlo', monospace", sans: "'Inter', sans-serif", category: "curated" },
+  { id: "iawriter", name: "iA Writer", mono: "'iA Writer Mono', 'SF Mono', monospace", sans: "'iA Writer Quattro', 'iA Writer Duo', sans-serif", category: "curated" },
+  { id: "nunito", name: "Nunito", mono: "'SF Mono', 'Menlo', monospace", sans: "'Nunito', sans-serif", category: "curated" },
 ];
 
 const FONTS_KEY = "designvault:fonts";
@@ -30,7 +28,7 @@ export function loadFontConfig(): FontConfig {
     const raw = localStorage.getItem(FONTS_KEY);
     if (raw) return JSON.parse(raw);
   } catch {}
-  return { presetId: "sf", customMono: "", customSans: "" };
+  return { presetId: "inter", customMono: "", customSans: "" };
 }
 
 export function saveFontConfig(config: FontConfig) {

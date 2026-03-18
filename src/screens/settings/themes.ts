@@ -19,51 +19,7 @@ export const PRESETS: ThemePreset[] = [
     },
   },
   {
-    id: "nord",
-    name: "Nord",
-    mode: "dark",
-    accent: "#88c0d0",
-    colors: {
-      "--bg": "#2e3440", "--bg-surface": "#3b4252", "--bg-raised": "#434c5e",
-      "--border": "#3b4252", "--border-light": "#4c566a", "--hover": "#434c5e",
-      "--text": "#eceff4", "--text-secondary": "#d8dee9", "--text-muted": "#7b88a1",
-    },
-  },
-  {
-    id: "rose",
-    name: "Rosé Pine",
-    mode: "dark",
-    accent: "#c4a7e7",
-    colors: {
-      "--bg": "#191724", "--bg-surface": "#1f1d2e", "--bg-raised": "#26233a",
-      "--border": "#26233a", "--border-light": "#393552", "--hover": "#2a2837",
-      "--text": "#e0def4", "--text-secondary": "#908caa", "--text-muted": "#6e6a86",
-    },
-  },
-  {
-    id: "github-dark",
-    name: "GitHub Dark",
-    mode: "dark",
-    accent: "#58a6ff",
-    colors: {
-      "--bg": "#0d1117", "--bg-surface": "#161b22", "--bg-raised": "#21262d",
-      "--border": "#21262d", "--border-light": "#30363d", "--hover": "#1c2128",
-      "--text": "#c9d1d9", "--text-secondary": "#8b949e", "--text-muted": "#484f58",
-    },
-  },
-  {
-    id: "paper",
-    name: "Paper",
-    mode: "light",
-    accent: "#2563eb",
-    colors: {
-      "--bg": "#f8f8f8", "--bg-surface": "#fff", "--bg-raised": "#f0f0f0",
-      "--border": "#e0e0e0", "--border-light": "#d0d0d0", "--hover": "#f0f0f0",
-      "--text": "#1a1a1a", "--text-secondary": "#666", "--text-muted": "#999",
-    },
-  },
-  {
-    id: "solarized-light",
+    id: "solarized",
     name: "Solarized",
     mode: "light",
     accent: "#268bd2",
@@ -71,17 +27,6 @@ export const PRESETS: ThemePreset[] = [
       "--bg": "#fdf6e3", "--bg-surface": "#eee8d5", "--bg-raised": "#e8e1cb",
       "--border": "#d6ccb1", "--border-light": "#c9bfa0", "--hover": "#eee8d5",
       "--text": "#073642", "--text-secondary": "#586e75", "--text-muted": "#93a1a1",
-    },
-  },
-  {
-    id: "ink",
-    name: "Ink",
-    mode: "light",
-    accent: "#111",
-    colors: {
-      "--bg": "#f5f5f0", "--bg-surface": "#fefefe", "--bg-raised": "#eeeee8",
-      "--border": "#ddddd5", "--border-light": "#ccccc4", "--hover": "#eeeee8",
-      "--text": "#111", "--text-secondary": "#555", "--text-muted": "#999",
     },
   },
 ];
