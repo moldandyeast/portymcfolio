@@ -9,6 +9,7 @@ interface Props {
 export function LinkCard({ url }: Props) {
   const [meta, setMeta] = useState<LinkMeta | null>(null);
   const [loading, setLoading] = useState(true);
+  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     ipc.fetchLinkMeta(url)
@@ -17,38 +18,86 @@ export function LinkCard({ url }: Props) {
       .finally(() => setLoading(false));
   }, [url]);
 
-  function handleClick() {
-    window.open(url, "_blank");
-  }
-
   if (loading) {
     return (
-      <div className="border border-border rounded-lg overflow-hidden my-3 animate-pulse">
-        <div className="h-12 bg-surface" />
+      <div className="link-card" style={{ padding: 14, color: "#555", fontSize: 12 }}>
+        Loading {url}...
       </div>
     );
   }
 
   return (
-    <div
-      onClick={handleClick}
-      className="border border-border rounded-lg overflow-hidden my-3 cursor-pointer hover:border-text-muted transition-colors"
-    >
-      {meta?.image && (
-        <div className="h-40 bg-surface overflow-hidden">
-          <img src={meta.image} alt="" className="w-full h-full object-cover" />
+    <div className="link-card" style={{ cursor: "default" }}>
+      {/* Web preview iframe */}
+      {expanded && (
+        <div style={{ position: "relative", background: "#111" }}>
+          <iframe
+            src={url}
+            title={meta?.title || url}
+            style={{
+              width: "100%",
+              height: 400,
+              border: "none",
+              background: "#fff",
+            }}
+            sandbox="allow-scripts allow-same-origin allow-popups"
+          />
+          <button
+            onClick={() => setExpanded(false)}
+            style={{
+              position: "absolute", top: 8, right: 8,
+              background: "rgba(0,0,0,0.7)", color: "#fff",
+              border: "none", borderRadius: 4, padding: "4px 10px",
+              fontSize: 11, cursor: "pointer", fontFamily: "inherit",
+            }}
+          >
+            Collapse
+          </button>
         </div>
       )}
-      <div className="px-4 py-3 bg-surface flex items-start gap-3">
+
+      {/* OG image (when not expanded) */}
+      {!expanded && meta?.image && (
+        <div className="image" style={{ height: 140 }}>
+          <img src={meta.image} alt="" />
+        </div>
+      )}
+
+      {/* Card body */}
+      <div className="body" style={{ display: "flex", alignItems: "center", gap: 10 }}>
         {meta?.favicon && (
-          <img src={meta.favicon} alt="" className="w-4 h-4 mt-0.5 flex-shrink-0" />
+          <img src={meta.favicon} alt="" style={{ width: 16, height: 16, flexShrink: 0 }} />
         )}
-        <div className="min-w-0">
-          <div className="text-sm text-text truncate">{meta?.title || url}</div>
-          {meta?.description && (
-            <div className="text-xs text-text-muted mt-0.5 line-clamp-2">{meta.description}</div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div className="title">{meta?.title || url}</div>
+          {!expanded && meta?.description && (
+            <div className="description">{meta.description}</div>
           )}
-          <div className="text-[11px] text-accent mt-1 truncate font-mono">{url}</div>
+          <div className="url">{url}</div>
+        </div>
+        <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+          {!expanded && (
+            <button
+              onClick={() => setExpanded(true)}
+              style={{
+                background: "#333", color: "#aaa", border: "none",
+                borderRadius: 4, padding: "4px 10px", fontSize: 10,
+                cursor: "pointer", fontFamily: "inherit",
+              }}
+            >
+              Preview
+            </button>
+          )}
+          <button
+            onClick={() => window.open(url, "_blank")}
+            style={{
+              background: "#333", color: "#aaa", border: "none",
+              borderRadius: 4, padding: "4px 10px", fontSize: 10,
+              cursor: "pointer", fontFamily: "inherit",
+            }}
+          >
+            Open ↗
+          </button>
         </div>
       </div>
     </div>

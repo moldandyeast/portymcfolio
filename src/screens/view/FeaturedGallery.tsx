@@ -4,6 +4,8 @@ import { ImageLightbox } from "../../components/ImageLightbox";
 import { FileIcon } from "../../components/FileIcon";
 
 const IMAGE_EXTS = new Set(["png", "jpg", "jpeg", "gif", "svg", "webp"]);
+const VIDEO_EXTS = new Set(["mp4", "mov", "webm"]);
+const PDF_EXTS = new Set(["pdf"]);
 
 interface Props {
   featured: string[];
@@ -19,35 +21,47 @@ export function FeaturedGallery({ featured, vaultPath, projectName }: Props) {
   const items = featured.map((name) => {
     const ext = name.split(".").pop()?.toLowerCase() || "";
     const isImage = IMAGE_EXTS.has(ext);
+    const isVideo = VIDEO_EXTS.has(ext);
+    const isPdf = PDF_EXTS.has(ext);
     const src = convertFileSrc(`${vaultPath}/${projectName}/${name}`);
-    return { name, ext, isImage, src };
+    return { name, ext, isImage, isVideo, isPdf, src };
   });
 
   const imageItems = items.filter((i) => i.isImage);
   const imageSrcs = imageItems.map((i) => i.src);
 
-  const gridCols = items.length === 1 ? "grid-cols-1" : items.length === 2 ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3";
+  const cols = items.length === 1 ? "cols-1" : items.length === 2 ? "cols-2" : "cols-3";
 
   return (
     <>
-      <div className={`grid ${gridCols} gap-3 my-6`}>
+      <div className={`gallery ${cols}`}>
         {items.map((item) => (
-          <div key={item.name} className="rounded-lg overflow-hidden bg-surface">
+          <div key={item.name} className="item">
             {item.isImage ? (
               <img
                 src={item.src}
                 alt={item.name}
                 loading="lazy"
-                className="w-full h-48 object-cover cursor-pointer hover:opacity-90 transition-opacity"
                 onClick={() => setLightboxIdx(imageItems.indexOf(item))}
               />
+            ) : item.isVideo ? (
+              <video
+                src={item.src}
+                controls
+                style={{ width: "100%", height: 200, background: "#111" }}
+              />
+            ) : item.isPdf ? (
+              <iframe
+                src={item.src}
+                title={item.name}
+                style={{ width: "100%", height: 200, border: "none", background: "#fff" }}
+              />
             ) : (
-              <div className="h-48 flex flex-col items-center justify-center gap-2">
+              <div style={{ height: 200, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8 }}>
                 <FileIcon extension={item.ext} />
-                <span className="text-xs text-text-muted">{item.name}</span>
               </div>
             )}
-            <div className="px-3 py-1.5 text-[11px] text-text-muted font-mono">{item.name}</div>
+            <div className="caption">{item.name}</div>
           </div>
         ))}
       </div>
