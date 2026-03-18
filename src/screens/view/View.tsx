@@ -12,6 +12,8 @@ import { FileIcon } from "../../components/FileIcon";
 const IMAGE_EXTS = new Set(["png", "jpg", "jpeg", "gif", "svg", "webp"]);
 const VIDEO_EXTS = new Set(["mp4", "mov", "webm"]);
 
+type ViewTab = "gallery" | "document";
+
 function parseFrontmatter(content: string): { frontmatter: Record<string, unknown>; body: string } {
   const match = content.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
   if (!match) return { frontmatter: {}, body: content };
@@ -23,44 +25,31 @@ function parseFrontmatter(content: string): { frontmatter: Record<string, unknow
   }
 }
 
-// Simple markdown to HTML — no heavy unified pipeline, just handle the basics
 function renderMarkdown(md: string, vaultPath: string, projectName: string): string {
   let html = md
-    // Headings
     .replace(/^### (.+)$/gm, '<h3>$1</h3>')
     .replace(/^## (.+)$/gm, '<h2>$1</h2>')
     .replace(/^# (.+)$/gm, '<h1>$1</h1>')
-    // Bold & italic
     .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
-    // Inline code
     .replace(/`([^`]+)`/g, '<code>$1</code>')
-    // Images — resolve relative paths
     .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_m, alt, src) => {
       const resolved = src.startsWith("http") ? src : convertFileSrc(`${vaultPath}/${projectName}/${src}`);
       return `<img src="${resolved}" alt="${alt}" />`;
     })
-    // Links — project links vs external
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, text, href) => {
       if (href.startsWith("../")) {
         return `<span class="project-link" data-folder="${href.replace("../", "")}">${text}</span>`;
       }
       return `<a href="${href}" target="_blank" rel="noopener noreferrer">${text}</a>`;
     })
-    // Horizontal rules
     .replace(/^---$/gm, '<hr />')
-    // Blockquotes
     .replace(/^> (.+)$/gm, '<blockquote>$1</blockquote>')
-    // Unordered lists
     .replace(/^- (.+)$/gm, '<li>$1</li>')
-    // Line breaks into paragraphs
     .replace(/\n\n+/g, '</p><p>')
     .replace(/\n/g, '<br />');
-
-  // Wrap consecutive <li> in <ul>
   html = html.replace(/((?:<li>.*?<\/li>\s*(?:<br \/>)?)+)/g, '<ul>$1</ul>');
-
   return `<p>${html}</p>`;
 }
 
@@ -75,6 +64,7 @@ export function View() {
   const [frontmatter, setFrontmatter] = useState<Record<string, unknown>>({});
   const [loaded, setLoaded] = useState(false);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [tab, setTab] = useState<ViewTab>("document");
 
   useEffect(() => {
     ipc.readReadme(vaultPath, currentProject).then((content) => {
@@ -85,14 +75,10 @@ export function View() {
     }).catch(console.error);
   }, [vaultPath, currentProject]);
 
-  // Handle project link clicks
   useEffect(() => {
     function handleClick(e: MouseEvent) {
       const el = (e.target as HTMLElement).closest(".project-link") as HTMLElement | null;
-      if (el) {
-        const folder = el.dataset.folder;
-        if (folder) openProject(folder, "view");
-      }
+      if (el?.dataset.folder) openProject(el.dataset.folder, "view");
     }
     document.addEventListener("click", handleClick);
     return () => document.removeEventListener("click", handleClick);
@@ -108,18 +94,13 @@ export function View() {
   const featured = (frontmatter.featured as string[]) || [];
   const featuredUrls = (frontmatter.featuredUrls as string[]) || [];
 
-  // Build gallery items from featured files
   const galleryItems = featured.map((name) => {
     const ext = name.split(".").pop()?.toLowerCase() || "";
-    const isImage = IMAGE_EXTS.has(ext);
-    const isVideo = VIDEO_EXTS.has(ext);
-    const src = convertFileSrc(`${vaultPath}/${currentProject}/${name}`);
-    return { name, ext, isImage, isVideo, src };
+    return { name, ext, isImage: IMAGE_EXTS.has(ext), isVideo: VIDEO_EXTS.has(ext), src: convertFileSrc(`${vaultPath}/${currentProject}/${name}`) };
   });
   const imageItems = galleryItems.filter((i) => i.isImage);
   const imageSrcs = imageItems.map((i) => i.src);
-
-  const renderedHtml = renderMarkdown(body, vaultPath, currentProject);
+  const hasGallery = galleryItems.length > 0 || featuredUrls.length > 0;
 
   return (
     <div style={{ height: "100vh", display: "flex", flexDirection: "column", background: "#1a1a1a", overflow: "hidden" }}>
@@ -129,6 +110,12 @@ export function View() {
           <span className="title">{project?.title || currentProject}</span>
         </div>
         <div className="topbar-right">
+          {hasGallery && (
+            <div className="toggle-group">
+              <button className={tab === "document" ? "active" : ""} onClick={() => setTab("document")}>Document</button>
+              <button className={tab === "gallery" ? "active" : ""} onClick={() => setTab("gallery")}>Gallery</button>
+            </div>
+          )}
           <div className="toggle-group">
             <button onClick={() => openProject(currentProject, "editor")}>Edit</button>
             <button className="active">View</button>
@@ -139,47 +126,48 @@ export function View() {
       <MetadataBar status={status} tags={tags} date={project?.date || null} updated={project?.updated || null} links={links} urls={featuredUrls} />
 
       <div style={{ flex: 1, overflowY: "auto" }}>
-        {/* Gallery — starred files */}
-        {galleryItems.length > 0 && (
-          <div style={{ padding: "20px 24px", borderBottom: "1px solid #222" }}>
-            <div className={`gallery ${galleryItems.length === 1 ? "cols-1" : galleryItems.length === 2 ? "cols-2" : "cols-3"}`}>
-              {galleryItems.map((item) => (
-                <div key={item.name} className="item">
-                  {item.isImage ? (
-                    <img
-                      src={item.src}
-                      alt={item.name}
-                      loading="lazy"
-                      onClick={() => setLightboxIdx(imageItems.indexOf(item))}
-                    />
-                  ) : item.isVideo ? (
-                    <video src={item.src} controls style={{ width: "100%", height: 200, background: "#111" }} />
-                  ) : (
-                    <div style={{ height: 200, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8 }}>
-                      <FileIcon extension={item.ext} />
-                    </div>
-                  )}
-                  <div className="caption">{item.name}</div>
-                </div>
-              ))}
-            </div>
+        {tab === "gallery" ? (
+          <div style={{ padding: 24 }}>
+            {/* Starred files */}
+            {galleryItems.length > 0 && (
+              <div className={`gallery ${galleryItems.length === 1 ? "cols-1" : galleryItems.length === 2 ? "cols-2" : "cols-3"}`}>
+                {galleryItems.map((item) => (
+                  <div key={item.name} className="item">
+                    {item.isImage ? (
+                      <img src={item.src} alt={item.name} loading="lazy" onClick={() => setLightboxIdx(imageItems.indexOf(item))} />
+                    ) : item.isVideo ? (
+                      <video src={item.src} controls style={{ width: "100%", height: 240, background: "#111" }} />
+                    ) : (
+                      <div style={{ height: 240, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8 }}>
+                        <FileIcon extension={item.ext} />
+                        <span style={{ fontSize: 12, color: "#888" }}>{item.name}</span>
+                      </div>
+                    )}
+                    <div className="caption">{item.name}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Starred URLs */}
+            {featuredUrls.length > 0 && (
+              <div style={{ marginTop: galleryItems.length > 0 ? 24 : 0 }}>
+                {featuredUrls.map((url) => (
+                  <LinkCard key={url} url={url} />
+                ))}
+              </div>
+            )}
+
+            {!hasGallery && (
+              <div className="empty-state">No starred files or URLs</div>
+            )}
+          </div>
+        ) : (
+          <div className="view-content">
+            <div dangerouslySetInnerHTML={{ __html: renderMarkdown(body, vaultPath, currentProject) }} />
+            <BacklinksSection projectName={currentProject} />
           </div>
         )}
-
-        {/* Starred URLs */}
-        {featuredUrls.length > 0 && (
-          <div style={{ padding: "16px 24px", borderBottom: "1px solid #222" }}>
-            {featuredUrls.map((url) => (
-              <LinkCard key={url} url={url} />
-            ))}
-          </div>
-        )}
-
-        {/* Rendered markdown */}
-        <div className="view-content">
-          <div dangerouslySetInnerHTML={{ __html: renderedHtml }} />
-          <BacklinksSection projectName={currentProject} />
-        </div>
       </div>
 
       {lightboxIdx !== null && (
