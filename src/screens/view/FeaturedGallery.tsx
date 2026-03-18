@@ -48,7 +48,7 @@ export function FeaturedGallery({ featured, vaultPath, projectName }: Props) {
               <video
                 src={item.src}
                 controls
-                style={{ width: "100%", height: 200, background: "#111" }}
+                style={{ width: "100%", height: 200, background: "var(--bg)" }}
               />
             ) : item.isPdf ? (
               <iframe

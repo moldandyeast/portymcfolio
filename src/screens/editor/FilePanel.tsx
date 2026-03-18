@@ -125,7 +125,7 @@ export function FilePanel({
                 <span style={{ flex: 1, fontSize: 11, color: "#6fcf97", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {displayUrl(url)}
                 </span>
-                <button onClick={() => { onUrlsChange(urls.filter(u => u !== url)); onFeaturedUrlsChange(featuredUrls.filter(u => u !== url)); }} style={{ background: "none", border: "none", color: "#555", cursor: "pointer", fontSize: 13, fontFamily: "inherit" }}>×</button>
+                <button onClick={() => { onUrlsChange(urls.filter(u => u !== url)); onFeaturedUrlsChange(featuredUrls.filter(u => u !== url)); }} style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: 13, fontFamily: "inherit" }}>×</button>
               </div>
             );
           })}

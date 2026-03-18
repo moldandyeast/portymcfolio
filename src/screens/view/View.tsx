@@ -157,11 +157,11 @@ export function View() {
                     {item.isImage ? (
                       <img src={item.src} alt={item.name} loading="lazy" onClick={() => setLightboxIdx(imageItems.indexOf(item))} />
                     ) : item.isVideo ? (
-                      <video src={item.src} controls style={{ width: "100%", height: 240, background: "#111" }} />
+                      <video src={item.src} controls style={{ width: "100%", height: 240, background: "var(--bg)" }} />
                     ) : (
                       <div style={{ height: 240, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8 }}>
                         <FileIcon extension={item.ext} />
-                        <span style={{ fontSize: 12, color: "#888" }}>{item.name}</span>
+                        <span style={{ fontSize: 12, color: "var(--text-muted)" }}>{item.name}</span>
                       </div>
                     )}
                     <div className="caption">{item.name}</div>

@@ -42,7 +42,7 @@ export const FileCard = memo(function FileCard({ file, vaultPath, projectName, i
             position: "absolute", top: 2, left: 2, width: 20, height: 20,
             borderRadius: 4, border: "none", fontSize: 11, cursor: "pointer",
             display: "flex", alignItems: "center", justifyContent: "center",
-            background: "#4a9eff", color: "#fff", zIndex: 10,
+            background: "var(--accent)", color: "var(--text)", zIndex: 10,
           }}
         >
           +

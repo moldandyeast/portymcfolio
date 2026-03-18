@@ -58,11 +58,11 @@ export function LinkAutocomplete({ onSelect, onClose }: Props) {
               }}
             >
               <div style={{ fontWeight: 500 }}>{p.title}</div>
-              {p.first_line && <div style={{ fontSize: 11, color: "#666", marginTop: 2 }}>{p.first_line}</div>}
+              {p.first_line && <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 2 }}>{p.first_line}</div>}
             </div>
           ))}
           {filtered.length === 0 && (
-            <div style={{ padding: 16, fontSize: 12, color: "#555", textAlign: "center" }}>
+            <div style={{ padding: 16, fontSize: 12, color: "var(--text-muted)", textAlign: "center" }}>
               {projects.length <= 1 ? "Create more projects to link between them" : "No matches"}
             </div>
           )}

@@ -51,7 +51,7 @@ export function Overview() {
       {/* Top bar */}
       <div className="topbar">
         <div className="topbar-left">
-          <span style={{ fontSize: 12, color: "#888" }}>{vaultDisplay}</span>
+          <span style={{ fontSize: 12, color: "var(--text-muted)" }}>{vaultDisplay}</span>
           <button className="btn-ghost" onClick={handleChangeVault}>change</button>
         </div>
         <div className="topbar-right">

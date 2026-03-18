@@ -138,7 +138,7 @@ function AddCustomField({ onAdd }: { onAdd: (key: string, value: string) => void
       <button
         onClick={() => setAdding(true)}
         className="btn-ghost"
-        style={{ fontSize: 11, marginTop: 8, padding: "4px 0", color: "#555" }}
+        style={{ fontSize: 11, marginTop: 8, padding: "4px 0", color: "var(--text-muted)" }}
       >
         + custom field
       </button>

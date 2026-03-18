@@ -23,7 +23,7 @@ export const LinkCard = memo(function LinkCard({ url }: Props) {
 
   if (loading) {
     return (
-      <div className="link-card" style={{ padding: 14, color: "#555", fontSize: 12 }}>
+      <div className="link-card" style={{ padding: 14, color: "var(--text-muted)", fontSize: 12 }}>
         Loading {url}...
       </div>
     );
@@ -33,7 +33,7 @@ export const LinkCard = memo(function LinkCard({ url }: Props) {
     <div className="link-card" style={{ cursor: "default" }}>
       {/* Web preview iframe */}
       {expanded && (
-        <div style={{ position: "relative", background: "#111" }}>
+        <div style={{ position: "relative", background: "var(--bg)" }}>
           <iframe
             src={url}
             title={meta?.title || url}
@@ -49,7 +49,7 @@ export const LinkCard = memo(function LinkCard({ url }: Props) {
             onClick={() => setExpanded(false)}
             style={{
               position: "absolute", top: 8, right: 8,
-              background: "rgba(0,0,0,0.7)", color: "#fff",
+              background: "rgba(0,0,0,0.7)", color: "var(--text)",
               border: "none", borderRadius: 4, padding: "4px 10px",
               fontSize: 11, cursor: "pointer", fontFamily: "inherit",
             }}
@@ -83,7 +83,7 @@ export const LinkCard = memo(function LinkCard({ url }: Props) {
             <button
               onClick={() => setExpanded(true)}
               style={{
-                background: "#333", color: "#aaa", border: "none",
+                background: "var(--border-light)", color: "#aaa", border: "none",
                 borderRadius: 4, padding: "4px 10px", fontSize: 10,
                 cursor: "pointer", fontFamily: "inherit",
               }}
@@ -94,7 +94,7 @@ export const LinkCard = memo(function LinkCard({ url }: Props) {
           <button
             onClick={() => window.open(url, "_blank")}
             style={{
-              background: "#333", color: "#aaa", border: "none",
+              background: "var(--border-light)", color: "#aaa", border: "none",
               borderRadius: 4, padding: "4px 10px", fontSize: 10,
               cursor: "pointer", fontFamily: "inherit",
             }}
