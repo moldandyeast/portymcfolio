@@ -47,7 +47,7 @@ export function Overview() {
   }
 
   return (
-    <div style={{ height: "100vh", display: "flex", flexDirection: "column", background: "#1a1a1a", overflow: "hidden" }}>
+    <div style={{ height: "100vh", display: "flex", flexDirection: "column", background: "var(--bg)", overflow: "hidden" }}>
       {/* Top bar */}
       <div className="topbar">
         <div className="topbar-left">
@@ -63,6 +63,7 @@ export function Overview() {
             <kbd>⌘K</kbd> Search
           </button>
           <button className="btn btn-primary" onClick={() => setShowNewProject(true)}>+ New</button>
+          <button className="btn-ghost" onClick={() => useAppStore.getState().setScreen("settings")} title="Settings" style={{ fontSize: 14 }}>⚙</button>
         </div>
       </div>
 

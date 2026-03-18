@@ -1,7 +1,8 @@
 import { create } from 'zustand';
-import type { OverviewMode, Project, Screen, SortField } from './types';
+import type { OverviewMode, Project, Screen, SortField, Theme } from './types';
 
 const RECENT_VAULTS_KEY = 'designvault:recentVaults';
+const THEME_KEY = 'designvault:theme';
 const MAX_RECENT = 5;
 
 function loadRecentVaults(): string[] {
@@ -29,6 +30,7 @@ export interface AppState {
   activeTags: string[];
   searchQuery: string;
   searchOpen: boolean;
+  theme: Theme;
 
   setVault: (path: string, projects: Project[]) => void;
   setScreen: (screen: Screen) => void;
@@ -42,6 +44,7 @@ export interface AppState {
   updateProject: (project: Project) => void;
   removeProject: (folderName: string) => void;
   addProject: (project: Project) => void;
+  setTheme: (theme: Theme) => void;
 }
 
 export const useAppStore = create<AppState>((set) => ({
@@ -55,6 +58,7 @@ export const useAppStore = create<AppState>((set) => ({
   activeTags: [],
   searchQuery: '',
   searchOpen: false,
+  theme: (localStorage.getItem(THEME_KEY) as Theme) || 'dark',
 
   setVault: (path, projects) =>
     set((state) => {
@@ -105,4 +109,9 @@ export const useAppStore = create<AppState>((set) => ({
     set((state) => ({
       projects: [...state.projects, project],
     })),
+
+  setTheme: (theme) => {
+    localStorage.setItem(THEME_KEY, theme);
+    set({ theme });
+  },
 }));

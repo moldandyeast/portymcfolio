@@ -107,7 +107,7 @@ export function Editor() {
   }
 
   return (
-    <div style={{ height: "100vh", display: "flex", flexDirection: "column", background: "#1a1a1a", overflow: "hidden" }}>
+    <div style={{ height: "100vh", display: "flex", flexDirection: "column", background: "var(--bg)", overflow: "hidden" }}>
       <div className="topbar">
         <div className="topbar-left">
           <button className="back-btn" onClick={goHome}>← Back</button>

@@ -174,7 +174,7 @@ export const MarkdownEditor = forwardRef<EditorHandle, Props>(function MarkdownE
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
       <EditorToolbar editor={editor} />
       <div
-        style={{ flex: 1, overflow: "auto", background: "#1a1a1a" }}
+        style={{ flex: 1, overflow: "auto", background: "var(--bg)" }}
         onClick={() => editor?.commands.focus()}
       >
         <EditorContent editor={editor} />

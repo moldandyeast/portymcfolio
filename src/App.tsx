@@ -9,6 +9,7 @@ import { Overview } from "./screens/overview/Overview";
 import { Editor } from "./screens/editor/Editor";
 import { View } from "./screens/view/View";
 import { SearchModal } from "./screens/overview/SearchModal";
+import { Settings } from "./screens/settings/Settings";
 
 function App() {
   const vaultPath = useAppStore((s) => s.vaultPath);
@@ -17,6 +18,24 @@ function App() {
   const setVault = useAppStore((s) => s.setVault);
   const updateProject = useAppStore((s) => s.updateProject);
   const recentVaults = useAppStore((s) => s.recentVaults);
+
+  // Apply theme
+  const theme = useAppStore((s) => s.theme);
+  useEffect(() => {
+    const resolved = theme === "system"
+      ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+      : theme;
+    document.documentElement.setAttribute("data-theme", resolved);
+
+    if (theme === "system") {
+      const mq = window.matchMedia("(prefers-color-scheme: dark)");
+      const handler = (e: MediaQueryListEvent) => {
+        document.documentElement.setAttribute("data-theme", e.matches ? "dark" : "light");
+      };
+      mq.addEventListener("change", handler);
+      return () => mq.removeEventListener("change", handler);
+    }
+  }, [theme]);
 
   // On mount: try to restore last vault
   useEffect(() => {
@@ -108,7 +127,8 @@ function App() {
 
   // Vault loaded — render screens
   let content;
-  if (screen === "editor" && currentProject) content = <Editor />;
+  if (screen === "settings") content = <Settings />;
+  else if (screen === "editor" && currentProject) content = <Editor />;
   else if (screen === "view" && currentProject) content = <View />;
   else content = <Overview />;
 

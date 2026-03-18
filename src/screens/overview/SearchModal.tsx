@@ -115,6 +115,18 @@ export function SearchModal({ onClose }: Props) {
       });
     }
 
+    // Settings always available
+    if (!q || "settings".includes(q) || "theme".includes(q) || "dark".includes(q) || "light".includes(q)) {
+      items.push({
+        id: "action-settings",
+        type: "action",
+        title: "Settings",
+        subtitle: "Theme, preferences",
+        icon: "⚙",
+        action: () => { useAppStore.getState().setScreen("settings"); onClose(); },
+      });
+    }
+
     return items;
   }, [query, projects, vaultPath, openProject, toggleTag, addProject, onClose]);
 
