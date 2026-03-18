@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { useAppStore } from "../../store";
+import { IconSettings } from "../../components/Icons";
 import { ProjectList } from "./ProjectList";
 import { NewProjectDialog } from "./NewProjectDialog";
 import { GraphView } from "./GraphView";
@@ -63,7 +64,7 @@ export function Overview() {
             <kbd>⌘K</kbd> Search
           </button>
           <button className="btn btn-primary" onClick={() => setShowNewProject(true)}>+ New</button>
-          <button className="btn-ghost" onClick={() => useAppStore.getState().setScreen("settings")} title="Settings" style={{ fontSize: "1.077rem" }}>⚙</button>
+          <button className="btn-ghost" onClick={() => useAppStore.getState().setScreen("settings")} title="Settings" style={{ fontSize: "1.077rem" }}><IconSettings size={14} /></button>
         </div>
       </div>
 
