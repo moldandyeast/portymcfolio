@@ -1309,6 +1309,27 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   text-align: center;
 }
 
+/* ── Hidden Toggle ── */
+.meta-hidden-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 8px;
+  font-size: 0.769rem;
+  font-family: inherit;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.meta-hidden-toggle:hover {
+  border-color: var(--text-muted);
+  color: var(--text-secondary);
+}
+
 /* ── Clearable Input ── */
 .input-clearable {
   position: relative;

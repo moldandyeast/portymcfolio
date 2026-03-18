@@ -6,7 +6,7 @@ export function ProjectList() {
   const activeTags = useAppStore((s) => s.activeTags);
   const sortField = useAppStore((s) => s.sortField);
 
-  let filtered = projects;
+  let filtered = projects.filter((p) => !p.extra_fields?.hidden);
   if (activeTags.length > 0) {
     filtered = filtered.filter((p) => activeTags.every((tag) => p.tags.includes(tag)));
   }
