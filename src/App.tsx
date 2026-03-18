@@ -7,6 +7,7 @@ import type { Project } from "./types";
 import { Overview } from "./screens/overview/Overview";
 import { Editor } from "./screens/editor/Editor";
 import { View } from "./screens/view/View";
+import { SearchModal } from "./screens/overview/SearchModal";
 
 function App() {
   const vaultPath = useAppStore((s) => s.vaultPath);
@@ -32,6 +33,11 @@ function App() {
   // Global keyboard shortcuts
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
+      // Cmd+K: universal search
+      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+        e.preventDefault();
+        useAppStore.getState().setSearchOpen(true);
+      }
       // Cmd+E: toggle edit/view
       if ((e.metaKey || e.ctrlKey) && e.key === "e" && currentProject) {
         e.preventDefault();
@@ -42,7 +48,7 @@ function App() {
       // Escape: go back
       if (e.key === "Escape") {
         const store = useAppStore.getState();
-        if (store.searchOpen) return; // let search handle its own escape
+        if (store.searchOpen) { store.setSearchOpen(false); return; }
         if (store.screen !== "overview") store.goHome();
       }
     };
@@ -83,10 +89,21 @@ function App() {
     );
   }
 
+  const searchOpen = useAppStore((s) => s.searchOpen);
+  const setSearchOpen = useAppStore((s) => s.setSearchOpen);
+
   // Vault loaded — render screens
-  if (screen === "editor" && currentProject) return <Editor />;
-  if (screen === "view" && currentProject) return <View />;
-  return <Overview />;
+  let content;
+  if (screen === "editor" && currentProject) content = <Editor />;
+  else if (screen === "view" && currentProject) content = <View />;
+  else content = <Overview />;
+
+  return (
+    <>
+      {content}
+      {searchOpen && <SearchModal onClose={() => setSearchOpen(false)} />}
+    </>
+  );
 
   async function handleSelectVault() {
     try {

@@ -3,7 +3,6 @@ import { useAppStore } from "../../store";
 import { buildSearchIndex } from "../../search";
 import { ProjectList } from "./ProjectList";
 import { NewProjectDialog } from "./NewProjectDialog";
-import { SearchModal } from "./SearchModal";
 import { GraphView } from "./GraphView";
 import * as ipc from "../../ipc";
 import type { SortField } from "../../types";
@@ -22,7 +21,6 @@ export function Overview() {
   const toggleTag = useAppStore((s) => s.toggleTag);
   const sortField = useAppStore((s) => s.sortField);
   const setSortField = useAppStore((s) => s.setSortField);
-  const searchOpen = useAppStore((s) => s.searchOpen);
   const setSearchOpen = useAppStore((s) => s.setSearchOpen);
   const setVault = useAppStore((s) => s.setVault);
   const overviewMode = useAppStore((s) => s.overviewMode);
@@ -31,17 +29,6 @@ export function Overview() {
   const [showNewProject, setShowNewProject] = useState(false);
 
   useEffect(() => { buildSearchIndex(projects); }, [projects]);
-
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
-        e.preventDefault();
-        setSearchOpen(true);
-      }
-    };
-    document.addEventListener("keydown", handler);
-    return () => document.removeEventListener("keydown", handler);
-  }, [setSearchOpen]);
 
   const allTags = useMemo(() => {
     const tagSet = new Set<string>();
@@ -110,7 +97,6 @@ export function Overview() {
       {overviewMode === "list" ? <ProjectList /> : <GraphView />}
 
       {showNewProject && <NewProjectDialog onClose={() => setShowNewProject(false)} />}
-      {searchOpen && <SearchModal onClose={() => setSearchOpen(false)} />}
     </div>
   );
 }
