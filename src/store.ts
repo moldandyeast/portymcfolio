@@ -31,6 +31,7 @@ export interface AppState {
   activeTags: string[];
   searchQuery: string;
   searchOpen: boolean;
+  showHidden: boolean;
   theme: Theme;
 
   setVault: (path: string, projects: Project[]) => void;
@@ -47,6 +48,7 @@ export interface AppState {
   removeProject: (folderName: string) => void;
   addProject: (project: Project) => void;
   setTheme: (theme: Theme) => void;
+  toggleShowHidden: () => void;
 }
 
 export const useAppStore = create<AppState>((set) => ({
@@ -61,6 +63,7 @@ export const useAppStore = create<AppState>((set) => ({
   activeTags: [],
   searchQuery: '',
   searchOpen: false,
+  showHidden: false,
   theme: (localStorage.getItem(THEME_KEY) as Theme) || 'dark',
 
   setVault: (path, projects) =>
@@ -119,4 +122,6 @@ export const useAppStore = create<AppState>((set) => ({
     localStorage.setItem(THEME_KEY, theme);
     set({ theme });
   },
+
+  toggleShowHidden: () => set((state) => ({ showHidden: !state.showHidden })),
 }));
