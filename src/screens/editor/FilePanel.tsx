@@ -100,7 +100,7 @@ export function FilePanel({
                 >
                   <div className="preview">
                     {file.is_image ? (
-                      <img src={src} alt={file.name} loading="lazy" />
+                      <img src={src} alt={file.name} loading="lazy" draggable={false} />
                     ) : isVideo ? (
                       <video src={src} style={{ width: "100%", height: "100%", objectFit: "cover" }} muted />
                     ) : (
@@ -111,16 +111,22 @@ export function FilePanel({
                   {/* Insert into doc */}
                   {onInsertFile && (
                     <button
-                      onClick={(e) => { e.stopPropagation(); onInsertFile(file.name); }}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        console.log("Insert button clicked for:", file.name);
+                        onInsertFile(file.name);
+                      }}
                       title="Insert into document"
                       style={{
-                        position: "absolute", top: 2, left: 2, width: 16, height: 16,
-                        borderRadius: 3, border: "none", fontSize: 10, cursor: "pointer",
+                        position: "absolute", top: 2, left: 2, width: 20, height: 20,
+                        borderRadius: 4, border: "none", fontSize: 11, cursor: "pointer",
                         display: "flex", alignItems: "center", justifyContent: "center",
-                        background: "rgba(74,158,255,0.8)", color: "#fff",
+                        background: "#4a9eff", color: "#fff", zIndex: 10,
+                        pointerEvents: "auto",
                       }}
                     >
-                      ↵
+                      +
                     </button>
                   )}
                   <button

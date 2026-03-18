@@ -21,6 +21,9 @@ export interface EditorHandle {
   getEditor: () => Editor | null;
 }
 
+// Match both asset:// and https://asset.localhost/ URL formats
+const ASSET_URL_RE = /!\[([^\]]*)\]\(((?:asset:\/\/localhost|https?:\/\/asset\.localhost)[^)]+)\)/g;
+
 function resolveImagePaths(md: string, vaultPath: string, projectName: string): string {
   return md.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_match, alt, src) => {
     if (src.startsWith("http") || src.startsWith("asset:") || src.startsWith("blob:")) return _match;
@@ -30,11 +33,23 @@ function resolveImagePaths(md: string, vaultPath: string, projectName: string): 
 }
 
 function unresolveImagePaths(md: string): string {
-  return md.replace(/!\[([^\]]*)\]\((https?:\/\/asset\.localhost\/[^)]+)\)/g, (_match, alt, src) => {
+  return md.replace(ASSET_URL_RE, (_match, alt, src) => {
     const parts = src.split("/");
     const filename = decodeURIComponent(parts[parts.length - 1]);
     return `![${alt}](${filename})`;
   });
+}
+
+function getMarkdownSafe(editor: Editor): string {
+  try {
+    const storage = editor.storage as Record<string, any>;
+    if (storage.markdown && typeof storage.markdown.getMarkdown === "function") {
+      return storage.markdown.getMarkdown();
+    }
+  } catch (err) {
+    console.error("Failed to get markdown from editor:", err);
+  }
+  return editor.getText();
 }
 
 export const MarkdownEditor = forwardRef<EditorHandle, Props>(function MarkdownEditor(
@@ -42,6 +57,7 @@ export const MarkdownEditor = forwardRef<EditorHandle, Props>(function MarkdownE
   ref
 ) {
   const isExternalUpdate = useRef(false);
+  const editorReady = useRef(false);
 
   const handleChange = useCallback((md: string) => {
     onChange(unresolveImagePaths(md));
@@ -75,25 +91,34 @@ export const MarkdownEditor = forwardRef<EditorHandle, Props>(function MarkdownE
     editorProps: {
       attributes: { class: "tiptap-editor" },
     },
+    onCreate: () => {
+      editorReady.current = true;
+    },
     onUpdate: ({ editor: ed }) => {
       if (isExternalUpdate.current) return;
-      const md = (ed.storage as any).markdown.getMarkdown();
-      handleChange(md);
+      handleChange(getMarkdownSafe(ed));
     },
   });
 
   // Expose insert method to parent
   useImperativeHandle(ref, () => ({
     insertFile(filename: string) {
-      if (!editor) return;
+      if (!editor || !editorReady.current) {
+        console.warn("Editor not ready, cannot insert file:", filename);
+        return;
+      }
+
       const ext = filename.split(".").pop()?.toLowerCase() || "";
       const isImage = ["png", "jpg", "jpeg", "gif", "svg", "webp"].includes(ext);
+
       if (isImage) {
         const src = convertFileSrc(`${vaultPath}/${projectName}/${filename}`);
+        console.log("Inserting image:", { filename, src });
         editor.chain().focus().setImage({ src, alt: filename }).run();
       } else {
         const isVideo = ["mp4", "mov", "webm"].includes(ext);
         const prefix = isVideo ? "▶" : "📎";
+        console.log("Inserting file link:", filename);
         editor.chain().focus().insertContent(`\n[${prefix} ${filename}](${filename})\n`).run();
       }
     },
@@ -102,8 +127,8 @@ export const MarkdownEditor = forwardRef<EditorHandle, Props>(function MarkdownE
 
   // Sync external value changes
   useEffect(() => {
-    if (!editor) return;
-    const current = unresolveImagePaths((editor.storage as any).markdown.getMarkdown());
+    if (!editor || !editorReady.current) return;
+    const current = unresolveImagePaths(getMarkdownSafe(editor));
     if (current !== value) {
       isExternalUpdate.current = true;
       editor.commands.setContent(resolveImagePaths(value, vaultPath, projectName));

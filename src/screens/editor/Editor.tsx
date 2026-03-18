@@ -76,7 +76,12 @@ export function Editor() {
   }
 
   function handleInsertFile(filename: string) {
-    editorRef.current?.insertFile(filename);
+    console.log("handleInsertFile called:", filename, "editorRef:", !!editorRef.current);
+    if (!editorRef.current) {
+      console.error("Editor ref not available");
+      return;
+    }
+    editorRef.current.insertFile(filename);
   }
 
   if (!loaded) {
