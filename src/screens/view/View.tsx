@@ -6,6 +6,7 @@ import { MetadataBar } from "./MetadataBar";
 import { MarkdownRenderer } from "./MarkdownRenderer";
 import { FeaturedGallery } from "./FeaturedGallery";
 import { BacklinksSection } from "./BacklinksSection";
+import { LinkCard } from "./LinkCard";
 
 function parseFrontmatter(content: string): { frontmatter: Record<string, unknown>; body: string } {
   const match = content.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
@@ -48,6 +49,7 @@ export function View() {
   const tags = (frontmatter.tags as string[]) || [];
   const links = (frontmatter.links as string[]) || [];
   const featured = (frontmatter.featured as string[]) || [];
+  const urls = (frontmatter.urls as string[]) || [];
 
   return (
     <div style={{ height: "100vh", display: "flex", flexDirection: "column", background: "#1a1a1a", overflow: "hidden" }}>
@@ -64,11 +66,20 @@ export function View() {
         </div>
       </div>
 
-      <MetadataBar status={status} tags={tags} date={project?.date || null} updated={project?.updated || null} links={links} />
+      <MetadataBar status={status} tags={tags} date={project?.date || null} updated={project?.updated || null} links={links} urls={urls} />
 
       <div style={{ flex: 1, overflowY: "auto" }}>
         <div className="view-content">
           <FeaturedGallery featured={featured} vaultPath={vaultPath} projectName={currentProject} />
+
+          {urls.length > 0 && (
+            <div style={{ marginBottom: 24 }}>
+              {urls.map((url) => (
+                <LinkCard key={url} url={url} />
+              ))}
+            </div>
+          )}
+
           <MarkdownRenderer markdown={body} vaultPath={vaultPath} projectName={currentProject} />
           <BacklinksSection projectName={currentProject} />
         </div>

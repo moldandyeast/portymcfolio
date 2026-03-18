@@ -8,9 +8,10 @@ interface Props {
   date: string | null;
   updated: string | null;
   links: string[];
+  urls?: string[];
 }
 
-export function MetadataBar({ status, tags, date, updated, links }: Props) {
+export function MetadataBar({ status, tags, date, updated, links, urls = [] }: Props) {
   const projects = useAppStore((s) => s.projects);
   const openProject = useAppStore((s) => s.openProject);
 
@@ -21,11 +22,17 @@ export function MetadataBar({ status, tags, date, updated, links }: Props) {
     } catch { return d; }
   }
 
+  function displayUrl(url: string): string {
+    try {
+      return new URL(url).hostname;
+    } catch { return url; }
+  }
+
   return (
-    <div className="px-12 py-3 border-b border-[#222] flex items-center gap-4 flex-wrap font-mono">
+    <div className="metadata-bar">
       <StatusBadge status={status} />
       <TagPills tags={tags} readOnly />
-      <span className="text-[11px] text-text-muted">
+      <span style={{ fontSize: 11, color: "#555" }}>
         {formatDate(date)}
         {updated && updated !== date && ` → ${formatDate(updated)}`}
       </span>
@@ -36,16 +43,25 @@ export function MetadataBar({ status, tags, date, updated, links }: Props) {
           <button
             key={link}
             onClick={() => target && openProject(folderName, "view")}
-            className={`text-[11px] px-2 py-0.5 rounded-full ${
-              target
-                ? "bg-[#252530] text-[#8888cf] hover:bg-[#303040] cursor-pointer"
-                : "bg-[#2e1e1e] text-[#cf6f6f] cursor-default"
-            }`}
+            className="link-pill"
+            style={!target ? { background: "#2e1e1e", color: "#cf6f6f" } : undefined}
           >
             {target?.title || folderName}
           </button>
         );
       })}
+      {urls.map((url) => (
+        <a
+          key={url}
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="link-pill"
+          style={{ background: "#1e2a1e", color: "#6fcf97", textDecoration: "none", fontSize: 11 }}
+        >
+          ↗ {displayUrl(url)}
+        </a>
+      ))}
     </div>
   );
 }
