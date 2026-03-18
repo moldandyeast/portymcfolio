@@ -92,16 +92,17 @@ export function FrontmatterBar({ frontmatter, onChange }: Props) {
       {/* Links */}
       <div className="meta-field">
         <label className="meta-label">Links</label>
-        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+        <div className="chip-list">
           {links.map((link) => (
-            <span key={link} className={`link-pill ${isLinkBroken(link) ? "link-pill--broken" : ""}`}>
+            <span key={link} className="chip" style={isLinkBroken(link)
+              ? { background: "var(--status-neutral-bg)", color: "var(--status-draft-fg)" }
+              : { background: "var(--link-pill-bg)", color: "var(--link-pill-fg)" }
+            }>
               {resolveTitle(link)}
-              <button onClick={() => onChange({ ...frontmatter, links: links.filter((l) => l !== link) })}>×</button>
+              <button className="chip-remove" onClick={() => onChange({ ...frontmatter, links: links.filter((l) => l !== link) })}>×</button>
             </span>
           ))}
-          <button onClick={() => setShowLinkPicker(true)} className="btn-ghost" style={{ fontSize: "0.846rem", textAlign: "left", padding: "2px 0" }}>
-            + link project
-          </button>
+          <button className="chip chip-add" onClick={() => setShowLinkPicker(true)}>+ link</button>
         </div>
       </div>
 
