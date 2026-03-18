@@ -10,6 +10,7 @@ import { Editor } from "./screens/editor/Editor";
 import { View } from "./screens/view/View";
 import { SearchModal } from "./screens/overview/SearchModal";
 import { Settings } from "./screens/settings/Settings";
+import { applyCustomColors } from "./screens/settings/Settings";
 
 function App() {
   const vaultPath = useAppStore((s) => s.vaultPath);
@@ -19,8 +20,9 @@ function App() {
   const updateProject = useAppStore((s) => s.updateProject);
   const recentVaults = useAppStore((s) => s.recentVaults);
 
-  // Apply theme
+  // Apply theme + custom colors
   const theme = useAppStore((s) => s.theme);
+  useEffect(() => { applyCustomColors(); }, []);
   useEffect(() => {
     const resolved = theme === "system"
       ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
