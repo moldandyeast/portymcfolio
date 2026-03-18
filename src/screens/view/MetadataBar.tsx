@@ -1,5 +1,6 @@
 import { StatusBadge } from "../../components/StatusBadge";
 import { TagPills } from "../../components/TagPills";
+import { formatDateDisplay } from "../../components/DatePicker";
 import { useAppStore } from "../../store";
 
 interface Props {
@@ -15,13 +16,6 @@ export function MetadataBar({ status, tags, date, updated, links, urls = [] }: P
   const projects = useAppStore((s) => s.projects);
   const openProject = useAppStore((s) => s.openProject);
 
-  function formatDate(d: string | null): string {
-    if (!d) return "";
-    try {
-      return new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-    } catch { return d; }
-  }
-
   function displayUrl(url: string): string {
     try {
       return new URL(url).hostname;
@@ -33,8 +27,8 @@ export function MetadataBar({ status, tags, date, updated, links, urls = [] }: P
       <StatusBadge status={status} />
       <TagPills tags={tags} readOnly />
       <span style={{ fontSize: "0.846rem", color: "var(--text-muted)" }}>
-        {formatDate(date)}
-        {updated && updated !== date && ` → ${formatDate(updated)}`}
+        {date ? formatDateDisplay(date) : ""}
+        {updated && updated !== date && ` · updated ${formatDateDisplay(updated)}`}
       </span>
       {links.map((link) => {
         const folderName = link.replace("../", "");

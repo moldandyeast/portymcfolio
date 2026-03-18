@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { StatusBadge } from "../../components/StatusBadge";
 import { TagPills } from "../../components/TagPills";
+import { DatePicker } from "../../components/DatePicker";
 import { useAppStore } from "../../store";
 import { LinkAutocomplete } from "./LinkAutocomplete";
 
@@ -67,11 +68,9 @@ export function FrontmatterBar({ frontmatter, onChange }: Props) {
       {/* Date */}
       <div className="meta-field">
         <label className="meta-label">Date</label>
-        <input
-          className="meta-input"
-          type="date"
+        <DatePicker
           value={date}
-          onChange={(e) => onChange({ ...frontmatter, date: e.target.value })}
+          onChange={(v) => onChange({ ...frontmatter, date: v })}
         />
       </div>
 

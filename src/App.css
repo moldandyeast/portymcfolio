@@ -1126,6 +1126,85 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 }
 .welcome .recent button:hover { color: var(--text-secondary); }
 
+/* ── Date Picker ── */
+.date-display {
+  width: 100%;
+  padding: 5px 8px;
+  font-size: 0.923rem;
+  font-family: inherit;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s;
+}
+.date-display:hover { border-color: var(--text-muted); }
+.date-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 4px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border-light);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  z-index: 50;
+  overflow: hidden;
+}
+.date-modes {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+}
+.date-mode {
+  flex: 1;
+  padding: 6px 0;
+  font-size: 0.769rem;
+  font-family: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: all 0.12s;
+  border-bottom: 2px solid transparent;
+}
+.date-mode:hover { color: var(--text-secondary); }
+.date-mode.active { color: var(--text); border-bottom-color: var(--accent); }
+.date-inputs {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.date-range-label {
+  font-size: 0.692rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 2px;
+}
+.date-quick {
+  display: flex;
+  gap: 4px;
+  padding: 6px 8px;
+  border-top: 1px solid var(--border);
+}
+.date-quick button {
+  flex: 1;
+  padding: 4px 0;
+  font-size: 0.692rem;
+  font-family: inherit;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: 3px;
+  transition: all 0.12s;
+}
+.date-quick button:hover { background: var(--hover); color: var(--text-secondary); }
+
 /* ── Meta Sidebar ── */
 .meta-sidebar {
   width: 240px;

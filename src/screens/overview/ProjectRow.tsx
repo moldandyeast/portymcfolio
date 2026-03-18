@@ -50,6 +50,19 @@ function hashCode(s: string): number {
 
 function formatDate(date: string | null): string {
   if (!date) return "";
-  try { return new Date(date).toLocaleDateString("en-US", { month: "short", day: "numeric" }); }
+  // Handle range format "start/end"
+  if (date.includes("/")) {
+    const [s] = date.split("/");
+    return formatDate(s);
+  }
+  // Year only
+  if (/^\d{4}$/.test(date)) return date;
+  // Month only
+  if (/^\d{4}-\d{2}$/.test(date)) {
+    const [y, m] = date.split("-");
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return `${months[parseInt(m) - 1]} ${y.slice(2)}`;
+  }
+  try { return new Date(date + "T00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }); }
   catch { return date; }
 }
