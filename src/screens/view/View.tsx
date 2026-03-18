@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { parse } from "yaml";
+import { marked } from "marked";
 import { useAppStore } from "../../store";
 import * as ipc from "../../ipc";
 import { getFileUrl } from "../../hooks/useFileUrl";
@@ -21,34 +22,38 @@ function parseFrontmatter(content: string): { frontmatter: Record<string, unknow
   catch { return { frontmatter: {}, body: content }; }
 }
 
-function renderMarkdown(md: string, imageUrls: Map<string, string>): string {
-  let html = md
-    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
-    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
-    .replace(/^# (.+)$/gm, '<h1>$1</h1>')
-    .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*(.+?)\*/g, '<em>$1</em>')
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_m, alt, src) => {
-      // Resolve from loaded data URLs or keep as-is for http
-      const resolved = src.startsWith("http") ? src : (imageUrls.get(src) || "");
-      if (!resolved) return `<em>[Image: ${alt || src}]</em>`;
-      return `<img src="${resolved}" alt="${alt}" />`;
-    })
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, text, href) => {
-      if (href.startsWith("../")) {
-        return `<span class="project-link" data-folder="${href.replace("../", "")}">${text}</span>`;
-      }
-      return `<a href="${href}" target="_blank" rel="noopener noreferrer">${text}</a>`;
-    })
-    .replace(/^---$/gm, '<hr />')
-    .replace(/^> (.+)$/gm, '<blockquote>$1</blockquote>')
-    .replace(/^- (.+)$/gm, '<li>$1</li>')
-    .replace(/\n\n+/g, '</p><p>')
-    .replace(/\n/g, '<br />');
-  html = html.replace(/((?:<li>.*?<\/li>\s*(?:<br \/>)?)+)/g, '<ul>$1</ul>');
-  return `<p>${html}</p>`;
+async function renderMarkdown(md: string, fileUrls: Map<string, string>): Promise<string> {
+  // Pre-process: resolve local file references
+  let processed = md;
+
+  // Convert video links [▶ file.mov](file.mov) to <video> tags
+  processed = processed.replace(/\[▶\s*([^\]]+)\]\(([^)]+)\)/g, (_m, _text, src) => {
+    const url = fileUrls.get(src) || "";
+    if (url) return `<video src="${url}" controls style="width:100%;border-radius:8px;margin:16px 0;background:#111"></video>`;
+    return `<em>[Video: ${src}]</em>`;
+  });
+
+  // Convert file links [📎 file.pdf](file.pdf) to styled links
+  processed = processed.replace(/\[📎\s*([^\]]+)\]\(([^)]+)\)/g, (_m, text, _src) => {
+    return `<span style="display:inline-flex;align-items:center;gap:4px;padding:4px 12px;background:#252525;border-radius:6px;font-size:12px;color:#aaa">📎 ${text}</span>`;
+  });
+
+  // Resolve image paths to data URLs
+  processed = processed.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_m, alt, src) => {
+    if (src.startsWith("http") || src.startsWith("data:")) return _m;
+    const url = fileUrls.get(src);
+    if (url) return `![${alt}](${url})`;
+    return `![${alt || src}](${src})`;
+  });
+
+  // Convert project links to clickable spans
+  processed = processed.replace(/\[([^\]]+)\]\(\.\.\/([^)]+)\)/g, (_m, text, folder) => {
+    return `<span class="project-link" data-folder="${folder}">${text}</span>`;
+  });
+
+  // Use marked for proper markdown rendering
+  const html = await marked.parse(processed, { breaks: true });
+  return html;
 }
 
 export function View() {
@@ -64,6 +69,7 @@ export function View() {
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [tab, setTab] = useState<ViewTab>("document");
   const [fileUrls, setFileUrls] = useState<Map<string, string>>(new Map());
+  const [renderedHtml, setRenderedHtml] = useState("");
 
   // Load readme
   useEffect(() => {
@@ -75,31 +81,30 @@ export function View() {
     }).catch(console.error);
   }, [vaultPath, currentProject]);
 
-  // Load file data URLs for featured files + images referenced in markdown
+  // Load file data URLs
   useEffect(() => {
     if (!loaded) return;
     const featured = (frontmatter.featured as string[]) || [];
 
-    // Extract image filenames from markdown body
-    const mdImages: string[] = [];
+    // Extract all file references from body
+    const refs: string[] = [];
     const imgRe = /!\[[^\]]*\]\(([^)]+)\)/g;
-    let match;
-    while ((match = imgRe.exec(body)) !== null) {
-      const src = match[1];
-      if (!src.startsWith("http")) mdImages.push(src);
+    const vidRe = /\[▶\s*[^\]]+\]\(([^)]+)\)/g;
+    const fileRe = /\[📎\s*[^\]]+\]\(([^)]+)\)/g;
+    let m;
+    for (const re of [imgRe, vidRe, fileRe]) {
+      while ((m = re.exec(body)) !== null) {
+        if (!m[1].startsWith("http")) refs.push(m[1]);
+      }
     }
 
-    const allFiles = [...new Set([...featured, ...mdImages])];
-    if (allFiles.length === 0) return;
+    const allFiles = [...new Set([...featured, ...refs])];
+    if (allFiles.length === 0) { setFileUrls(new Map()); return; }
 
     Promise.all(
       allFiles.map(async (name) => {
-        try {
-          const url = await getFileUrl(vaultPath, currentProject, name);
-          return [name, url] as [string, string];
-        } catch {
-          return null;
-        }
+        try { return [name, await getFileUrl(vaultPath, currentProject, name)] as [string, string]; }
+        catch { return null; }
       })
     ).then((results) => {
       const map = new Map<string, string>();
@@ -108,7 +113,13 @@ export function View() {
     });
   }, [loaded, body, frontmatter, vaultPath, currentProject]);
 
-  // Project link click handler
+  // Render markdown when body or fileUrls change
+  useEffect(() => {
+    if (!body && !loaded) return;
+    renderMarkdown(body, fileUrls).then(setRenderedHtml);
+  }, [body, fileUrls, loaded]);
+
+  // Project link clicks
   useEffect(() => {
     function handleClick(e: MouseEvent) {
       const el = (e.target as HTMLElement).closest(".project-link") as HTMLElement | null;
@@ -188,8 +199,11 @@ export function View() {
             )}
           </div>
         ) : (
+          <div className="view-content" dangerouslySetInnerHTML={{ __html: renderedHtml }} />
+        )}
+
+        {tab === "document" && (
           <div className="view-content">
-            <div dangerouslySetInnerHTML={{ __html: renderMarkdown(body, fileUrls) }} />
             <BacklinksSection projectName={currentProject} />
           </div>
         )}
