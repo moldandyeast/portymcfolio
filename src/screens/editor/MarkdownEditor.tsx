@@ -15,7 +15,6 @@ interface Props {
   projectName: string;
 }
 
-// Convert relative image paths to asset:// URLs for display in editor
 function resolveImagePaths(md: string, vaultPath: string, projectName: string): string {
   return md.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_match, alt, src) => {
     if (src.startsWith("http") || src.startsWith("asset:") || src.startsWith("blob:")) return _match;
@@ -24,10 +23,8 @@ function resolveImagePaths(md: string, vaultPath: string, projectName: string): 
   });
 }
 
-// Convert asset:// URLs back to relative filenames for storage
 function unresolveImagePaths(md: string): string {
   return md.replace(/!\[([^\]]*)\]\((https?:\/\/asset\.localhost\/[^)]+)\)/g, (_match, alt, src) => {
-    // Extract filename from asset URL
     const parts = src.split("/");
     const filename = decodeURIComponent(parts[parts.length - 1]);
     return `![${alt}](${filename})`;
@@ -36,14 +33,10 @@ function unresolveImagePaths(md: string): string {
 
 export function MarkdownEditor({ value, onChange, vaultPath, projectName }: Props) {
   const isExternalUpdate = useRef(false);
-  const vaultPathRef = useRef(vaultPath);
-  const projectNameRef = useRef(projectName);
-  vaultPathRef.current = vaultPath;
-  projectNameRef.current = projectName;
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const handleChange = useCallback((md: string) => {
-    const cleaned = unresolveImagePaths(md);
-    onChange(cleaned);
+    onChange(unresolveImagePaths(md));
   }, [onChange]);
 
   const editor = useEditor({
@@ -75,32 +68,6 @@ export function MarkdownEditor({ value, onChange, vaultPath, projectName }: Prop
       attributes: {
         class: "tiptap-editor",
       },
-      handleDrop: (view, event) => {
-        const fileName = event.dataTransfer?.getData("application/x-designvault-file");
-        if (fileName) {
-          event.preventDefault();
-          const ext = fileName.split(".").pop()?.toLowerCase() || "";
-          const isImage = ["png", "jpg", "jpeg", "gif", "svg", "webp"].includes(ext);
-          const isVideo = ["mp4", "mov", "webm"].includes(ext);
-          const pos = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos;
-          if (pos !== undefined) {
-            if (isImage) {
-              const src = convertFileSrc(`${vaultPathRef.current}/${projectNameRef.current}/${fileName}`);
-              const node = view.state.schema.nodes.image.create({ src, alt: fileName });
-              view.dispatch(view.state.tr.insert(pos, node));
-            } else if (isVideo) {
-              // Insert as a markdown video link
-              const text = `\n[▶ ${fileName}](${fileName})\n`;
-              view.dispatch(view.state.tr.insertText(text, pos));
-            } else {
-              const text = `\n[📎 ${fileName}](${fileName})\n`;
-              view.dispatch(view.state.tr.insertText(text, pos));
-            }
-          }
-          return true;
-        }
-        return false;
-      },
     },
     onUpdate: ({ editor: ed }) => {
       if (isExternalUpdate.current) return;
@@ -109,20 +76,60 @@ export function MarkdownEditor({ value, onChange, vaultPath, projectName }: Prop
     },
   });
 
-  // Sync external value changes (e.g. initial load)
+  // Sync external value changes
   useEffect(() => {
     if (!editor) return;
     const current = unresolveImagePaths((editor.storage as any).markdown.getMarkdown());
     if (current !== value) {
       isExternalUpdate.current = true;
-      const resolved = resolveImagePaths(value, vaultPath, projectName);
-      editor.commands.setContent(resolved);
+      editor.commands.setContent(resolveImagePaths(value, vaultPath, projectName));
       isExternalUpdate.current = false;
     }
   }, [value, editor, vaultPath, projectName]);
 
+  // Handle file drops from the file panel onto the editor container
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || !editor) return;
+
+    function handleDragOver(e: DragEvent) {
+      if (e.dataTransfer?.types.includes("application/x-designvault-file")) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+      }
+    }
+
+    function handleDrop(e: DragEvent) {
+      const fileName = e.dataTransfer?.getData("application/x-designvault-file");
+      if (!fileName || !editor) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      const ext = fileName.split(".").pop()?.toLowerCase() || "";
+      const isImage = ["png", "jpg", "jpeg", "gif", "svg", "webp"].includes(ext);
+
+      if (isImage) {
+        const src = convertFileSrc(`${vaultPath}/${projectName}/${fileName}`);
+        editor.chain().focus().setImage({ src, alt: fileName }).run();
+      } else {
+        const isVideo = ["mp4", "mov", "webm"].includes(ext);
+        const prefix = isVideo ? "▶" : "📎";
+        editor.chain().focus().insertContent(`[${prefix} ${fileName}](${fileName})`).run();
+      }
+    }
+
+    el.addEventListener("dragover", handleDragOver);
+    el.addEventListener("drop", handleDrop);
+    return () => {
+      el.removeEventListener("dragover", handleDragOver);
+      el.removeEventListener("drop", handleDrop);
+    };
+  }, [editor, vaultPath, projectName]);
+
   return (
-    <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
+    <div ref={containerRef} style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
       <EditorToolbar editor={editor} />
       <div
         style={{ flex: 1, overflow: "auto", background: "#1a1a1a" }}
