@@ -4,10 +4,9 @@ import { useAppStore } from "../../store";
 interface Props {
   onSelect: (folderName: string) => void;
   onClose: () => void;
-  position: { top: number; left: number };
 }
 
-export function LinkAutocomplete({ onSelect, onClose, position }: Props) {
+export function LinkAutocomplete({ onSelect, onClose }: Props) {
   const [query, setQuery] = useState("");
   const [selectedIdx, setSelectedIdx] = useState(0);
   const projects = useAppStore((s) => s.projects);
@@ -34,44 +33,41 @@ export function LinkAutocomplete({ onSelect, onClose, position }: Props) {
   }
 
   return (
-    <>
-      <div style={{ position: "fixed", inset: 0, zIndex: 40 }} onClick={onClose} />
-      <div className="modal" style={{ position: "fixed", top: position.top, left: position.left, zIndex: 50, width: 260 }}>
+    <div className="modal-backdrop top" onClick={onClose}>
+      <div className="modal" style={{ width: 320 }} onClick={(e) => e.stopPropagation()}>
         <input
           ref={inputRef}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Search projects..."
+          placeholder="Link to project..."
           className="modal-input"
-          style={{ fontSize: 13 }}
         />
-        <div style={{ maxHeight: 200, overflowY: "auto" }}>
+        <div style={{ maxHeight: 240, overflowY: "auto" }}>
           {filtered.map((p, i) => (
-            <button
+            <div
               key={p.folder_name}
               onClick={() => onSelect(p.folder_name)}
               style={{
-                display: "block",
-                width: "100%",
-                textAlign: "left",
-                padding: "8px 14px",
-                fontSize: 12,
-                fontFamily: "inherit",
-                border: "none",
-                background: i === selectedIdx ? "rgba(74,158,255,0.1)" : "transparent",
-                color: i === selectedIdx ? "#eee" : "#888",
+                padding: "10px 16px",
+                fontSize: 13,
                 cursor: "pointer",
+                background: i === selectedIdx ? "rgba(74,158,255,0.1)" : "transparent",
+                color: i === selectedIdx ? "#eee" : "#999",
+                borderBottom: "1px solid #333",
               }}
             >
-              {p.title}
-            </button>
+              <div style={{ fontWeight: 500 }}>{p.title}</div>
+              {p.first_line && <div style={{ fontSize: 11, color: "#666", marginTop: 2 }}>{p.first_line}</div>}
+            </div>
           ))}
           {filtered.length === 0 && (
-            <div style={{ padding: "12px 14px", fontSize: 11, color: "#555" }}>No projects found</div>
+            <div style={{ padding: 16, fontSize: 12, color: "#555", textAlign: "center" }}>
+              {projects.length <= 1 ? "Create more projects to link between them" : "No matches"}
+            </div>
           )}
         </div>
       </div>
-    </>
+    </div>
   );
 }

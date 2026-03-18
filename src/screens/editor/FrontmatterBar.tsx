@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { StatusBadge } from "../../components/StatusBadge";
 import { TagPills } from "../../components/TagPills";
 import { useAppStore } from "../../store";
@@ -21,7 +21,6 @@ interface Props {
 export function FrontmatterBar({ frontmatter, onChange }: Props) {
   const projects = useAppStore((s) => s.projects);
   const [showLinkPicker, setShowLinkPicker] = useState(false);
-  const addLinkRef = useRef<HTMLButtonElement>(null);
 
   const status = (frontmatter.status as string) || "draft";
   const tags = (frontmatter.tags as string[]) || [];
@@ -46,12 +45,6 @@ export function FrontmatterBar({ frontmatter, onChange }: Props) {
     setShowLinkPicker(false);
   }
 
-  function getPickerPosition() {
-    if (!addLinkRef.current) return { top: 0, left: 0 };
-    const rect = addLinkRef.current.getBoundingClientRect();
-    return { top: rect.bottom + 4, left: rect.left };
-  }
-
   return (
     <div className="frontmatter-bar">
       <div className="row">
@@ -69,7 +62,6 @@ export function FrontmatterBar({ frontmatter, onChange }: Props) {
           </span>
         ))}
         <button
-          ref={addLinkRef}
           onClick={() => setShowLinkPicker(true)}
           className="btn-ghost"
           style={{ fontSize: 11 }}
@@ -81,7 +73,6 @@ export function FrontmatterBar({ frontmatter, onChange }: Props) {
         <LinkAutocomplete
           onSelect={(folderName) => handleAddLink(folderName)}
           onClose={() => setShowLinkPicker(false)}
-          position={getPickerPosition()}
         />
       )}
     </div>
