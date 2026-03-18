@@ -23,7 +23,7 @@ interface Node extends d3.SimulationNodeDatum {
 interface Edge {
   source: string;
   target: string;
-  type: "link" | "broken";
+  type: "link" | "broken" | "tag";
 }
 
 function buildGraphData(projects: Project[], activeTags: string[]) {
@@ -38,17 +38,43 @@ function buildGraphData(projects: Project[], activeTags: string[]) {
 
   const edges: Edge[] = [];
   const projectNames = new Set(projects.map((p) => p.folder_name));
+  const seen = new Set<string>();
 
+  // Explicit links
   for (const p of projects) {
     for (const link of p.links) {
       const target = link.replace("../", "");
-      edges.push({
-        source: p.folder_name,
-        target,
-        type: projectNames.has(target) ? "link" : "broken",
-      });
+      const key = [p.folder_name, target].sort().join("::");
+      if (!seen.has(key)) {
+        seen.add(key);
+        edges.push({ source: p.folder_name, target, type: projectNames.has(target) ? "link" : "broken" });
+      }
     }
   }
+
+  // Tag-based connections: any shared tag creates an edge
+  for (let i = 0; i < projects.length; i++) {
+    for (let j = i + 1; j < projects.length; j++) {
+      const shared = projects[i].tags.filter((t) => projects[j].tags.includes(t));
+      if (shared.length > 0) {
+        const key = [projects[i].folder_name, projects[j].folder_name].sort().join("::");
+        if (!seen.has(key)) {
+          seen.add(key);
+          edges.push({ source: projects[i].folder_name, target: projects[j].folder_name, type: "tag" });
+        }
+      }
+    }
+  }
+
+  // Update link counts to include tag edges
+  const edgeCounts = new Map<string, number>();
+  edges.forEach((e) => {
+    const src = typeof e.source === "string" ? e.source : (e.source as any).id;
+    const tgt = typeof e.target === "string" ? e.target : (e.target as any).id;
+    edgeCounts.set(src, (edgeCounts.get(src) || 0) + 1);
+    edgeCounts.set(tgt, (edgeCounts.get(tgt) || 0) + 1);
+  });
+  nodes.forEach((n) => { n.linkCount = edgeCounts.get(n.id) || 0; });
 
   return { nodes, edges };
 }
@@ -100,15 +126,16 @@ export function GraphView() {
 
     // Build simulation
     const simulation = d3.forceSimulation(graphData.nodes as d3.SimulationNodeDatum[])
-      .force("link", d3.forceLink(graphData.edges.filter((e) => e.type === "link"))
+      .force("link", d3.forceLink(graphData.edges.filter((e) => e.type !== "broken"))
         .id((d: any) => d.id)
-        .distance(120))
+        .distance((d: any) => d.type === "tag" ? 160 : 100))
       .force("charge", d3.forceManyBody().strength(-200))
       .force("center", d3.forceCenter(width / 2, height / 2))
       .force("collision", d3.forceCollide().radius(30));
 
     const brokenColor = getVar("--status-draft-fg") || "#cf6f6f";
     const edgeColor = getVar("--border") || "#333";
+    const tagEdgeColor = getVar("--text-muted") || "#555";
     const bgColor = getVar("--bg") || "#1a1a1a";
     const textColor = getVar("--text-secondary") || "#bbb";
 
@@ -117,10 +144,10 @@ export function GraphView() {
       .selectAll("line")
       .data(graphData.edges)
       .join("line")
-      .attr("stroke", (d) => d.type === "broken" ? brokenColor : edgeColor)
-      .attr("stroke-width", 1)
-      .attr("stroke-dasharray", (d) => d.type === "broken" ? "4,4" : "none")
-      .attr("opacity", 0.6);
+      .attr("stroke", (d) => d.type === "broken" ? brokenColor : d.type === "tag" ? tagEdgeColor : edgeColor)
+      .attr("stroke-width", (d) => d.type === "link" ? 1.5 : 0.5)
+      .attr("stroke-dasharray", (d) => d.type === "broken" ? "4,4" : d.type === "tag" ? "2,3" : "none")
+      .attr("opacity", (d) => d.type === "tag" ? 0.3 : 0.6);
 
     // Nodes
     const node = g.append("g")

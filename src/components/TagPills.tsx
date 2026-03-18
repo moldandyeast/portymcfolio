@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
+import { TagPicker } from "./TagPicker";
 
 const TAG_COUNT = 6;
 function getComputedColor(name: string): string {
@@ -19,8 +20,21 @@ interface Props {
 }
 
 export function TagPills({ tags, onChange, readOnly }: Props) {
-  const [adding, setAdding] = useState(false);
-  const [input, setInput] = useState("");
+  const [showPicker, setShowPicker] = useState(false);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const [pickerPos, setPickerPos] = useState({ top: 0, left: 0 });
+
+  useEffect(() => {
+    if (showPicker && btnRef.current) {
+      const r = btnRef.current.getBoundingClientRect();
+      setPickerPos({ top: r.bottom + 4, left: Math.max(r.left, 8) });
+    }
+  }, [showPicker]);
+
+  function handleAdd(tag: string) {
+    if (!tags.includes(tag)) onChange?.([...tags, tag]);
+    setShowPicker(false);
+  }
 
   return (
     <div className="chip-list">
@@ -35,26 +49,13 @@ export function TagPills({ tags, onChange, readOnly }: Props) {
           </span>
         );
       })}
-      {!readOnly && onChange && !adding && (
-        <button className="chip chip-add" onClick={() => setAdding(true)}>+ tag</button>
+      {!readOnly && onChange && (
+        <button ref={btnRef} className="chip chip-add" onClick={() => setShowPicker(true)}>+ tag</button>
       )}
-      {adding && (
-        <input
-          autoFocus
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && input.trim()) {
-              const newTag = input.trim().toLowerCase();
-              if (!tags.includes(newTag)) onChange?.([...tags, newTag]);
-              setInput(""); setAdding(false);
-            }
-            if (e.key === "Escape") { setInput(""); setAdding(false); }
-          }}
-          onBlur={() => { setInput(""); setAdding(false); }}
-          className="chip-input"
-          placeholder="tag"
-        />
+      {showPicker && (
+        <div style={{ position: "fixed", top: pickerPos.top, left: pickerPos.left, zIndex: 100 }}>
+          <TagPicker onSelect={handleAdd} onClose={() => setShowPicker(false)} exclude={tags} />
+        </div>
       )}
     </div>
   );
