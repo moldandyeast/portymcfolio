@@ -54,7 +54,7 @@ export function FeaturedGallery({ featured, vaultPath, projectName }: Props) {
               <iframe
                 src={item.src}
                 title={item.name}
-                style={{ width: "100%", height: 200, border: "none", background: "#fff" }}
+                style={{ width: "100%", height: 200, border: "none", background: "var(--bg-surface)" }}
               />
             ) : (
               <div style={{ height: 200, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8 }}>

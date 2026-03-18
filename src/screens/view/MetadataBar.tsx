@@ -44,7 +44,7 @@ export function MetadataBar({ status, tags, date, updated, links, urls = [] }: P
             key={link}
             onClick={() => target && openProject(folderName, "view")}
             className="link-pill"
-            style={!target ? { background: "#2e1e1e", color: "#cf6f6f" } : undefined}
+            style={!target ? { background: "var(--status-neutral-bg)", color: "var(--status-draft-fg)" } : undefined}
           >
             {target?.title || folderName}
           </button>
@@ -57,7 +57,7 @@ export function MetadataBar({ status, tags, date, updated, links, urls = [] }: P
           target="_blank"
           rel="noopener noreferrer"
           className="link-pill"
-          style={{ background: "#1e2a1e", color: "#6fcf97", textDecoration: "none", fontSize: 11 }}
+          style={{ background: "var(--tag-green-bg)", color: "var(--tag-green-fg)", textDecoration: "none", fontSize: 11 }}
         >
           ↗ {displayUrl(url)}
         </a>

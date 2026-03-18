@@ -3,10 +3,13 @@ import * as d3 from "d3";
 import { useAppStore } from "../../store";
 import type { Project } from "../../types";
 
-const TAG_COLORS = [
-  "#6fcf97", "#cfb86f", "#cf6fcf", "#6fb3cf", "#cf6f6f", "#6fcfcf",
-  "#9f6fcf", "#cfcf6f", "#6f9fcf", "#cf9f6f",
-];
+function getVar(name: string): string {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+function getTagColors(): string[] {
+  return Array.from({ length: 6 }, (_, i) => getVar(`--tag-${i}-fg`) || "#888");
+}
 
 interface Node extends d3.SimulationNodeDatum {
   id: string;
@@ -51,8 +54,8 @@ function buildGraphData(projects: Project[], activeTags: string[]) {
 }
 
 function getNodeColor(node: Node, tagColorMap: Map<string, string>): string {
-  if (node.tags.length > 0) return tagColorMap.get(node.tags[0]) || TAG_COLORS[0];
-  return "#888";
+  if (node.tags.length > 0) return tagColorMap.get(node.tags[0]) || getVar("--text-muted");
+  return getVar("--text-muted");
 }
 
 export function GraphView() {
@@ -62,11 +65,12 @@ export function GraphView() {
   const openProject = useAppStore((s) => s.openProject);
 
   const tagColorMap = useMemo(() => {
+    const colors = getTagColors();
     const map = new Map<string, string>();
     const allTags = new Set<string>();
     projects.forEach((p) => p.tags.forEach((t) => allTags.add(t)));
     Array.from(allTags).sort().forEach((tag, i) => {
-      map.set(tag, TAG_COLORS[i % TAG_COLORS.length]);
+      map.set(tag, colors[i % colors.length]);
     });
     return map;
   }, [projects]);
@@ -103,12 +107,17 @@ export function GraphView() {
       .force("center", d3.forceCenter(width / 2, height / 2))
       .force("collision", d3.forceCollide().radius(30));
 
+    const brokenColor = getVar("--status-draft-fg") || "#cf6f6f";
+    const edgeColor = getVar("--border") || "#333";
+    const bgColor = getVar("--bg") || "#1a1a1a";
+    const textColor = getVar("--text-secondary") || "#bbb";
+
     // Edges
     const link = g.append("g")
       .selectAll("line")
       .data(graphData.edges)
       .join("line")
-      .attr("stroke", (d) => d.type === "broken" ? "#cf6f6f" : "#444")
+      .attr("stroke", (d) => d.type === "broken" ? brokenColor : edgeColor)
       .attr("stroke-width", 1)
       .attr("stroke-dasharray", (d) => d.type === "broken" ? "4,4" : "none")
       .attr("opacity", 0.6);
@@ -137,7 +146,7 @@ export function GraphView() {
     node.append("circle")
       .attr("r", (d) => 8 + Math.min(d.linkCount * 2, 8))
       .attr("fill", (d) => getNodeColor(d, tagColorMap))
-      .attr("stroke", "#1a1a1a")
+      .attr("stroke", bgColor)
       .attr("stroke-width", 2);
 
     node.append("text")
@@ -145,7 +154,7 @@ export function GraphView() {
       .attr("dx", 16)
       .attr("dy", 4)
       .attr("font-size", "11px")
-      .attr("fill", "#bbb")
+      .attr("fill", textColor)
       .attr("font-family", "'SF Mono', monospace");
 
     // Hover effects

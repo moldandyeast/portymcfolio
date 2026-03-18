@@ -53,7 +53,7 @@ export function LinkAutocomplete({ onSelect, onClose }: Props) {
                 fontSize: 13,
                 cursor: "pointer",
                 background: i === selectedIdx ? "rgba(74,158,255,0.1)" : "transparent",
-                color: i === selectedIdx ? "#eee" : "#999",
+                color: i === selectedIdx ? "var(--text)" : "var(--text-secondary)",
                 borderBottom: "1px solid #333",
               }}
             >

@@ -1,18 +1,19 @@
 import { useState } from "react";
 
-const TAG_COLORS = [
-  { text: "#6fcf97", bg: "#1e3a2e" },
-  { text: "#cfb86f", bg: "#2e2a1e" },
-  { text: "#cf6fcf", bg: "#2e1e2e" },
-  { text: "#6fb3cf", bg: "#1a2e3e" },
-  { text: "#cf6f6f", bg: "#2e1e1e" },
-  { text: "#6fcfcf", bg: "#1e2e2e" },
-];
+// Tag color indices map to CSS variables --tag-0-fg / --tag-0-bg etc.
+const TAG_COUNT = 6;
+function getComputedColor(name: string): string {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#888";
+}
 
 function getTagColor(tag: string) {
   let hash = 0;
   for (let i = 0; i < tag.length; i++) hash = tag.charCodeAt(i) + ((hash << 5) - hash);
-  return TAG_COLORS[Math.abs(hash) % TAG_COLORS.length];
+  const idx = Math.abs(hash) % TAG_COUNT;
+  return {
+    text: getComputedColor(`--tag-${idx}-fg`),
+    bg: getComputedColor(`--tag-${idx}-bg`),
+  };
 }
 
 interface Props {

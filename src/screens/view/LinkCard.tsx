@@ -41,7 +41,7 @@ export const LinkCard = memo(function LinkCard({ url }: Props) {
               width: "100%",
               height: 400,
               border: "none",
-              background: "#fff",
+              background: "var(--bg-surface)",
             }}
             sandbox="allow-scripts allow-same-origin allow-popups"
           />
@@ -83,7 +83,7 @@ export const LinkCard = memo(function LinkCard({ url }: Props) {
             <button
               onClick={() => setExpanded(true)}
               style={{
-                background: "var(--border-light)", color: "#aaa", border: "none",
+                background: "var(--border-light)", color: "var(--text-secondary)", border: "none",
                 borderRadius: 4, padding: "4px 10px", fontSize: 10,
                 cursor: "pointer", fontFamily: "inherit",
               }}
@@ -94,7 +94,7 @@ export const LinkCard = memo(function LinkCard({ url }: Props) {
           <button
             onClick={() => window.open(url, "_blank")}
             style={{
-              background: "var(--border-light)", color: "#aaa", border: "none",
+              background: "var(--border-light)", color: "var(--text-secondary)", border: "none",
               borderRadius: 4, padding: "4px 10px", fontSize: 10,
               cursor: "pointer", fontFamily: "inherit",
             }}
