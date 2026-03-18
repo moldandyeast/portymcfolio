@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { StatusBadge } from "../../components/StatusBadge";
 import { TagPills } from "../../components/TagPills";
 import { DatePicker } from "../../components/DatePicker";
@@ -23,6 +23,7 @@ export function FrontmatterBar({ frontmatter, onChange }: Props) {
   const projects = useAppStore((s) => s.projects);
   const [showLinkPicker, setShowLinkPicker] = useState(false);
 
+  const linkBtnRef = useRef<HTMLButtonElement>(null);
   const title = (frontmatter.title as string) || "";
   const date = (frontmatter.date as string) || "";
   const status = (frontmatter.status as string) || "draft";
@@ -99,7 +100,7 @@ export function FrontmatterBar({ frontmatter, onChange }: Props) {
               <button className="chip-remove" onClick={() => onChange({ ...frontmatter, links: links.filter((l) => l !== link) })}>×</button>
             </span>
           ))}
-          <button className="chip chip-add" onClick={() => setShowLinkPicker(true)}>+ link</button>
+          <button ref={linkBtnRef} className="chip chip-add" onClick={() => setShowLinkPicker(true)}>+ link</button>
         </div>
       </div>
 
@@ -107,6 +108,7 @@ export function FrontmatterBar({ frontmatter, onChange }: Props) {
         <LinkAutocomplete
           onSelect={(folderName) => handleAddLink(folderName)}
           onClose={() => setShowLinkPicker(false)}
+          anchorRef={linkBtnRef}
         />
       )}
     </div>

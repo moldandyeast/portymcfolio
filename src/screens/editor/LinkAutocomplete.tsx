@@ -4,69 +4,76 @@ import { useAppStore } from "../../store";
 interface Props {
   onSelect: (folderName: string) => void;
   onClose: () => void;
+  anchorRef: React.RefObject<HTMLElement | null>;
 }
 
-export function LinkAutocomplete({ onSelect, onClose }: Props) {
+export function LinkAutocomplete({ onSelect, onClose, anchorRef }: Props) {
   const [query, setQuery] = useState("");
   const [selectedIdx, setSelectedIdx] = useState(0);
   const projects = useAppStore((s) => s.projects);
   const currentProject = useAppStore((s) => s.currentProject);
   const inputRef = useRef<HTMLInputElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState({ top: 0, left: 0 });
 
   const filtered = projects.filter(
-    (p) =>
-      p.folder_name !== currentProject &&
-      p.title.toLowerCase().includes(query.toLowerCase())
+    (p) => p.folder_name !== currentProject && p.title.toLowerCase().includes(query.toLowerCase())
   );
 
   useEffect(() => { inputRef.current?.focus(); }, []);
   useEffect(() => { setSelectedIdx(0); }, [query]);
 
+  useEffect(() => {
+    if (anchorRef.current) {
+      const r = anchorRef.current.getBoundingClientRect();
+      setPos({ top: r.bottom + 4, left: Math.max(r.left, 8) });
+    }
+  }, [anchorRef]);
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) onClose();
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [onClose]);
+
   function handleKeyDown(e: React.KeyboardEvent) {
     if (e.key === "Escape") { onClose(); return; }
     if (e.key === "ArrowDown") { e.preventDefault(); setSelectedIdx((i) => Math.min(i + 1, filtered.length - 1)); }
     if (e.key === "ArrowUp") { e.preventDefault(); setSelectedIdx((i) => Math.max(i - 1, 0)); }
-    if (e.key === "Enter" && filtered[selectedIdx]) {
-      e.preventDefault();
-      onSelect(filtered[selectedIdx].folder_name);
-    }
+    if (e.key === "Enter" && filtered[selectedIdx]) { e.preventDefault(); onSelect(filtered[selectedIdx].folder_name); }
   }
 
   return (
-    <div className="modal-backdrop top" onClick={onClose}>
-      <div className="modal" style={{ width: 320 }} onClick={(e) => e.stopPropagation()}>
-        <input
-          ref={inputRef}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder="Link to project..."
-          className="modal-input"
-        />
-        <div style={{ maxHeight: 240, overflowY: "auto" }}>
-          {filtered.map((p, i) => (
-            <div
-              key={p.folder_name}
-              onClick={() => onSelect(p.folder_name)}
-              style={{
-                padding: "10px 16px",
-                fontSize: "1rem",
-                cursor: "pointer",
-                background: i === selectedIdx ? "rgba(74,158,255,0.1)" : "transparent",
-                color: i === selectedIdx ? "var(--text)" : "var(--text-secondary)",
-                borderBottom: "1px solid #333",
-              }}
-            >
-              <div style={{ fontWeight: 500 }}>{p.title}</div>
-              {p.first_line && <div style={{ fontSize: "0.846rem", color: "var(--text-muted)", marginTop: 2 }}>{p.first_line}</div>}
+    <div ref={ref} className="tag-picker" style={{ position: "fixed", top: pos.top, left: pos.left, width: 240, zIndex: 100 }}>
+      <input
+        ref={inputRef}
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        onKeyDown={handleKeyDown}
+        placeholder="Link to project..."
+        className="tag-picker-input"
+      />
+      <div className="tag-picker-list">
+        {filtered.map((p, i) => (
+          <button
+            key={p.folder_name}
+            className={`tag-picker-item ${i === selectedIdx ? "selected" : ""}`}
+            onClick={() => onSelect(p.folder_name)}
+            onMouseEnter={() => setSelectedIdx(i)}
+          >
+            <div>
+              <span className="tag-picker-label">{p.title}</span>
+              {p.first_line && <div style={{ fontSize: "0.692rem", color: "var(--text-muted)", marginTop: 1 }}>{p.first_line}</div>}
             </div>
-          ))}
-          {filtered.length === 0 && (
-            <div style={{ padding: 16, fontSize: "0.923rem", color: "var(--text-muted)", textAlign: "center" }}>
-              {projects.length <= 1 ? "Create more projects to link between them" : "No matches"}
-            </div>
-          )}
-        </div>
+          </button>
+        ))}
+        {filtered.length === 0 && (
+          <div className="tag-picker-empty">
+            {projects.length <= 1 ? "Create more projects first" : "No matches"}
+          </div>
+        )}
       </div>
     </div>
   );
