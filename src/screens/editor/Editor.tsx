@@ -50,10 +50,26 @@ export function Editor() {
     }).catch(console.error);
   }, [vaultPath, currentProject]);
 
+  const updateProject = useAppStore((s) => s.updateProject);
+
   const save = useCallback((fm: Record<string, unknown>, b: string) => {
     const content = serializeReadme(fm, b);
     ipc.writeReadme(vaultPath, currentProject, content).catch(console.error);
-  }, [vaultPath, currentProject]);
+
+    // Update store so search index stays current
+    if (project) {
+      updateProject({
+        ...project,
+        title: (fm.title as string) || project.title,
+        status: (fm.status as string) || project.status,
+        tags: (fm.tags as string[]) || project.tags,
+        links: (fm.links as string[]) || project.links,
+        featured: (fm.featured as string[]) || project.featured,
+        body: b,
+        first_line: b.split("\n").find((l) => l.trim()) || "",
+      });
+    }
+  }, [vaultPath, currentProject, project, updateProject]);
 
   function handleBodyChange(newBody: string) {
     setBody(newBody);
