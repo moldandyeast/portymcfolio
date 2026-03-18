@@ -6,6 +6,7 @@ import { LinkAutocomplete } from "./LinkAutocomplete";
 
 interface Frontmatter {
   title?: string;
+  date?: string;
   status?: string;
   tags?: string[];
   links?: string[];
@@ -21,6 +22,8 @@ export function FrontmatterBar({ frontmatter, onChange }: Props) {
   const projects = useAppStore((s) => s.projects);
   const [showLinkPicker, setShowLinkPicker] = useState(false);
 
+  const title = (frontmatter.title as string) || "";
+  const date = (frontmatter.date as string) || "";
   const status = (frontmatter.status as string) || "draft";
   const tags = (frontmatter.tags as string[]) || [];
   const links = (frontmatter.links as string[]) || [];
@@ -44,32 +47,127 @@ export function FrontmatterBar({ frontmatter, onChange }: Props) {
     setShowLinkPicker(false);
   }
 
+  // Collect extra/custom fields
+  const knownKeys = new Set(["title", "date", "updated", "status", "tags", "links", "featured", "urls", "featuredUrls"]);
+  const extraFields = Object.entries(frontmatter).filter(([k]) => !knownKeys.has(k));
+
   return (
-    <div className="frontmatter-bar">
-      <div className="row">
-        <span className="label">Status</span>
+    <div className="meta-sidebar">
+      {/* Title */}
+      <div className="meta-field">
+        <label className="meta-label">Title</label>
+        <input
+          className="meta-input"
+          value={title}
+          onChange={(e) => onChange({ ...frontmatter, title: e.target.value })}
+          placeholder="Project title"
+        />
+      </div>
+
+      {/* Date */}
+      <div className="meta-field">
+        <label className="meta-label">Date</label>
+        <input
+          className="meta-input"
+          type="date"
+          value={date}
+          onChange={(e) => onChange({ ...frontmatter, date: e.target.value })}
+        />
+      </div>
+
+      {/* Status */}
+      <div className="meta-field">
+        <label className="meta-label">Status</label>
         <StatusBadge status={status} onChange={(s) => onChange({ ...frontmatter, status: s })} />
-        <span className="label" style={{ marginLeft: 8 }}>Tags</span>
+      </div>
+
+      {/* Tags */}
+      <div className="meta-field">
+        <label className="meta-label">Tags</label>
         <TagPills tags={tags} onChange={(t) => onChange({ ...frontmatter, tags: t })} />
       </div>
-      <div className="row">
-        <span className="label">Links</span>
-        {links.map((link) => (
-          <span key={link} className={`link-pill ${isLinkBroken(link) ? "link-pill--broken" : ""}`}>
-            {resolveTitle(link)}
-            <button onClick={() => onChange({ ...frontmatter, links: links.filter((l) => l !== link) })}>×</button>
-          </span>
-        ))}
-        <button onClick={() => setShowLinkPicker(true)} className="btn-ghost" style={{ fontSize: 11 }}>
-          [[ project
-        </button>
+
+      {/* Links */}
+      <div className="meta-field">
+        <label className="meta-label">Links</label>
+        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+          {links.map((link) => (
+            <span key={link} className={`link-pill ${isLinkBroken(link) ? "link-pill--broken" : ""}`}>
+              {resolveTitle(link)}
+              <button onClick={() => onChange({ ...frontmatter, links: links.filter((l) => l !== link) })}>×</button>
+            </span>
+          ))}
+          <button onClick={() => setShowLinkPicker(true)} className="btn-ghost" style={{ fontSize: 11, textAlign: "left", padding: "2px 0" }}>
+            + link project
+          </button>
+        </div>
       </div>
+
+      {/* Extra fields */}
+      {extraFields.map(([key, value]) => (
+        <div className="meta-field" key={key}>
+          <label className="meta-label">{key}</label>
+          <input
+            className="meta-input"
+            value={typeof value === "string" ? value : JSON.stringify(value)}
+            onChange={(e) => onChange({ ...frontmatter, [key]: e.target.value })}
+          />
+        </div>
+      ))}
+
+      {/* Add custom field */}
+      <AddCustomField onAdd={(key, value) => onChange({ ...frontmatter, [key]: value })} />
+
       {showLinkPicker && (
         <LinkAutocomplete
           onSelect={(folderName) => handleAddLink(folderName)}
           onClose={() => setShowLinkPicker(false)}
         />
       )}
+    </div>
+  );
+}
+
+function AddCustomField({ onAdd }: { onAdd: (key: string, value: string) => void }) {
+  const [adding, setAdding] = useState(false);
+  const [key, setKey] = useState("");
+  const [value, setValue] = useState("");
+
+  if (!adding) {
+    return (
+      <button
+        onClick={() => setAdding(true)}
+        className="btn-ghost"
+        style={{ fontSize: 11, marginTop: 8, padding: "4px 0", color: "#555" }}
+      >
+        + custom field
+      </button>
+    );
+  }
+
+  return (
+    <div className="meta-field" style={{ marginTop: 8 }}>
+      <input
+        autoFocus
+        className="meta-input"
+        value={key}
+        onChange={(e) => setKey(e.target.value)}
+        placeholder="field name"
+        style={{ marginBottom: 4 }}
+      />
+      <input
+        className="meta-input"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        placeholder="value"
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && key.trim()) {
+            onAdd(key.trim(), value);
+            setKey(""); setValue(""); setAdding(false);
+          }
+          if (e.key === "Escape") { setKey(""); setValue(""); setAdding(false); }
+        }}
+      />
     </div>
   );
 }

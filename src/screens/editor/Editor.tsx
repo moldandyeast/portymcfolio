@@ -109,9 +109,8 @@ export function Editor() {
         </div>
       </div>
 
-      {metaOpen && <FrontmatterBar frontmatter={frontmatter} onChange={handleFrontmatterChange} />}
-
       <div className="editor-layout">
+        {metaOpen && <FrontmatterBar frontmatter={frontmatter} onChange={handleFrontmatterChange} />}
         <div className="editor-pane">
           <MarkdownEditor value={body} onChange={handleBodyChange} />
         </div>
