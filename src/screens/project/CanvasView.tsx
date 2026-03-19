@@ -61,18 +61,7 @@ export function CanvasView({ items, allFiles, canvasItems, onCanvasChange }: Pro
   }, [allFiles, items]);
   const imageSrcs = allFiles.filter((i) => i.isImage).map((i) => i.src);
 
-  // Auto-populate once
-  const didAutoPopulate = useRef(false);
-  useEffect(() => {
-    if (!didAutoPopulate.current && canvasItems.length === 0 && items.length > 0) {
-      didAutoPopulate.current = true;
-      const cols = Math.ceil(Math.sqrt(items.length));
-      onCanvasChange(items.map((item, i) => ({
-        id: newId(), type: "media" as const, file: item.name,
-        x: (i % cols) * 420, y: Math.floor(i / cols) * 320, w: 400, h: 300,
-      })));
-    }
-  }, [canvasItems.length, items.length, onCanvasChange]);
+  // No auto-populate — canvas starts empty, user adds files intentionally
 
   // Global pointer handlers
   function onPointerDownBg(e: React.PointerEvent) {
@@ -361,20 +350,39 @@ export function CanvasView({ items, allFiles, canvasItems, onCanvasChange }: Pro
 
       {marqueeRect && marqueeRect.width > 5 && <div className="canvas-marquee" style={marqueeRect} />}
 
+      {/* Empty state */}
+      {canvasItems.length === 0 && !panelOpen && (
+        <div className="canvas-empty" onClick={() => setPanelOpen(true)}>
+          <div style={{ fontSize: "2rem", marginBottom: 8, opacity: 0.3 }}>+</div>
+          <div>Click to add files to your canvas</div>
+          <div style={{ fontSize: "0.769rem", marginTop: 4, color: "var(--text-muted)" }}>Or use the Files button above</div>
+        </div>
+      )}
+
+      {/* File drawer */}
       {panelOpen && (
-        <div className="canvas-file-panel">
-          <div className="canvas-file-panel-header">Files</div>
-          <div className="canvas-file-panel-list">
+        <div className="canvas-drawer">
+          <div className="canvas-drawer-header">
+            <span>Project Files</span>
+            <button onClick={() => setPanelOpen(false)} style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: "1rem" }}>×</button>
+          </div>
+          <div className="canvas-drawer-list">
             {allFiles.map((f) => {
               const onCanvas = canvasItems.some((ci) => ci.file === f.name);
               return (
-                <div key={f.name} className={`canvas-file-panel-item ${onCanvas ? "on-canvas" : ""}`}
-                  onClick={() => !onCanvas && addFileToCanvas(f.name)}>
-                  <div className="canvas-file-panel-thumb">
-                    {f.isImage ? <img src={f.src} alt="" /> : <span style={{ fontSize: "1.2rem" }}>▶</span>}
+                <div key={f.name} className={`canvas-drawer-item ${onCanvas ? "on-canvas" : ""}`}
+                  onClick={() => { addFileToCanvas(f.name); }}>
+                  <div className="canvas-drawer-thumb">
+                    {f.isImage ? <img src={f.src} alt="" /> : <span style={{ fontSize: "1rem", color: "var(--text-muted)" }}>▶</span>}
                   </div>
-                  <span className="canvas-file-panel-name">{f.name}</span>
-                  {onCanvas && <span className="canvas-file-panel-badge">✓</span>}
+                  <div className="canvas-drawer-info">
+                    <span className="canvas-drawer-name">{f.name}</span>
+                    {onCanvas ? (
+                      <span style={{ fontSize: "0.615rem", color: "var(--text-muted)" }}>on canvas</span>
+                    ) : (
+                      <span style={{ fontSize: "0.615rem", color: "var(--accent)" }}>click to add</span>
+                    )}
+                  </div>
                 </div>
               );
             })}
