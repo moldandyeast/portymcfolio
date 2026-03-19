@@ -26,12 +26,9 @@ export function NewProjectDialog({ onClose }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center" onClick={onClose}>
-      <div
-        className="bg-surface border border-border rounded-lg p-6 w-80"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h3 className="text-sm font-medium text-text mb-4">New Project</h3>
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal" style={{ width: 320, padding: 20 }} onClick={(e) => e.stopPropagation()}>
+        <h3 style={{ fontSize: "0.923rem", fontWeight: 500, color: "var(--text)", marginBottom: 14 }}>New Project</h3>
         <input
           autoFocus
           value={name}
@@ -41,18 +38,12 @@ export function NewProjectDialog({ onClose }: Props) {
             if (e.key === "Escape") onClose();
           }}
           placeholder="Project name"
-          className="w-full px-3 py-2 bg-bg border border-border rounded text-sm text-text outline-none focus:border-accent"
+          className="meta-input"
+          style={{ width: "100%", marginBottom: 14 }}
         />
-        <div className="flex gap-2 mt-4 justify-end">
-          <button onClick={onClose} className="px-3 py-1.5 text-xs text-text-muted hover:text-text-secondary">
-            Cancel
-          </button>
-          <button
-            onClick={handleCreate}
-            className="px-3 py-1.5 text-xs bg-accent text-bg rounded hover:opacity-90"
-          >
-            Create
-          </button>
+        <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+          <button className="btn-ghost" onClick={onClose}>Cancel</button>
+          <button className="btn btn-primary" onClick={handleCreate}>Create</button>
         </div>
       </div>
     </div>
