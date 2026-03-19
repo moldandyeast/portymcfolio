@@ -53,9 +53,13 @@ export function CanvasView({ items, allFiles, canvasItems, onCanvasChange }: Pro
   const [resizeDelta, setResizeDelta] = useState<{ dw: number; dh: number } | null>(null);
   const [marqueeRect, setMarqueeRect] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
 
-  const getItemSrc = useCallback((file: string) => items.find((i) => i.name === file)?.src || "", [items]);
-  const getItemType = useCallback((file: string) => items.find((i) => i.name === file), [items]);
-  const imageSrcs = items.filter((i) => i.isImage).map((i) => i.src);
+  const getItemSrc = useCallback((file: string) => {
+    return allFiles.find((i) => i.name === file)?.src || items.find((i) => i.name === file)?.src || "";
+  }, [allFiles, items]);
+  const getItemType = useCallback((file: string) => {
+    return allFiles.find((i) => i.name === file) || items.find((i) => i.name === file);
+  }, [allFiles, items]);
+  const imageSrcs = allFiles.filter((i) => i.isImage).map((i) => i.src);
 
   // Auto-populate once
   const didAutoPopulate = useRef(false);
