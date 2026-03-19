@@ -13,7 +13,7 @@ import { FilePanel } from "../editor/FilePanel";
 // View components
 import { MetadataLinks, MetadataDetails, MetadataDates } from "../view/MetadataBar";
 import { BacklinksSection } from "../view/BacklinksSection";
-import { GalleryTab } from "./GalleryTab";
+import { CanvasView } from "./CanvasView";
 
 import { marked } from "marked";
 import { resolveLocalSrc, resolveMarkdownMedia } from "../../utils/media";
@@ -46,6 +46,7 @@ export function ProjectScreen() {
   const [metaOpen, setMetaOpen] = useState(true);
   const [panelOpen, setPanelOpen] = useState(true);
   const [renderedHtml, setRenderedHtml] = useState("");
+  const [carouselIdx, setCarouselIdx] = useState(0);
 
   const editorRef = useRef<EditorHandle>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -178,16 +179,17 @@ export function ProjectScreen() {
             <IconFolder size={14} />
           </button>
         </div>
-        <div className="topbar-right">
-          {/* Three tabs */}
+        <div className="topbar-center">
           <div className="toggle-group">
             <button className={projectTab === "doc" ? "active" : ""} onClick={() => setProjectTab("doc")}>Doc</button>
-            <button className={projectTab === "gallery" ? "active" : ""} onClick={() => setProjectTab("gallery")}>Gallery</button>
+            <button className={projectTab === "canvas" ? "active" : ""} onClick={() => setProjectTab("canvas")}>Canvas</button>
+            <button className={projectTab === "carousel" ? "active" : ""} onClick={() => setProjectTab("carousel")}>Carousel</button>
+            <button className={projectTab === "grid" ? "active" : ""} onClick={() => setProjectTab("grid")}>Grid</button>
             <button className={projectTab === "links" ? "active" : ""} onClick={() => setProjectTab("links")}>Links</button>
-            <button className={projectTab === "edit" ? "active" : ""} onClick={() => setProjectTab("edit")}>Edit</button>
           </div>
-
-          {/* (sidebar toggles are now inside the panels) */}
+        </div>
+        <div className="topbar-right">
+          <button className={`btn ${projectTab === "edit" ? "btn-primary" : "btn-secondary"}`} onClick={() => setProjectTab("edit")}>Edit</button>
         </div>
       </div>
 
@@ -204,14 +206,53 @@ export function ProjectScreen() {
         </div>
       )}
 
-      {projectTab === "gallery" && (
-        <GalleryTab
+      {projectTab === "canvas" && (
+        <CanvasView
           items={galleryItems}
           allFiles={allProjectFiles}
           canvasItems={(frontmatter.canvasItems as any[]) || []}
           onCanvasChange={(ci) => handleFrontmatterChange({ ...frontmatter, canvasItems: ci })}
         />
       )}
+
+      {projectTab === "grid" && (
+        <div style={{ flex: 1, overflowY: "auto" }}>
+          <div className="gallery-grid">
+            {galleryItems.filter((i) => i.isImage || i.isVideo).map((item) => (
+              <div key={item.name} className="gallery-grid-item">
+                {item.isImage ? (
+                  <img src={item.src} alt={item.name} loading="lazy" />
+                ) : (
+                  <video src={item.src} controls preload="metadata" playsInline />
+                )}
+                <div className="gallery-caption">{item.name}</div>
+              </div>
+            ))}
+          </div>
+          {galleryItems.length === 0 && <div className="empty-state">No starred files. Star items in the Edit tab.</div>}
+        </div>
+      )}
+
+      {projectTab === "carousel" && (() => {
+        const media = galleryItems.filter((i) => i.isImage || i.isVideo);
+        if (media.length === 0) return <div className="empty-state">No starred files.</div>;
+        return (
+          <>
+            <div className="gallery-carousel-main">
+              {media[carouselIdx]?.isImage ? (
+                <img src={media[carouselIdx].src} alt="" />
+              ) : (
+                <video key={media[carouselIdx]?.src} src={media[carouselIdx]?.src} controls preload="metadata" playsInline autoPlay muted />
+              )}
+            </div>
+            <div className="gallery-carousel-controls">
+              <button onClick={() => setCarouselIdx(Math.max(0, carouselIdx - 1))} disabled={carouselIdx === 0}>‹</button>
+              <span className="gallery-carousel-counter">{carouselIdx + 1} / {media.length}</span>
+              <button onClick={() => setCarouselIdx(Math.min(media.length - 1, carouselIdx + 1))} disabled={carouselIdx === media.length - 1}>›</button>
+            </div>
+          </>
+        );
+      })()}
 
       {projectTab === "links" && (() => {
         const urlLabels = (frontmatter.urlLabels as Record<string, string>) || {};
