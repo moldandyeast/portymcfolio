@@ -16,11 +16,12 @@ interface GalleryItem {
 
 interface Props {
   items: GalleryItem[];
+  allFiles: GalleryItem[];
   canvasItems: CanvasItem[];
   onCanvasChange: (items: CanvasItem[]) => void;
 }
 
-export function GalleryTab({ items, canvasItems, onCanvasChange }: Props) {
+export function GalleryTab({ items, allFiles, canvasItems, onCanvasChange }: Props) {
   const [view, setView] = useState<GalleryView>("grid");
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [carouselIdx, setCarouselIdx] = useState(0);
@@ -73,7 +74,7 @@ export function GalleryTab({ items, canvasItems, onCanvasChange }: Props) {
 
       {/* Canvas */}
       {view === "canvas" && (
-        <CanvasView items={mediaItems} canvasItems={canvasItems} onCanvasChange={onCanvasChange} />
+        <CanvasView items={mediaItems} allFiles={allFiles} canvasItems={canvasItems} onCanvasChange={onCanvasChange} />
       )}
 
       {/* Carousel */}

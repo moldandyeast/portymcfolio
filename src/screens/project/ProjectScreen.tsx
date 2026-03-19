@@ -157,6 +157,16 @@ export function ProjectScreen() {
     return { name, ext, isImage: IMAGE_EXTS.has(ext), isVideo: VIDEO_EXTS.has(ext), src: resolveLocalSrc(name, vaultPath, currentProject) };
   });
 
+  // All media files in the project (for canvas file panel)
+  const allProjectFiles = (project?.files || [])
+    .filter((f) => IMAGE_EXTS.has(f.extension.toLowerCase()) || VIDEO_EXTS.has(f.extension.toLowerCase()))
+    .map((f) => ({
+      name: f.name, ext: f.extension,
+      isImage: IMAGE_EXTS.has(f.extension.toLowerCase()),
+      isVideo: VIDEO_EXTS.has(f.extension.toLowerCase()),
+      src: resolveLocalSrc(f.name, vaultPath, currentProject),
+    }));
+
   return (
     <div style={{ height: "100vh", display: "flex", flexDirection: "column", background: "var(--bg)", overflow: "hidden" }}>
       {/* Top bar */}
@@ -197,6 +207,7 @@ export function ProjectScreen() {
       {projectTab === "gallery" && (
         <GalleryTab
           items={galleryItems}
+          allFiles={allProjectFiles}
           canvasItems={(frontmatter.canvasItems as any[]) || []}
           onCanvasChange={(ci) => handleFrontmatterChange({ ...frontmatter, canvasItems: ci })}
         />

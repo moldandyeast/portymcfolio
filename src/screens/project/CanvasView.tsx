@@ -21,6 +21,7 @@ interface MediaItem {
 
 interface Props {
   items: MediaItem[];
+  allFiles: MediaItem[];
   canvasItems: CanvasItem[];
   onCanvasChange: (items: CanvasItem[]) => void;
 }
@@ -28,7 +29,7 @@ interface Props {
 let idCounter = 0;
 function newId(): string { return `ci-${Date.now()}-${idCounter++}`; }
 
-export function CanvasView({ items, canvasItems, onCanvasChange }: Props) {
+export function CanvasView({ items, allFiles, canvasItems, onCanvasChange }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -36,6 +37,7 @@ export function CanvasView({ items, canvasItems, onCanvasChange }: Props) {
   const [editing, setEditing] = useState<string | null>(null);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [interacting, setInteracting] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(false);
 
   // Local overlay positions during drag (not persisted until mouseup)
   const [localOffsets, setLocalOffsets] = useState<Map<string, { dx: number; dy: number }>>(new Map());
@@ -268,6 +270,17 @@ export function CanvasView({ items, canvasItems, onCanvasChange }: Props) {
     return () => window.removeEventListener("keydown", handleKey);
   }, [selected, editing, canvasItems, onCanvasChange]);
 
+  function addFileToCanvas(fileName: string) {
+    // Don't add if already on canvas
+    if (canvasItems.some((ci) => ci.file === fileName)) return;
+    const rect = containerRef.current?.getBoundingClientRect();
+    const cx = rect ? (rect.width / 2 - pan.x) / zoom : 200;
+    const cy = rect ? (rect.height / 2 - pan.y) / zoom : 200;
+    const id = newId();
+    onCanvasChange([...canvasItems, { id, type: "media", file: fileName, x: cx - 200, y: cy - 150, w: 400, h: 300 }]);
+    setSelected(new Set([id]));
+  }
+
   function addText() {
     const rect = containerRef.current?.getBoundingClientRect();
     const cx = rect ? (rect.width / 2 - pan.x) / zoom : 200;
@@ -303,6 +316,7 @@ export function CanvasView({ items, canvasItems, onCanvasChange }: Props) {
       <div className="canvas-toolbar">
         <button onClick={addText}>+ Text</button>
         <button onClick={fitAll}>Fit</button>
+        <button onClick={() => setPanelOpen(!panelOpen)}>{panelOpen ? "Hide Files" : "Files"}</button>
       </div>
 
       {/* Dot grid — scales with zoom */}
@@ -360,6 +374,28 @@ export function CanvasView({ items, canvasItems, onCanvasChange }: Props) {
 
       {marqueeRect && marqueeRect.width > 5 && (
         <div className="canvas-marquee" style={marqueeRect} />
+      )}
+
+      {/* File panel */}
+      {panelOpen && (
+        <div className="canvas-file-panel">
+          <div className="canvas-file-panel-header">Files</div>
+          <div className="canvas-file-panel-list">
+            {allFiles.map((f) => {
+              const onCanvas = canvasItems.some((ci) => ci.file === f.name);
+              return (
+                <div key={f.name} className={`canvas-file-panel-item ${onCanvas ? "on-canvas" : ""}`}
+                  onClick={() => !onCanvas && addFileToCanvas(f.name)}>
+                  <div className="canvas-file-panel-thumb">
+                    {f.isImage ? <img src={f.src} alt="" /> : <span style={{ fontSize: "1.2rem" }}>▶</span>}
+                  </div>
+                  <span className="canvas-file-panel-name">{f.name}</span>
+                  {onCanvas && <span className="canvas-file-panel-badge">✓</span>}
+                </div>
+              );
+            })}
+          </div>
+        </div>
       )}
 
       <div className="canvas-zoom" onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); }} style={{ cursor: "pointer" }} title="Click to reset">
