@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ImageLightbox } from "../../components/ImageLightbox";
 import { FileIcon } from "../../components/FileIcon";
 import { CanvasView } from "./CanvasView";
+import type { CanvasItem } from "./CanvasView";
 
 type GalleryView = "grid" | "canvas" | "carousel";
 
@@ -11,14 +12,6 @@ interface GalleryItem {
   isImage: boolean;
   isVideo: boolean;
   src: string;
-}
-
-interface CanvasItem {
-  file: string;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
 }
 
 interface Props {
