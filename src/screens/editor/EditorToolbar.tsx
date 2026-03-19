@@ -1,5 +1,5 @@
 import type { Editor } from "@tiptap/react";
-import { IconHeading, IconBold, IconItalic, IconStrikethrough, IconCode, IconCodeBlock, IconList, IconListOrdered, IconQuote, IconLink, IconMinus } from "../../components/Icons";
+import { IconBold, IconItalic, IconStrikethrough, IconCode, IconCodeBlock, IconList, IconListOrdered, IconQuote, IconMinus } from "../../components/Icons";
 
 interface Props {
   editor: Editor | null;
@@ -7,17 +7,17 @@ interface Props {
 
 export function EditorToolbar({ editor }: Props) {
   if (!editor) return null;
-  const s = 14;
+  const s = 15;
 
   return (
     <div className="editor-toolbar">
       <div className="toolbar-group">
         <button onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
-          className={editor.isActive("heading", { level: 1 }) ? "active" : ""} title="Heading 1"><IconHeading size={s} /> 1</button>
+          className={editor.isActive("heading", { level: 1 }) ? "active" : ""} title="Heading 1">H1</button>
         <button onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-          className={editor.isActive("heading", { level: 2 }) ? "active" : ""} title="Heading 2"><IconHeading size={s} /> 2</button>
+          className={editor.isActive("heading", { level: 2 }) ? "active" : ""} title="Heading 2">H2</button>
         <button onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
-          className={editor.isActive("heading", { level: 3 }) ? "active" : ""} title="Heading 3"><IconHeading size={s} /> 3</button>
+          className={editor.isActive("heading", { level: 3 }) ? "active" : ""} title="Heading 3">H3</button>
       </div>
       <div className="toolbar-sep" />
       <div className="toolbar-group">
@@ -43,9 +43,7 @@ export function EditorToolbar({ editor }: Props) {
       </div>
       <div className="toolbar-sep" />
       <div className="toolbar-group">
-        <button onClick={() => { const url = window.prompt("URL:"); if (url) editor.chain().focus().setLink({ href: url }).run(); }}
-          className={editor.isActive("link") ? "active" : ""} title="Link"><IconLink size={s} /></button>
-        <button onClick={() => editor.chain().focus().setHorizontalRule().run()} title="Rule"><IconMinus size={s} /></button>
+        <button onClick={() => editor.chain().focus().setHorizontalRule().run()} title="Horizontal Rule"><IconMinus size={s} /></button>
       </div>
     </div>
   );
