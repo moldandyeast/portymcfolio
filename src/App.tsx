@@ -60,13 +60,19 @@ function App() {
         e.preventDefault();
         useAppStore.getState().setSearchOpen(true);
       }
-      // Cmd+E: toggle edit/doc tab
-      if ((e.metaKey || e.ctrlKey) && e.key === "e" && currentProject) {
-        e.preventDefault();
-        const store = useAppStore.getState();
-        if (store.screen === "project") {
-          store.setProjectTab(store.projectTab === "edit" ? "doc" : "edit");
+      // Cmd+1-5: project tabs
+      if ((e.metaKey || e.ctrlKey) && currentProject) {
+        const tabMap: Record<string, string> = { "1": "doc", "2": "canvas", "3": "carousel", "4": "grid", "5": "links", "0": "edit" };
+        if (tabMap[e.key]) {
+          e.preventDefault();
+          useAppStore.getState().setProjectTab(tabMap[e.key] as any);
+          if (useAppStore.getState().screen !== "project") useAppStore.getState().openProject(currentProject, tabMap[e.key] as any);
         }
+      }
+      // Cmd+9: go to overview
+      if ((e.metaKey || e.ctrlKey) && e.key === "9") {
+        e.preventDefault();
+        useAppStore.getState().goHome();
       }
       // Escape: go back
       if (e.key === "Escape") {
