@@ -14,6 +14,7 @@ import { FilePanel } from "../editor/FilePanel";
 import { MetadataLinks, MetadataDetails, MetadataDates } from "../view/MetadataBar";
 import { BacklinksSection } from "../view/BacklinksSection";
 import { GalleryTab } from "./GalleryTab";
+import { LinkCard } from "../view/LinkCard";
 
 import { marked } from "marked";
 import { resolveLocalSrc, resolveMarkdownMedia } from "../../utils/media";
@@ -173,6 +174,7 @@ export function ProjectScreen() {
           <div className="toggle-group">
             <button className={projectTab === "doc" ? "active" : ""} onClick={() => setProjectTab("doc")}>Doc</button>
             <button className={projectTab === "gallery" ? "active" : ""} onClick={() => setProjectTab("gallery")}>Gallery</button>
+            <button className={projectTab === "links" ? "active" : ""} onClick={() => setProjectTab("links")}>Links</button>
             <button className={projectTab === "edit" ? "active" : ""} onClick={() => setProjectTab("edit")}>Edit</button>
           </div>
 
@@ -194,7 +196,19 @@ export function ProjectScreen() {
       )}
 
       {projectTab === "gallery" && (
-        <GalleryTab items={galleryItems} urls={featuredUrls} />
+        <GalleryTab items={galleryItems} />
+      )}
+
+      {projectTab === "links" && (
+        <div style={{ flex: 1, overflowY: "auto", padding: 24 }}>
+          {featuredUrls.length > 0 ? (
+            <div style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 720, margin: "0 auto" }}>
+              {featuredUrls.map((url) => <LinkCard key={url} url={url} />)}
+            </div>
+          ) : (
+            <div className="empty-state">No starred URLs. Add URLs in the Edit tab and star them.</div>
+          )}
+        </div>
       )}
 
       {projectTab === "edit" && (

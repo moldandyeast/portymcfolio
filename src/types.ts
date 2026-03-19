@@ -34,7 +34,7 @@ export interface LinkMeta {
 }
 
 export type Screen = 'overview' | 'project' | 'settings';
-export type ProjectTab = 'doc' | 'gallery' | 'edit';
+export type ProjectTab = 'doc' | 'gallery' | 'links' | 'edit';
 export type OverviewMode = 'list' | 'graph';
 export type SortField = 'updated' | 'date' | 'title' | 'status';
 export type SortDir = 'asc' | 'desc';
