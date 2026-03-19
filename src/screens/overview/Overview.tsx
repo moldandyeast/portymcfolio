@@ -1,26 +1,16 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { useAppStore } from "../../store";
 import { IconSettings, IconFolder } from "../../components/Icons";
-import { ProjectList } from "./ProjectList";
+import { SmartList } from "./SmartList";
 import { NewProjectDialog } from "./NewProjectDialog";
 import { GraphView } from "./GraphView";
+import { TagPicker } from "../../components/TagPicker";
 import * as ipc from "../../ipc";
-import type { SortField } from "../../types";
-
-const SORT_OPTIONS: { field: SortField; label: string }[] = [
-  { field: "updated", label: "Updated" },
-  { field: "date", label: "Created" },
-  { field: "title", label: "Title" },
-  { field: "status", label: "Status" },
-];
 
 export function Overview() {
   const vaultPath = useAppStore((s) => s.vaultPath)!;
-  const projects = useAppStore((s) => s.projects);
   const activeTags = useAppStore((s) => s.activeTags);
   const toggleTag = useAppStore((s) => s.toggleTag);
-  const sortField = useAppStore((s) => s.sortField);
-  const setSortField = useAppStore((s) => s.setSortField);
   const setSearchOpen = useAppStore((s) => s.setSearchOpen);
   const setVault = useAppStore((s) => s.setVault);
   const overviewMode = useAppStore((s) => s.overviewMode);
@@ -29,12 +19,7 @@ export function Overview() {
   const toggleShowHidden = useAppStore((s) => s.toggleShowHidden);
 
   const [showNewProject, setShowNewProject] = useState(false);
-
-  const allTags = useMemo(() => {
-    const tagSet = new Set<string>();
-    projects.forEach((p) => p.tags.forEach((t) => tagSet.add(t)));
-    return Array.from(tagSet).sort();
-  }, [projects]);
+  const [showFilterPicker, setShowFilterPicker] = useState(false);
 
   async function handleChangeVault() {
     try {
@@ -51,7 +36,6 @@ export function Overview() {
     <div style={{ height: "100vh", display: "flex", flexDirection: "column", background: "var(--bg)", overflow: "hidden" }}>
       {/* Top bar */}
       <div className="topbar">
-        {/* Left: folder + view toggle */}
         <div className="topbar-left">
           <button className="btn-ghost" onClick={handleChangeVault} title={vaultPath}>
             <IconFolder size={16} />
@@ -62,19 +46,13 @@ export function Overview() {
           </div>
         </div>
 
-        {/* Center: search */}
         <button className="search-trigger" onClick={() => setSearchOpen(true)} style={{ flex: 1, maxWidth: 360 }}>
           <kbd>⌘K</kbd> Search
         </button>
 
-        {/* Right: new, visibility, settings */}
         <div className="topbar-right">
           <button className="btn btn-primary" onClick={() => setShowNewProject(true)}>+ New</button>
-          <button
-            className="btn-ghost"
-            onClick={toggleShowHidden}
-            title={showHidden ? "Hide hidden projects" : "Show hidden projects"}
-          >
+          <button className="btn-ghost" onClick={toggleShowHidden} title={showHidden ? "Hide hidden" : "Show hidden"}>
             <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               {showHidden ? (
                 <><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></>
@@ -87,32 +65,37 @@ export function Overview() {
         </div>
       </div>
 
-      {/* Tag filter */}
-      {allTags.length > 0 && (
-        <div className="tag-bar">
-          {allTags.map((tag) => (
-            <button
-              key={tag}
-              className={`tag-pill ${activeTags.includes(tag) ? "tag-pill--active" : "tag-pill--inactive"}`}
-              onClick={() => toggleTag(tag)}
-            >
+      {/* Filter chips bar */}
+      {(activeTags.length > 0 || showFilterPicker) && (
+        <div className="filter-bar">
+          {activeTags.map((tag) => (
+            <span key={tag} className="chip" style={{ background: "var(--accent-bg)", color: "var(--accent)" }}>
               {tag}
-            </button>
+              <button className="chip-remove" onClick={() => toggleTag(tag)}>×</button>
+            </span>
           ))}
+          {!showFilterPicker && (
+            <button className="chip chip-add" onClick={() => setShowFilterPicker(true)}>+ filter</button>
+          )}
+          {showFilterPicker && (
+            <TagPicker
+              onSelect={(tag) => { toggleTag(tag); setShowFilterPicker(false); }}
+              onClose={() => setShowFilterPicker(false)}
+              exclude={activeTags}
+            />
+          )}
         </div>
       )}
 
-      {/* Sort */}
-      <div className="sort-bar">
-        {SORT_OPTIONS.map(({ field, label }) => (
-          <button key={field} className={sortField === field ? "active" : ""} onClick={() => setSortField(field)}>
-            {label}
-          </button>
-        ))}
-      </div>
+      {/* Filter add button when no filters active */}
+      {activeTags.length === 0 && !showFilterPicker && (
+        <div className="filter-bar">
+          <button className="chip chip-add" onClick={() => setShowFilterPicker(true)}>+ filter</button>
+        </div>
+      )}
 
       {/* Content */}
-      {overviewMode === "list" ? <ProjectList /> : <GraphView />}
+      {overviewMode === "list" ? <SmartList /> : <GraphView />}
 
       {showNewProject && <NewProjectDialog onClose={() => setShowNewProject(false)} />}
     </div>
