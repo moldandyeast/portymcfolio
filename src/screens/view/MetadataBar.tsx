@@ -43,19 +43,17 @@ export function MetadataBar({ status, tags, date, updated, urls = [], clients = 
         </div>
       </div>
 
-      {/* Date */}
+      {/* Date — last section, subtle footer */}
       {(date || updated) && (
-        <div className="backlinks">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+        <div style={{ marginTop: 48px, paddingTop: 20px, borderTop: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <span style={{ fontSize: "0.769rem", color: "var(--text-muted)" }}>
+            Created {date ? formatDateDisplay(date) : "—"}
+          </span>
+          {updated && (
             <span style={{ fontSize: "0.769rem", color: "var(--text-muted)" }}>
-              {date ? formatDateDisplay(date) : ""}
+              Last edited {formatDateDisplay(updated)}
             </span>
-            {updated && (
-              <span style={{ fontSize: "0.692rem", color: "var(--text-muted)" }}>
-                Last edited {formatDateDisplay(updated)}
-              </span>
-            )}
-          </div>
+          )}
         </div>
       )}
 
