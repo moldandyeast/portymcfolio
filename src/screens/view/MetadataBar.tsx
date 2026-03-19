@@ -1,5 +1,5 @@
-import { StatusBadge } from "../../components/StatusBadge";
 import { formatDateDisplay } from "../../components/DatePicker";
+import { useAppStore } from "../../store";
 
 interface Props {
   status: string;
@@ -11,6 +11,15 @@ interface Props {
 }
 
 export function MetadataBar({ status, tags, date, updated, urls = [], clients = [] }: Props) {
+  const goHome = useAppStore((s) => s.goHome);
+  const toggleTag = useAppStore((s) => s.toggleTag);
+
+  function handleFilterByTag(tag: string) {
+    goHome();
+    // Small delay so overview renders first, then add filter
+    setTimeout(() => toggleTag(tag), 50);
+  }
+
   function displayUrl(url: string): string {
     try { return new URL(url).hostname; } catch { return url; }
   }
@@ -24,12 +33,12 @@ export function MetadataBar({ status, tags, date, updated, urls = [], clients = 
       <div className="backlinks">
         <h4>Details</h4>
         <div className="pills">
-          <StatusBadge status={status} />
+          <button className="pill" onClick={() => handleFilterByTag(status)}>{status}</button>
           {clients.map((c) => (
-            <span key={c} className="pill" style={{ background: "var(--accent-bg)", color: "var(--accent)" }}>{c}</span>
+            <button key={c} className="pill" onClick={() => handleFilterByTag(c)} style={{ background: "var(--accent-bg)", color: "var(--accent)" }}>{c}</button>
           ))}
           {filteredTags.map((tag) => (
-            <span key={tag} className="pill">{tag}</span>
+            <button key={tag} className="pill" onClick={() => handleFilterByTag(tag)}>{tag}</button>
           ))}
         </div>
       </div>
