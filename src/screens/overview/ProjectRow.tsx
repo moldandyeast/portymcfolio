@@ -37,10 +37,9 @@ export const ProjectRow = memo(function ProjectRow({ project }: Props) {
         )}
       </div>
 
-      {/* Title + folder name */}
+      {/* Name */}
       <div className="row-title">
         <div className="row-name">{project.title}</div>
-        <div className="row-folder">{project.folder_name}</div>
       </div>
 
       {/* Client */}
