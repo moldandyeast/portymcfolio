@@ -8,16 +8,25 @@ interface Props {
   project: Project;
 }
 
+const VIDEO_EXTS = new Set(["mp4", "mov", "webm"]);
+
 export const ProjectRow = memo(function ProjectRow({ project }: Props) {
   const vaultPath = useAppStore((s) => s.vaultPath)!;
   const openProject = useAppStore((s) => s.openProject);
-  const thumbnail = useFileUrl(vaultPath, project.folder_name, project.featured[0] || null);
+  const featuredName = project.featured[0] || null;
+  const featuredExt = featuredName?.split(".").pop()?.toLowerCase() || "";
+  const isVideo = VIDEO_EXTS.has(featuredExt);
+  const thumbnail = useFileUrl(vaultPath, project.folder_name, featuredName);
 
   return (
     <div className="project-row" onClick={() => openProject(project.folder_name, "doc")}>
       <div className="thumb">
         {thumbnail ? (
-          <img src={thumbnail} alt="" />
+          isVideo ? (
+            <video src={thumbnail} muted preload="metadata" playsInline style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          ) : (
+            <img src={thumbnail} alt="" onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
+          )
         ) : (
           <div
             style={{

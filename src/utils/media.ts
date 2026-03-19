@@ -12,10 +12,10 @@ export function resolveLocalSrc(filename: string, vaultPath: string, projectName
 export function resolveMarkdownMedia(md: string, vaultPath: string, projectName: string): string {
   let out = md;
 
-  // Video links [▶ file.mov](file.mov) → <video> tags
+  // Video links [▶ file.mov](file.mov) → <video> tags (wrapped in div to avoid <p> wrapping by marked)
   out = out.replace(/\[▶\s*([^\]]+)\]\(([^)]+)\)/g, (_m, _t, src) => {
     const url = resolveLocalSrc(src, vaultPath, projectName);
-    return `<video src="${url}" controls style="width:100%;border-radius:8px;margin:16px 0;background:var(--bg)"></video>`;
+    return `\n\n<div class="inline-video"><video src="${url}" controls preload="metadata" playsinline></video></div>\n\n`;
   });
 
   // File links [📎 file.pdf](file.pdf) → styled chips
@@ -25,7 +25,7 @@ export function resolveMarkdownMedia(md: string, vaultPath: string, projectName:
 
   // Images ![alt](file.png) → resolve local paths
   out = out.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_m, alt, src) => {
-    if (src.startsWith("http") || src.startsWith("data:")) return _m;
+    if (src.startsWith("http") || src.startsWith("data:") || src.startsWith("asset:") || src.startsWith("blob:")) return _m;
     const url = resolveLocalSrc(src, vaultPath, projectName);
     return `![${alt}](${url})`;
   });

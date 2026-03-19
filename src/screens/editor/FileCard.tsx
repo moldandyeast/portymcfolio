@@ -26,9 +26,12 @@ export const FileCard = memo(function FileCard({ file, vaultPath, projectName, i
     >
       <div className="preview">
         {file.is_image && url ? (
-          <img src={url} alt={file.name} />
+          <img src={url} alt={file.name} onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
         ) : isVideo && url ? (
-          <video src={url} style={{ width: "100%", height: "100%", objectFit: "cover" }} muted />
+          <video src={url} preload="metadata" muted playsInline
+            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+            onError={(e) => { (e.target as HTMLVideoElement).style.display = "none"; }}
+          />
         ) : (
           <FileIcon extension={file.extension} />
         )}

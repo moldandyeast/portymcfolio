@@ -198,7 +198,9 @@ export function ProjectScreen() {
                   {item.isImage ? (
                     <img src={item.src} alt={item.name} loading="lazy" onClick={() => setLightboxIdx(imageItems.indexOf(item))} />
                   ) : item.isVideo ? (
-                    <video src={item.src} controls style={{ width: "100%", height: 240, background: "var(--bg)" }} />
+                    <video src={item.src} controls preload="metadata" playsInline
+                      onClick={(e) => (e.currentTarget as HTMLVideoElement).requestFullscreen?.()}
+                      style={{ width: "100%", height: 240, objectFit: "cover", background: "var(--bg)", cursor: "pointer" }} />
                   ) : (
                     <div style={{ height: 240, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8 }}>
                       <FileIcon extension={item.ext} size={32} />
