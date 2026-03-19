@@ -88,7 +88,11 @@ export function ProjectScreen() {
   }, []);
 
   const save = useCallback((fm: Record<string, unknown>, b: string) => {
-    ipc.writeReadme(vaultPath, currentProject, serializeReadme(fm, b)).catch(console.error);
+    // Auto-set updated timestamp
+    const now = new Date().toISOString().slice(0, 10);
+    const fmWithUpdated = { ...fm, updated: now };
+
+    ipc.writeReadme(vaultPath, currentProject, serializeReadme(fmWithUpdated, b)).catch(console.error);
     const p = projectRef.current;
     if (p) {
       useAppStore.getState().updateProject({
@@ -98,6 +102,7 @@ export function ProjectScreen() {
         tags: (fm.tags as string[]) || p.tags,
         links: (fm.links as string[]) || p.links,
         featured: (fm.featured as string[]) || p.featured,
+        updated: now,
         body: b,
         first_line: b.split("\n").find((l) => l.trim()) || "",
       });
