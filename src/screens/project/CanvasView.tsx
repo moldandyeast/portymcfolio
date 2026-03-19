@@ -57,7 +57,18 @@ export function CanvasView({ items, canvasItems, onCanvasChange }: Props) {
 
   function handleWheel(e: React.WheelEvent) {
     e.preventDefault();
-    setZoom((z) => Math.min(Math.max(z * (e.deltaY > 0 ? 0.9 : 1.1), 0.1), 5));
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    // Cursor position in canvas space
+    const mouseX = e.clientX - rect.left;
+    const mouseY = e.clientY - rect.top;
+    const factor = e.deltaY > 0 ? 0.9 : 1.1;
+    const newZoom = Math.min(Math.max(zoom * factor, 0.1), 5);
+    // Adjust pan so the point under the cursor stays fixed
+    const newPanX = mouseX - (mouseX - pan.x) * (newZoom / zoom);
+    const newPanY = mouseY - (mouseY - pan.y) * (newZoom / zoom);
+    setZoom(newZoom);
+    setPan({ x: newPanX, y: newPanY });
   }
 
   function handleBgMouseDown(e: React.MouseEvent) {
