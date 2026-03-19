@@ -89,17 +89,26 @@ export function Overview() {
 
         <span style={{ flex: 1 }} />
 
-        {/* Sort toggle */}
-        <div className="sort-toggle">
-          {SORT_OPTIONS.map(({ field, label }) => (
-            <button key={field} className={sortField === field ? "active" : ""} onClick={() => setSortField(field)}>
-              {label}
+        {/* Sort toggle (list mode only) */}
+        {overviewMode === "list" && (
+          <div className="sort-toggle">
+            {SORT_OPTIONS.map(({ field, label }) => (
+              <button key={field} className={sortField === field ? "active" : ""} onClick={() => setSortField(field)}>
+                {label}
+              </button>
+            ))}
+            <button onClick={toggleSortDir} title={sortDir === "desc" ? "Descending" : "Ascending"} style={{ fontSize: "0.769rem" }}>
+              {sortDir === "desc" ? "↓" : "↑"}
             </button>
-          ))}
-          <button onClick={toggleSortDir} title={sortDir === "desc" ? "Descending" : "Ascending"} style={{ fontSize: "0.769rem" }}>
-            {sortDir === "desc" ? "↓" : "↑"}
-          </button>
-        </div>
+          </div>
+        )}
+
+        {/* Graph controls */}
+        {overviewMode === "graph" && (
+          <div className="sort-toggle">
+            <button onClick={() => window.dispatchEvent(new CustomEvent("graph:fit"))}>Fit</button>
+          </div>
+        )}
 
         {showFilterPicker && (
           <TagPicker
