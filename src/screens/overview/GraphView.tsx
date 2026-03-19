@@ -109,10 +109,15 @@ function buildGraphData(projects: Project[], activeTags: string[], layout: Graph
   return { nodes, edges };
 }
 
-function getNodeColor(node: Node, tagColorMap: Map<string, string>): string {
-  if (node.isTagNode) return tagColorMap.get(node.tags[0]) || getVar("--text-muted");
-  if (node.tags.length > 0) return tagColorMap.get(node.tags[0]) || getVar("--text-muted");
-  return getVar("--text-muted");
+function getNodeColor(node: Node, _tagColorMap: Map<string, string>, clientSet: Set<string>): string {
+  if (node.isTagNode) {
+    const tagName = node.tags[0];
+    // Clients get accent color, other tags get muted
+    return clientSet.has(tagName) ? (getVar("--accent") || "#4a9eff") : (getVar("--text-secondary") || "#888");
+  }
+  // Project nodes: accent if has clients, otherwise muted
+  if (node.clients.length > 0) return getVar("--accent") || "#4a9eff";
+  return getVar("--text-secondary") || "#888";
 }
 
 export function GraphView({ layout }: Props) {
@@ -153,6 +158,13 @@ export function GraphView({ layout }: Props) {
     svg.selectAll("*").remove();
     const g = svg.append("g");
 
+    // Build set of client names for coloring
+    const clientSet = new Set<string>();
+    projects.forEach((p) => {
+      const c = (p.extra_fields?.clients as string[]) || [];
+      c.forEach((name) => clientSet.add(name));
+    });
+
     const brokenColor = getVar("--status-draft-fg") || "#cf6f6f";
     const edgeColor = getVar("--border") || "#333";
     const tagEdgeColor = getVar("--text-muted") || "#555";
@@ -192,9 +204,29 @@ export function GraphView({ layout }: Props) {
       .selectAll("g")
       .data(graphData.nodes)
       .join("g")
-      .attr("cursor", (d) => d.isTagNode ? "default" : "pointer")
+      .attr("cursor", "pointer")
       .attr("opacity", (d) => d.dimmed ? 0.2 : 1)
-      .on("click", (_event, d) => { if (!d.isTagNode) openProject(d.id, "doc"); })
+      .on("click", (_event, d) => {
+        if (d.isTagNode) {
+          // Highlight connected projects
+          const connected = new Set<string>();
+          connected.add(d.id);
+          graphData.edges.forEach((e) => {
+            const src = typeof e.source === "string" ? e.source : (e.source as any).id;
+            const tgt = typeof e.target === "string" ? e.target : (e.target as any).id;
+            if (src === d.id) connected.add(tgt);
+            if (tgt === d.id) connected.add(src);
+          });
+          node.attr("opacity", (n) => connected.has(n.id) ? 1 : 0.08);
+          link.attr("opacity", (l) => {
+            const src = typeof l.source === "string" ? l.source : (l.source as any).id;
+            const tgt = typeof l.target === "string" ? l.target : (l.target as any).id;
+            return src === d.id || tgt === d.id ? 0.7 : 0.03;
+          });
+        } else {
+          openProject(d.id, "doc");
+        }
+      })
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       .call(d3.drag<any, Node>()
         .on("start", (event, d) => {
@@ -208,32 +240,51 @@ export function GraphView({ layout }: Props) {
         })
       );
 
-    // Tag nodes: larger, different shape
-    node.filter((d) => !!d.isTagNode).append("rect")
-      .attr("x", -20).attr("y", -10).attr("width", 40).attr("height", 20)
-      .attr("rx", 4)
-      .attr("fill", (d) => getNodeColor(d, tagColorMap))
-      .attr("opacity", 0.15)
-      .attr("stroke", (d) => getNodeColor(d, tagColorMap))
-      .attr("stroke-width", 1);
-
     // Project nodes: circles
     node.filter((d) => !d.isTagNode).append("circle")
       .attr("r", (d) => 6 + Math.min(d.linkCount * 1.5, 8))
-      .attr("fill", (d) => getNodeColor(d, tagColorMap))
+      .attr("fill", (d) => getNodeColor(d, tagColorMap, clientSet))
       .attr("stroke", bgColor)
       .attr("stroke-width", 1.5);
 
-    // Labels
-    node.append("text")
+    // Project labels
+    node.filter((d) => !d.isTagNode).append("text")
       .text((d) => d.title)
-      .attr("dx", (d) => d.isTagNode ? 0 : 14)
-      .attr("dy", (d) => d.isTagNode ? 3 : 4)
-      .attr("text-anchor", (d) => d.isTagNode ? "middle" : "start")
-      .attr("font-size", (d) => d.isTagNode ? "10px" : "11px")
-      .attr("font-weight", (d) => d.isTagNode ? "600" : "400")
-      .attr("fill", (d) => d.isTagNode ? getNodeColor(d, tagColorMap) : textColor)
+      .attr("dx", 14).attr("dy", 4)
+      .attr("font-size", "11px")
+      .attr("fill", textColor)
       .attr("font-family", "var(--font-ui), sans-serif");
+
+    // Tag nodes: text first to measure, then background rect
+    const tagNodes = node.filter((d) => !!d.isTagNode);
+
+    tagNodes.append("text")
+      .text((d) => d.title)
+      .attr("text-anchor", "middle")
+      .attr("dy", 4)
+      .attr("font-size", "11px")
+      .attr("font-weight", "600")
+      .attr("fill", (d) => getNodeColor(d, tagColorMap, clientSet))
+      .attr("font-family", "var(--font-ui), sans-serif");
+
+    // Measure each tag label and insert a rect behind it
+    tagNodes.each(function (d) {
+      const textEl = d3.select(this).select("text").node() as SVGTextElement;
+      if (!textEl) return;
+      const bbox = textEl.getBBox();
+      const pad = 6;
+      d3.select(this).insert("rect", "text")
+        .attr("x", bbox.x - pad)
+        .attr("y", bbox.y - pad / 2)
+        .attr("width", bbox.width + pad * 2)
+        .attr("height", bbox.height + pad)
+        .attr("rx", 4)
+        .attr("fill", getNodeColor(d, tagColorMap, clientSet))
+        .attr("opacity", 0.12)
+        .attr("stroke", getNodeColor(d, tagColorMap, clientSet))
+        .attr("stroke-width", 0.5)
+        .attr("stroke-opacity", 0.3);
+    });
 
     // Tooltip
     const tooltip = svg.append("g").style("display", "none");
@@ -272,6 +323,12 @@ export function GraphView({ layout }: Props) {
       node.attr("opacity", (d) => d.dimmed ? 0.2 : 1);
       link.attr("opacity", (l: any) => l.type === "tag" || l.type === "cluster" ? 0.25 : 0.5);
       tooltip.style("display", "none");
+    });
+
+    // Click background to reset
+    svg.on("click", () => {
+      node.attr("opacity", (d) => d.dimmed ? 0.2 : 1);
+      link.attr("opacity", (l: any) => l.type === "tag" || l.type === "cluster" ? 0.25 : 0.5);
     });
 
     // Tick
