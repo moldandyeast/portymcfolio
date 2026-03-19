@@ -37,4 +37,5 @@ export type Screen = 'overview' | 'project' | 'settings';
 export type ProjectTab = 'doc' | 'gallery' | 'edit';
 export type OverviewMode = 'list' | 'graph';
 export type SortField = 'updated' | 'date' | 'title' | 'status';
+export type SortDir = 'asc' | 'desc';
 export type Theme = 'light' | 'dark' | 'system';

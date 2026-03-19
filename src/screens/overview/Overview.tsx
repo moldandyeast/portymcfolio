@@ -10,6 +10,7 @@ import type { SortField } from "../../types";
 
 const SORT_OPTIONS: { field: SortField; label: string }[] = [
   { field: "updated", label: "Recent" },
+  { field: "date", label: "Date" },
   { field: "title", label: "A–Z" },
   { field: "status", label: "Status" },
 ];
@@ -20,6 +21,8 @@ export function Overview() {
   const toggleTag = useAppStore((s) => s.toggleTag);
   const sortField = useAppStore((s) => s.sortField);
   const setSortField = useAppStore((s) => s.setSortField);
+  const sortDir = useAppStore((s) => s.sortDir);
+  const toggleSortDir = useAppStore((s) => s.toggleSortDir);
   const setSearchOpen = useAppStore((s) => s.setSearchOpen);
   const setVault = useAppStore((s) => s.setVault);
   const overviewMode = useAppStore((s) => s.overviewMode);
@@ -93,6 +96,9 @@ export function Overview() {
               {label}
             </button>
           ))}
+          <button onClick={toggleSortDir} title={sortDir === "desc" ? "Descending" : "Ascending"} style={{ fontSize: "0.769rem" }}>
+            {sortDir === "desc" ? "↓" : "↑"}
+          </button>
         </div>
 
         {showFilterPicker && (

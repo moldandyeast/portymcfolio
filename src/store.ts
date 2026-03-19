@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { OverviewMode, Project, ProjectTab, Screen, SortField, Theme } from './types';
+import type { OverviewMode, Project, ProjectTab, Screen, SortDir, SortField, Theme } from './types';
 
 const RECENT_VAULTS_KEY = 'designvault:recentVaults';
 const THEME_KEY = 'designvault:theme';
@@ -28,6 +28,7 @@ export interface AppState {
   projectTab: ProjectTab;
   overviewMode: OverviewMode;
   sortField: SortField;
+  sortDir: SortDir;
   activeTags: string[];
   searchQuery: string;
   searchOpen: boolean;
@@ -41,6 +42,7 @@ export interface AppState {
   goHome: () => void;
   setOverviewMode: (mode: OverviewMode) => void;
   setSortField: (field: SortField) => void;
+  toggleSortDir: () => void;
   toggleTag: (tag: string) => void;
   setSearchOpen: (open: boolean) => void;
   setSearchQuery: (query: string) => void;
@@ -60,6 +62,7 @@ export const useAppStore = create<AppState>((set) => ({
   projectTab: 'doc',
   overviewMode: 'list',
   sortField: 'updated',
+  sortDir: 'desc',
   activeTags: [],
   searchQuery: '',
   searchOpen: false,
@@ -87,6 +90,7 @@ export const useAppStore = create<AppState>((set) => ({
   setOverviewMode: (mode) => set({ overviewMode: mode }),
 
   setSortField: (field) => set({ sortField: field }),
+  toggleSortDir: () => set((s) => ({ sortDir: s.sortDir === "asc" ? "desc" : "asc" })),
 
   toggleTag: (tag) =>
     set((state) => {

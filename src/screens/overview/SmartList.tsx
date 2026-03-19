@@ -1,20 +1,11 @@
 import { useMemo } from "react";
 import { useAppStore } from "../../store";
 import { ProjectRow } from "./ProjectRow";
-import type { Project } from "../../types";
 
-function byUpdated(a: Project, b: Project): number {
-  const aD = a.updated || a.date || "";
-  const bD = b.updated || b.date || "";
-  return bD.localeCompare(aD);
-}
-
-function byTitle(a: Project, b: Project): number {
-  return (a.title || "").localeCompare(b.title || "");
-}
-
-function byStatus(a: Project, b: Project): number {
-  return (a.status || "").localeCompare(b.status || "");
+function cmpDate(a: string | null, b: string | null): number {
+  const aD = a?.includes("/") ? a.split("/")[0] : (a || "");
+  const bD = b?.includes("/") ? b.split("/")[0] : (b || "");
+  return aD.localeCompare(bD);
 }
 
 export function SmartList() {
@@ -22,15 +13,25 @@ export function SmartList() {
   const activeTags = useAppStore((s) => s.activeTags);
   const showHidden = useAppStore((s) => s.showHidden);
   const sortField = useAppStore((s) => s.sortField);
+  const sortDir = useAppStore((s) => s.sortDir);
 
   const sorted = useMemo(() => {
     let list = showHidden ? projects : projects.filter((p) => !p.extra_fields?.hidden);
     if (activeTags.length > 0) {
       list = list.filter((p) => activeTags.every((t) => p.tags.includes(t)));
     }
-    const sortFn = sortField === "title" ? byTitle : sortField === "status" ? byStatus : byUpdated;
-    return [...list].sort(sortFn);
-  }, [projects, activeTags, showHidden, sortField]);
+
+    const dir = sortDir === "asc" ? 1 : -1;
+    return [...list].sort((a, b) => {
+      switch (sortField) {
+        case "updated": return dir * cmpDate(b.updated || b.date, a.updated || a.date);
+        case "date": return dir * cmpDate(b.date, a.date);
+        case "title": return dir * (a.title || "").localeCompare(b.title || "");
+        case "status": return dir * (a.status || "").localeCompare(b.status || "");
+        default: return 0;
+      }
+    });
+  }, [projects, activeTags, showHidden, sortField, sortDir]);
 
   if (sorted.length === 0) {
     return <div className="empty-state">{activeTags.length > 0 ? "No projects match these filters." : "No projects yet."}</div>;
