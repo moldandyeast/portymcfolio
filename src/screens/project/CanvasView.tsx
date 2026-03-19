@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { ImageLightbox } from "../../components/ImageLightbox";
 
 export interface CanvasItem {
+  id: string;
   type: "media" | "text";
   file?: string;
   text?: string;
@@ -24,37 +25,57 @@ interface Props {
   onCanvasChange: (items: CanvasItem[]) => void;
 }
 
+let idCounter = 0;
+function newId(): string { return `ci-${Date.now()}-${idCounter++}`; }
+
 export function CanvasView({ items, canvasItems, onCanvasChange }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
-  const [selected, setSelected] = useState<Set<number>>(new Set());
-  const [editing, setEditing] = useState<number | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [editing, setEditing] = useState<string | null>(null);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [interacting, setInteracting] = useState(false);
 
-  // Interaction state
-  const [dragState, setDragState] = useState<{ indices: number[]; startX: number; startY: number; origins: { x: number; y: number }[] } | null>(null);
-  const [resizeState, setResizeState] = useState<{ idx: number; startX: number; startY: number; origW: number; origH: number } | null>(null);
-  const [panState, setPanState] = useState<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
-  const [marquee, setMarquee] = useState<{ startX: number; startY: number; curX: number; curY: number } | null>(null);
+  // Local overlay positions during drag (not persisted until mouseup)
+  const [localOffsets, setLocalOffsets] = useState<Map<string, { dx: number; dy: number }>>(new Map());
+  const [localResize, setLocalResize] = useState<{ id: string; dw: number; dh: number } | null>(null);
+
+  // Refs for interaction state (avoid stale closures)
+  const canvasRef = useRef(canvasItems);
+  const zoomRef = useRef(zoom);
+  const panRef = useRef(pan);
+  canvasRef.current = canvasItems;
+  zoomRef.current = zoom;
+  panRef.current = pan;
 
   // Auto-populate
   useEffect(() => {
     if (canvasItems.length === 0 && items.length > 0) {
       const cols = Math.ceil(Math.sqrt(items.length));
-      const auto: CanvasItem[] = items.map((item, i) => ({
-        type: "media", file: item.name,
+      onCanvasChange(items.map((item, i) => ({
+        id: newId(), type: "media", file: item.name,
         x: (i % cols) * 420, y: Math.floor(i / cols) * 320, w: 400, h: 300,
-      }));
-      onCanvasChange(auto);
+      })));
     }
   }, [canvasItems.length, items, onCanvasChange]);
 
   const getItemSrc = useCallback((file: string) => items.find((i) => i.name === file)?.src || "", [items]);
   const getItemType = useCallback((file: string) => items.find((i) => i.name === file), [items]);
   const imageSrcs = items.filter((i) => i.isImage).map((i) => i.src);
+  const byId = useCallback((id: string) => canvasRef.current.find((c) => c.id === id), []);
 
-  // Convert screen coords to canvas coords
+  // Get effective position (base + local offset during drag)
+  function getPos(ci: CanvasItem) {
+    const off = localOffsets.get(ci.id);
+    const res = localResize?.id === ci.id ? localResize : null;
+    return {
+      x: ci.x + (off?.dx || 0),
+      y: ci.y + (off?.dy || 0),
+      w: ci.w + (res?.dw || 0),
+      h: ci.h + (res?.dh || 0),
+    };
+  }
 
   // Zoom at cursor
   function handleWheel(e: React.WheelEvent) {
@@ -69,167 +90,241 @@ export function CanvasView({ items, canvasItems, onCanvasChange }: Props) {
     setZoom(nz);
   }
 
-  // Background mouse down — pan or marquee select
+  // Interaction handlers via refs to avoid re-registering
+  const interactionRef = useRef<{
+    type: "drag" | "resize" | "pan" | "marquee";
+    startX: number; startY: number;
+    ids?: string[];
+    origPositions?: Map<string, { x: number; y: number }>;
+    origSize?: { w: number; h: number };
+    origPan?: { x: number; y: number };
+    resizeId?: string;
+  } | null>(null);
+
+  const marqueeRef = useRef<{ startX: number; startY: number; curX: number; curY: number } | null>(null);
+  const [marqueeRect, setMarqueeRect] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
+
   function handleBgMouseDown(e: React.MouseEvent) {
     if (e.button === 1 || e.altKey || e.metaKey) {
-      setPanState({ startX: e.clientX, startY: e.clientY, origX: pan.x, origY: pan.y });
+      interactionRef.current = { type: "pan", startX: e.clientX, startY: e.clientY, origPan: { ...pan } };
+      setInteracting(true);
     } else {
-      // Start marquee selection
       setSelected(new Set());
       setEditing(null);
-      setMarquee({ startX: e.clientX, startY: e.clientY, curX: e.clientX, curY: e.clientY });
+      interactionRef.current = { type: "marquee", startX: e.clientX, startY: e.clientY };
+      marqueeRef.current = { startX: e.clientX, startY: e.clientY, curX: e.clientX, curY: e.clientY };
+      setInteracting(true);
     }
   }
 
-  // Item mouse down — select + start drag
-  function handleItemMouseDown(e: React.MouseEvent, idx: number) {
+  function handleItemMouseDown(e: React.MouseEvent, id: string) {
     e.stopPropagation();
-    if (editing === idx) return;
+    if (editing === id) return;
 
-    let newSelected: Set<number>;
+    let newSel: Set<string>;
     if (e.shiftKey) {
-      newSelected = new Set(selected);
-      if (newSelected.has(idx)) newSelected.delete(idx); else newSelected.add(idx);
-    } else if (!selected.has(idx)) {
-      newSelected = new Set([idx]);
+      newSel = new Set(selected);
+      if (newSel.has(id)) newSel.delete(id); else newSel.add(id);
+    } else if (!selected.has(id)) {
+      newSel = new Set([id]);
     } else {
-      newSelected = selected;
+      newSel = selected;
     }
-    setSelected(newSelected);
+    setSelected(newSel);
 
-    // Start drag for all selected
-    const indices = Array.from(newSelected);
-    if (!indices.includes(idx)) indices.push(idx);
-    const origins = indices.map((i) => ({ x: canvasItems[i].x, y: canvasItems[i].y }));
-    setDragState({ indices, startX: e.clientX, startY: e.clientY, origins });
+    const ids = Array.from(newSel);
+    if (!ids.includes(id)) ids.push(id);
+    const origPositions = new Map<string, { x: number; y: number }>();
+    ids.forEach((i) => { const c = byId(i); if (c) origPositions.set(i, { x: c.x, y: c.y }); });
+    interactionRef.current = { type: "drag", startX: e.clientX, startY: e.clientY, ids, origPositions };
+    setInteracting(true);
   }
 
-  function handleResizeMouseDown(e: React.MouseEvent, idx: number) {
+  function handleResizeMouseDown(e: React.MouseEvent, id: string) {
     e.stopPropagation();
-    setResizeState({ idx, startX: e.clientX, startY: e.clientY, origW: canvasItems[idx].w, origH: canvasItems[idx].h });
+    const ci = byId(id);
+    if (!ci) return;
+    interactionRef.current = { type: "resize", startX: e.clientX, startY: e.clientY, resizeId: id, origSize: { w: ci.w, h: ci.h } };
+    setInteracting(true);
   }
 
-  function addText() {
-    const rect = containerRef.current?.getBoundingClientRect();
-    const cx = rect ? (rect.width / 2 - pan.x) / zoom : 200;
-    const cy = rect ? (rect.height / 2 - pan.y) / zoom : 200;
-    const updated = [...canvasItems, { type: "text" as const, text: "Text", x: cx - 100, y: cy - 20, w: 200, h: 40 }];
-    onCanvasChange(updated);
-    setSelected(new Set([updated.length - 1]));
-    setEditing(updated.length - 1);
-  }
-
-  // Global mouse move/up
+  // Single global listener effect — only depends on `interacting` boolean
   useEffect(() => {
+    if (!interacting) return;
+
     function handleMouseMove(e: MouseEvent) {
-      if (dragState) {
-        const dx = (e.clientX - dragState.startX) / zoom;
-        const dy = (e.clientY - dragState.startY) / zoom;
-        const updated = [...canvasItems];
-        dragState.indices.forEach((i, j) => {
-          updated[i] = { ...updated[i], x: dragState.origins[j].x + dx, y: dragState.origins[j].y + dy };
+      const ir = interactionRef.current;
+      if (!ir) return;
+      const z = zoomRef.current;
+
+      if (ir.type === "drag" && ir.ids && ir.origPositions) {
+        const dx = (e.clientX - ir.startX) / z;
+        const dy = (e.clientY - ir.startY) / z;
+        const offsets = new Map<string, { dx: number; dy: number }>();
+        ir.ids.forEach((id) => offsets.set(id, { dx, dy }));
+        setLocalOffsets(offsets);
+      }
+      if (ir.type === "resize" && ir.resizeId && ir.origSize) {
+        const dx = (e.clientX - ir.startX) / z;
+        const dy = (e.clientY - ir.startY) / z;
+        setLocalResize({ id: ir.resizeId, dw: dx, dh: dy });
+      }
+      if (ir.type === "pan" && ir.origPan) {
+        setPan({ x: ir.origPan.x + (e.clientX - ir.startX), y: ir.origPan.y + (e.clientY - ir.startY) });
+      }
+      if (ir.type === "marquee") {
+        marqueeRef.current = { ...marqueeRef.current!, curX: e.clientX, curY: e.clientY };
+        const m = marqueeRef.current;
+        setMarqueeRect({
+          left: Math.min(m.startX, m.curX), top: Math.min(m.startY, m.curY),
+          width: Math.abs(m.curX - m.startX), height: Math.abs(m.curY - m.startY),
+        });
+      }
+    }
+
+    function handleMouseUp() {
+      const ir = interactionRef.current;
+      if (ir?.type === "drag" && ir.ids && ir.origPositions) {
+        // Persist final positions
+        const updated = canvasRef.current.map((ci) => {
+          const orig = ir.origPositions!.get(ci.id);
+          if (!orig) return ci;
+          const off = localOffsets.get(ci.id);
+          return { ...ci, x: orig.x + (off?.dx || 0), y: orig.y + (off?.dy || 0) };
         });
         onCanvasChange(updated);
+        setLocalOffsets(new Map());
       }
-      if (resizeState) {
-        const dx = (e.clientX - resizeState.startX) / zoom;
-        const dy = (e.clientY - resizeState.startY) / zoom;
-        const updated = [...canvasItems];
-        updated[resizeState.idx] = { ...updated[resizeState.idx], w: Math.max(60, resizeState.origW + dx), h: Math.max(30, resizeState.origH + dy) };
+      if (ir?.type === "resize" && ir.resizeId && ir.origSize) {
+        const updated = canvasRef.current.map((ci) => {
+          if (ci.id !== ir.resizeId) return ci;
+          return { ...ci, w: Math.max(60, ir.origSize!.w + (localResize?.dw || 0)), h: Math.max(30, ir.origSize!.h + (localResize?.dh || 0)) };
+        });
         onCanvasChange(updated);
+        setLocalResize(null);
       }
-      if (panState) {
-        setPan({ x: panState.origX + (e.clientX - panState.startX), y: panState.origY + (e.clientY - panState.startY) });
-      }
-      if (marquee) {
-        setMarquee({ ...marquee, curX: e.clientX, curY: e.clientY });
-      }
-    }
-    function handleMouseUp() {
-      // Resolve marquee selection
-      if (marquee) {
+      if (ir?.type === "marquee" && marqueeRef.current) {
+        const m = marqueeRef.current;
         const rect = containerRef.current?.getBoundingClientRect();
-        if (rect) {
-          const x1 = Math.min(marquee.startX, marquee.curX);
-          const y1 = Math.min(marquee.startY, marquee.curY);
-          const x2 = Math.max(marquee.startX, marquee.curX);
-          const y2 = Math.max(marquee.startY, marquee.curY);
-          // Only select if dragged more than 5px
-          if (x2 - x1 > 5 || y2 - y1 > 5) {
-            const newSel = new Set<number>();
-            canvasItems.forEach((ci, i) => {
-              // Convert item bounds to screen coords
-              const sx = ci.x * zoom + pan.x + rect.left;
-              const sy = ci.y * zoom + pan.y + rect.top;
-              const sw = ci.w * zoom;
-              const sh = ci.h * zoom;
-              // Check overlap
-              if (sx + sw > x1 && sx < x2 && sy + sh > y1 && sy < y2) newSel.add(i);
-            });
-            setSelected(newSel);
-          }
+        if (rect && Math.abs(m.curX - m.startX) > 5) {
+          const x1 = Math.min(m.startX, m.curX), y1 = Math.min(m.startY, m.curY);
+          const x2 = Math.max(m.startX, m.curX), y2 = Math.max(m.startY, m.curY);
+          const z = zoomRef.current;
+          const p = panRef.current;
+          const newSel = new Set<string>();
+          canvasRef.current.forEach((ci) => {
+            const sx = ci.x * z + p.x + rect.left;
+            const sy = ci.y * z + p.y + rect.top;
+            if (sx + ci.w * z > x1 && sx < x2 && sy + ci.h * z > y1 && sy < y2) newSel.add(ci.id);
+          });
+          setSelected(newSel);
         }
-        setMarquee(null);
+        setMarqueeRect(null);
+        marqueeRef.current = null;
       }
-      setDragState(null);
-      setResizeState(null);
-      setPanState(null);
+      interactionRef.current = null;
+      setInteracting(false);
     }
-    if (dragState || resizeState || panState || marquee) {
-      window.addEventListener("mousemove", handleMouseMove);
-      window.addEventListener("mouseup", handleMouseUp);
-      return () => { window.removeEventListener("mousemove", handleMouseMove); window.removeEventListener("mouseup", handleMouseUp); };
-    }
-  }, [dragState, resizeState, panState, marquee, canvasItems, onCanvasChange, zoom, pan]);
 
-  // Delete selected
+    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mouseup", handleMouseUp);
+    return () => { window.removeEventListener("mousemove", handleMouseMove); window.removeEventListener("mouseup", handleMouseUp); };
+  }, [interacting, onCanvasChange, localOffsets, localResize]);
+
+  // Keyboard shortcuts
   useEffect(() => {
     function handleKey(e: KeyboardEvent) {
       if (editing !== null) return;
+      // Delete
       if ((e.key === "Delete" || e.key === "Backspace") && selected.size > 0) {
-        onCanvasChange(canvasItems.filter((_, i) => !selected.has(i)));
+        onCanvasChange(canvasItems.filter((ci) => !selected.has(ci.id)));
         setSelected(new Set());
+      }
+      // Select all
+      if ((e.metaKey || e.ctrlKey) && e.key === "a") {
+        e.preventDefault();
+        setSelected(new Set(canvasItems.map((ci) => ci.id)));
+      }
+      // Nudge
+      const nudge = e.shiftKey ? 10 : 1;
+      if (e.key === "ArrowLeft" && selected.size > 0) { e.preventDefault(); onCanvasChange(canvasItems.map((ci) => selected.has(ci.id) ? { ...ci, x: ci.x - nudge } : ci)); }
+      if (e.key === "ArrowRight" && selected.size > 0) { e.preventDefault(); onCanvasChange(canvasItems.map((ci) => selected.has(ci.id) ? { ...ci, x: ci.x + nudge } : ci)); }
+      if (e.key === "ArrowUp" && selected.size > 0) { e.preventDefault(); onCanvasChange(canvasItems.map((ci) => selected.has(ci.id) ? { ...ci, y: ci.y - nudge } : ci)); }
+      if (e.key === "ArrowDown" && selected.size > 0) { e.preventDefault(); onCanvasChange(canvasItems.map((ci) => selected.has(ci.id) ? { ...ci, y: ci.y + nudge } : ci)); }
+      // Duplicate
+      if ((e.metaKey || e.ctrlKey) && e.key === "d" && selected.size > 0) {
+        e.preventDefault();
+        const dupes = canvasItems.filter((ci) => selected.has(ci.id)).map((ci) => ({ ...ci, id: newId(), x: ci.x + 20, y: ci.y + 20 }));
+        const newIds = new Set(dupes.map((d) => d.id));
+        onCanvasChange([...canvasItems, ...dupes]);
+        setSelected(newIds);
       }
     }
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
   }, [selected, editing, canvasItems, onCanvasChange]);
 
-  // Marquee rect in screen space
-  const marqueeRect = marquee ? {
-    left: Math.min(marquee.startX, marquee.curX),
-    top: Math.min(marquee.startY, marquee.curY),
-    width: Math.abs(marquee.curX - marquee.startX),
-    height: Math.abs(marquee.curY - marquee.startY),
-  } : null;
+  function addText() {
+    const rect = containerRef.current?.getBoundingClientRect();
+    const cx = rect ? (rect.width / 2 - pan.x) / zoom : 200;
+    const cy = rect ? (rect.height / 2 - pan.y) / zoom : 200;
+    const id = newId();
+    onCanvasChange([...canvasItems, { id, type: "text", text: "Text", x: cx - 100, y: cy - 20, w: 200, h: 40 }]);
+    setSelected(new Set([id]));
+    setEditing(id);
+  }
+
+  function fitAll() {
+    if (canvasItems.length === 0) return;
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    canvasItems.forEach((ci) => { minX = Math.min(minX, ci.x); minY = Math.min(minY, ci.y); maxX = Math.max(maxX, ci.x + ci.w); maxY = Math.max(maxY, ci.y + ci.h); });
+    const pad = 60;
+    const cw = maxX - minX + pad * 2;
+    const ch = maxY - minY + pad * 2;
+    const nz = Math.min(rect.width / cw, rect.height / ch, 2);
+    const nx = (rect.width - (maxX - minX) * nz) / 2 - minX * nz;
+    const ny = (rect.height - (maxY - minY) * nz) / 2 - minY * nz;
+    setZoom(nz);
+    setPan({ x: nx, y: ny });
+  }
+
+  const gridSize = 40 * zoom;
+  const gridOffX = pan.x % gridSize;
+  const gridOffY = pan.y % gridSize;
 
   return (
-    <div ref={containerRef} className="canvas-container" onWheel={handleWheel} onMouseDown={handleBgMouseDown}>
-      <button className="canvas-add-text" onClick={addText}>+ Text</button>
+    <div ref={containerRef} className={`canvas-container ${interactionRef.current?.type === "pan" ? "panning" : ""}`} onWheel={handleWheel} onMouseDown={handleBgMouseDown}>
+      <div className="canvas-toolbar">
+        <button onClick={addText}>+ Text</button>
+        <button onClick={fitAll}>Fit</button>
+      </div>
 
-      <div className="canvas-world" style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`, transformOrigin: "0 0" }}>
-        {/* Dot grid */}
-        <div className="canvas-grid" style={{ backgroundPosition: `${-pan.x / zoom % 40}px ${-pan.y / zoom % 40}px` }} />
+      {/* Dot grid — scales with zoom */}
+      <div className="canvas-grid" style={{ backgroundSize: `${gridSize}px ${gridSize}px`, backgroundPosition: `${gridOffX}px ${gridOffY}px` }} />
 
-        {canvasItems.map((ci, idx) => {
-          const isSel = selected.has(idx);
-          const isEdit = editing === idx;
+      <div className="canvas-world" style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`, transformOrigin: "0 0", willChange: "transform" }}>
+        {canvasItems.map((ci) => {
+          const isSel = selected.has(ci.id);
+          const isEdit = editing === ci.id;
+          const pos = getPos(ci);
 
           if (ci.type === "text") {
             return (
-              <div key={`t-${idx}`} className={`canvas-item canvas-text ${isSel ? "selected" : ""}`}
-                style={{ left: ci.x, top: ci.y, width: ci.w, minHeight: ci.h }}
-                onMouseDown={(e) => handleItemMouseDown(e, idx)}
-                onDoubleClick={(e) => { e.stopPropagation(); setEditing(idx); }}>
+              <div key={ci.id} className={`canvas-item canvas-text ${isSel ? "selected" : ""}`}
+                style={{ left: pos.x, top: pos.y, width: pos.w, minHeight: pos.h }}
+                onMouseDown={(e) => handleItemMouseDown(e, ci.id)}
+                onDoubleClick={(e) => { e.stopPropagation(); setEditing(ci.id); }}>
                 {isEdit ? (
                   <textarea autoFocus className="canvas-text-input" value={ci.text || ""}
-                    onChange={(e) => { const u = [...canvasItems]; u[idx] = { ...u[idx], text: e.target.value }; onCanvasChange(u); }}
+                    onChange={(e) => onCanvasChange(canvasItems.map((c) => c.id === ci.id ? { ...c, text: e.target.value } : c))}
                     onBlur={() => setEditing(null)}
                     onKeyDown={(e) => { if (e.key === "Escape") setEditing(null); }} />
                 ) : (
                   <div className="canvas-text-display">{ci.text || "Text"}</div>
                 )}
-                {isSel && <div className="canvas-resize" onMouseDown={(e) => handleResizeMouseDown(e, idx)} />}
+                {isSel && <div className="canvas-resize" onMouseDown={(e) => handleResizeMouseDown(e, ci.id)} />}
               </div>
             );
           }
@@ -239,9 +334,9 @@ export function CanvasView({ items, canvasItems, onCanvasChange }: Props) {
           if (!src) return null;
 
           return (
-            <div key={ci.file} className={`canvas-item ${isSel ? "selected" : ""}`}
-              style={{ left: ci.x, top: ci.y, width: ci.w, height: ci.h }}
-              onMouseDown={(e) => handleItemMouseDown(e, idx)}
+            <div key={ci.id} className={`canvas-item ${isSel ? "selected" : ""}`}
+              style={{ left: pos.x, top: pos.y, width: pos.w, height: pos.h }}
+              onMouseDown={(e) => handleItemMouseDown(e, ci.id)}
               onDoubleClick={() => { if (item?.isImage) setLightboxIdx(imageSrcs.indexOf(src)); }}>
               {item?.isImage ? (
                 <img src={src} alt="" draggable={false} />
@@ -253,18 +348,19 @@ export function CanvasView({ items, canvasItems, onCanvasChange }: Props) {
                   {!(isSel && selected.size === 1) && <div className="canvas-play-overlay">▶</div>}
                 </>
               ) : null}
-              {isSel && <div className="canvas-resize" onMouseDown={(e) => handleResizeMouseDown(e, idx)} />}
+              {isSel && <div className="canvas-resize" onMouseDown={(e) => handleResizeMouseDown(e, ci.id)} />}
             </div>
           );
         })}
       </div>
 
-      {/* Marquee selection box */}
       {marqueeRect && marqueeRect.width > 5 && (
-        <div className="canvas-marquee" style={{ left: marqueeRect.left, top: marqueeRect.top, width: marqueeRect.width, height: marqueeRect.height }} />
+        <div className="canvas-marquee" style={marqueeRect} />
       )}
 
-      <div className="canvas-zoom">{Math.round(zoom * 100)}%</div>
+      <div className="canvas-zoom" onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); }} style={{ cursor: "pointer" }} title="Click to reset">
+        {Math.round(zoom * 100)}%
+      </div>
 
       {lightboxIdx !== null && (
         <ImageLightbox images={imageSrcs} currentIndex={lightboxIdx} onClose={() => setLightboxIdx(null)} onNavigate={setLightboxIdx} />
