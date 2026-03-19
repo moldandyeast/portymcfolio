@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { useAppStore } from "../../store";
-import { IconSettings } from "../../components/Icons";
+import { IconSettings, IconFolder } from "../../components/Icons";
 import { ProjectList } from "./ProjectList";
 import { NewProjectDialog } from "./NewProjectDialog";
 import { GraphView } from "./GraphView";
@@ -36,8 +36,6 @@ export function Overview() {
     return Array.from(tagSet).sort();
   }, [projects]);
 
-  const vaultDisplay = vaultPath.split("/").slice(-2).join("/");
-
   async function handleChangeVault() {
     try {
       const path = await ipc.selectVault();
@@ -53,18 +51,24 @@ export function Overview() {
     <div style={{ height: "100vh", display: "flex", flexDirection: "column", background: "var(--bg)", overflow: "hidden" }}>
       {/* Top bar */}
       <div className="topbar">
+        {/* Left: folder + view toggle */}
         <div className="topbar-left">
-          <span style={{ fontSize: "0.923rem", color: "var(--text-muted)" }}>{vaultDisplay}</span>
-          <button className="btn-ghost" onClick={handleChangeVault}>change</button>
-        </div>
-        <div className="topbar-right">
+          <button className="btn-ghost" onClick={handleChangeVault} title={vaultPath}>
+            <IconFolder size={16} />
+          </button>
           <div className="toggle-group">
             <button className={overviewMode === "list" ? "active" : ""} onClick={() => setOverviewMode("list")}>List</button>
             <button className={overviewMode === "graph" ? "active" : ""} onClick={() => setOverviewMode("graph")}>Graph</button>
           </div>
-          <button className="search-trigger" onClick={() => setSearchOpen(true)}>
-            <kbd>⌘K</kbd> Search
-          </button>
+        </div>
+
+        {/* Center: search */}
+        <button className="search-trigger" onClick={() => setSearchOpen(true)} style={{ flex: 1, maxWidth: 360 }}>
+          <kbd>⌘K</kbd> Search
+        </button>
+
+        {/* Right: new, visibility, settings */}
+        <div className="topbar-right">
           <button className="btn btn-primary" onClick={() => setShowNewProject(true)}>+ New</button>
           <button
             className="btn-ghost"
@@ -79,7 +83,7 @@ export function Overview() {
               )}
             </svg>
           </button>
-          <button className="btn-ghost" onClick={() => useAppStore.getState().setScreen("settings")} title="Settings" style={{ fontSize: "1.077rem" }}><IconSettings size={14} /></button>
+          <button className="btn-ghost" onClick={() => useAppStore.getState().setScreen("settings")} title="Settings"><IconSettings size={14} /></button>
         </div>
       </div>
 
