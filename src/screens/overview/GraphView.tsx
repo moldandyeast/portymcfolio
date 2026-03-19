@@ -40,7 +40,13 @@ function buildGraphData(projects: Project[], activeTags: string[], layout: Graph
     status: p.status,
     clients: (p.extra_fields?.clients as string[]) || [],
     linkCount: p.links.length,
-    dimmed: activeTags.length > 0 && !activeTags.every((t) => p.tags.includes(t)),
+    dimmed: activeTags.length > 0 && !activeTags.every((filter) => {
+      if (p.tags.includes(filter)) return true;
+      if (p.status.toLowerCase() === filter.toLowerCase()) return true;
+      const cl = (p.extra_fields?.clients as string[]) || [];
+      if (cl.some((c) => c.toLowerCase() === filter.toLowerCase())) return true;
+      return false;
+    }),
   }));
 
   const edges: Edge[] = [];

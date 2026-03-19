@@ -26,10 +26,20 @@ export function TagPicker({ onSelect, onClose, exclude }: Props) {
     return () => document.removeEventListener("mousedown", handler);
   }, [onClose]);
 
-  // Build tag frequency map
+  // Build filter options: tags + statuses + clients
   const tagData = useMemo(() => {
     const counts = new Map<string, number>();
+    // Tags
     projects.forEach((p) => p.tags.forEach((t) => counts.set(t, (counts.get(t) || 0) + 1)));
+    // Statuses
+    projects.forEach((p) => {
+      if (p.status) counts.set(p.status, (counts.get(p.status) || 0) + 1);
+    });
+    // Clients
+    projects.forEach((p) => {
+      const clients = (p.extra_fields?.clients as string[]) || [];
+      clients.forEach((c) => counts.set(c, (counts.get(c) || 0) + 1));
+    });
     return Array.from(counts.entries())
       .map(([tag, count]) => ({ tag, count }))
       .sort((a, b) => b.count - a.count);

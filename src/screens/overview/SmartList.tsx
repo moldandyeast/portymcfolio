@@ -18,7 +18,14 @@ export function SmartList() {
   const sorted = useMemo(() => {
     let list = showHidden ? projects : projects.filter((p) => !p.extra_fields?.hidden);
     if (activeTags.length > 0) {
-      list = list.filter((p) => activeTags.every((t) => p.tags.includes(t)));
+      list = list.filter((p) => activeTags.every((filter) => {
+        // Match against tags, status, or clients
+        if (p.tags.includes(filter)) return true;
+        if (p.status.toLowerCase() === filter.toLowerCase()) return true;
+        const clients = (p.extra_fields?.clients as string[]) || [];
+        if (clients.some((c) => c.toLowerCase() === filter.toLowerCase())) return true;
+        return false;
+      }));
     }
 
     const dir = sortDir === "asc" ? 1 : -1;
