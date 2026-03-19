@@ -4,11 +4,11 @@ import { useAppStore } from "../../store";
 import { useFileUrl } from "../../hooks/useFileUrl";
 import type { Project } from "../../types";
 
+const VIDEO_EXTS = new Set(["mp4", "mov", "webm"]);
+
 interface Props {
   project: Project;
 }
-
-const VIDEO_EXTS = new Set(["mp4", "mov", "webm"]);
 
 export const ProjectRow = memo(function ProjectRow({ project }: Props) {
   const vaultPath = useAppStore((s) => s.vaultPath)!;
@@ -17,9 +17,11 @@ export const ProjectRow = memo(function ProjectRow({ project }: Props) {
   const featuredExt = featuredName?.split(".").pop()?.toLowerCase() || "";
   const isVideo = VIDEO_EXTS.has(featuredExt);
   const thumbnail = useFileUrl(vaultPath, project.folder_name, featuredName);
+  const clients = (project.extra_fields?.clients as string[]) || [];
 
   return (
     <div className="project-row" onClick={() => openProject(project.folder_name, "doc")}>
+      {/* Thumbnail */}
       <div className="thumb">
         {thumbnail ? (
           isVideo ? (
@@ -28,25 +30,31 @@ export const ProjectRow = memo(function ProjectRow({ project }: Props) {
             <img src={thumbnail} alt="" onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
           )
         ) : (
-          <div
-            style={{
-              width: "100%", height: "100%",
-              background: `linear-gradient(135deg, hsl(${hashCode(project.folder_name) % 360}, 50%, 40%), hsl(${(hashCode(project.folder_name) + 40) % 360}, 50%, 30%))`,
-            }}
-          />
+          <div style={{
+            width: "100%", height: "100%",
+            background: `linear-gradient(135deg, hsl(${hashCode(project.folder_name) % 360}, 50%, 40%), hsl(${(hashCode(project.folder_name) + 40) % 360}, 50%, 30%))`,
+          }} />
         )}
       </div>
-      <div className="info">
-        <div className="name">{project.title}</div>
-        <div className="desc">{project.first_line}</div>
+
+      {/* Title + folder name */}
+      <div className="row-title">
+        <div className="row-name">{project.title}</div>
+        <div className="row-folder">{project.folder_name}</div>
       </div>
-      <div className="tags">
-        {project.tags.slice(0, 3).map((tag) => (
-          <span key={tag}>{tag}</span>
-        ))}
+
+      {/* Client */}
+      <div className="row-client">
+        {clients.length > 0 ? clients.join(", ") : "—"}
       </div>
-      <StatusBadge status={project.status} />
-      <span className="date">{formatDate(project.updated || project.date)}</span>
+
+      {/* Status */}
+      <div className="row-status">
+        <StatusBadge status={project.status} />
+      </div>
+
+      {/* Date */}
+      <div className="row-date">{formatDate(project.date)}</div>
     </div>
   );
 });
@@ -59,14 +67,8 @@ function hashCode(s: string): number {
 
 function formatDate(date: string | null): string {
   if (!date) return "";
-  // Handle range format "start/end"
-  if (date.includes("/")) {
-    const [s] = date.split("/");
-    return formatDate(s);
-  }
-  // Year only
+  if (date.includes("/")) { const [s] = date.split("/"); return formatDate(s); }
   if (/^\d{4}$/.test(date)) return date;
-  // Month only
   if (/^\d{4}-\d{2}$/.test(date)) {
     const [y, m] = date.split("-");
     const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

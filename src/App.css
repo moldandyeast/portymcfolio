@@ -302,60 +302,64 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 .project-row {
   display: flex;
   align-items: center;
-  padding: 12px 16px;
-  gap: 14px;
+  padding: 8px 16px;
+  gap: 12px;
   cursor: pointer;
   border-bottom: 1px solid var(--border);
   transition: background 0.12s;
 }
-.project-row:hover { background: var(--bg-surface); }
+.project-row:hover { background: var(--hover); }
 .project-row .thumb {
-  width: 44px;
-  height: 44px;
-  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
   flex-shrink: 0;
   overflow: hidden;
   background: var(--bg-raised);
 }
-.project-row .thumb img {
+.project-row .thumb img,
+.project-row .thumb video {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.project-row .info {
+.project-row .row-title {
   flex: 1;
   min-width: 0;
 }
-.project-row .info .name {
-  font-size: 1rem;
+.project-row .row-name {
+  font-size: 0.923rem;
   color: var(--text);
-  margin-bottom: 2px;
   font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.project-row .info .desc {
-  font-size: 0.846rem;
+.project-row .row-folder {
+  font-size: 0.692rem;
   color: var(--text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.project-row .tags {
-  display: flex;
-  gap: 4px;
+.project-row .row-client {
+  width: 100px;
   flex-shrink: 0;
-}
-.project-row .tags span {
   font-size: 0.769rem;
-  padding: 2px 8px;
-  border-radius: 4px;
-  background: var(--bg-raised);
-  color: var(--text-muted);
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.project-row .date {
-  font-size: 0.846rem;
-  color: var(--text-muted);
+.project-row .row-status {
+  width: 80px;
   flex-shrink: 0;
-  width: 64px;
+}
+.project-row .row-date {
+  width: 60px;
+  flex-shrink: 0;
+  font-size: 0.769rem;
+  color: var(--text-muted);
   text-align: right;
 }
 
