@@ -974,6 +974,37 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 .backlinks .pill:hover { background: var(--hover); }
 
 /* ── Link Card ── */
+/* ── Link Row (Links tab) ── */
+.link-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.link-row:last-child { border-bottom: none; }
+.link-row-url {
+  flex: 1;
+  font-size: 0.923rem;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.link-row-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  transition: all 0.12s;
+}
+.link-row-btn:hover { color: var(--text); background: var(--hover); }
+
 .link-card {
   border: 1px solid var(--border-light);
   border-radius: 10px;
