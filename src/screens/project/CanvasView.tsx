@@ -105,14 +105,18 @@ export function CanvasView({ items, canvasItems, onCanvasChange }: Props) {
   const [marqueeRect, setMarqueeRect] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
 
   function handleBgMouseDown(e: React.MouseEvent) {
-    if (e.button === 1 || e.altKey || e.metaKey) {
-      interactionRef.current = { type: "pan", startX: e.clientX, startY: e.clientY, origPan: { ...pan } };
-      setInteracting(true);
-    } else {
+    if (e.shiftKey) {
+      // Shift+drag on background = marquee select
       setSelected(new Set());
       setEditing(null);
       interactionRef.current = { type: "marquee", startX: e.clientX, startY: e.clientY };
       marqueeRef.current = { startX: e.clientX, startY: e.clientY, curX: e.clientX, curY: e.clientY };
+      setInteracting(true);
+    } else {
+      // Regular drag on background = pan
+      setSelected(new Set());
+      setEditing(null);
+      interactionRef.current = { type: "pan", startX: e.clientX, startY: e.clientY, origPan: { ...pan } };
       setInteracting(true);
     }
   }
