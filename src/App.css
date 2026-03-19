@@ -797,14 +797,22 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 
 /* ── Metadata Bar ── */
 .metadata-bar {
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.metadata-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--border);
+  gap: 6px;
   flex-wrap: wrap;
-  flex-shrink: 0;
-  font-size: 0.846rem;
+}
+.metadata-date {
+  font-size: 0.769rem;
+  color: var(--text-muted);
 }
 
 /* ── Gallery ── */

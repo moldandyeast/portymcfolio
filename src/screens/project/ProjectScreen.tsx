@@ -181,7 +181,15 @@ export function ProjectScreen() {
       {/* Tab content */}
       {projectTab === "doc" && (
         <>
-          <MetadataBar status={status} tags={tags} date={project?.date || null} updated={project?.updated || null} links={links} urls={featuredUrls} />
+          <MetadataBar
+            status={status}
+            tags={tags}
+            date={project?.date || null}
+            updated={project?.updated || null}
+            links={links}
+            urls={(frontmatter.urls as string[]) || []}
+            clients={(frontmatter.clients as string[]) || []}
+          />
           <div style={{ flex: 1, overflowY: "auto" }}>
             <div className="view-content" dangerouslySetInnerHTML={{ __html: renderedHtml }} />
             <div className="view-content"><BacklinksSection projectName={currentProject} /></div>
