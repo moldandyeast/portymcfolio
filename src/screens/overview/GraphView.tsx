@@ -203,7 +203,8 @@ export function GraphView({ layout }: Props) {
       .join("g")
       .attr("cursor", "pointer")
       .attr("opacity", (d) => d.dimmed ? 0.2 : 1)
-      .on("click", (_event, d) => {
+      .on("click", (event, d) => {
+        event.stopPropagation();
         if (d.isTagNode) {
           // Highlight connected projects
           const connected = new Set<string>();
