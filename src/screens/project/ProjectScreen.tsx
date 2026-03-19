@@ -147,7 +147,6 @@ export function ProjectScreen() {
 
   const status = (frontmatter.status as string) || "draft";
   const tags = (frontmatter.tags as string[]) || [];
-  const links = (frontmatter.links as string[]) || [];
   const featured = (frontmatter.featured as string[]) || [];
   const featuredUrls = (frontmatter.featuredUrls as string[]) || [];
 
@@ -189,7 +188,6 @@ export function ProjectScreen() {
               tags={tags}
               date={project?.date || null}
               updated={project?.updated || null}
-              links={links}
               urls={(frontmatter.urls as string[]) || []}
               clients={(frontmatter.clients as string[]) || []}
             />

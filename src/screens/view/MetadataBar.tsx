@@ -1,31 +1,22 @@
 import { StatusBadge } from "../../components/StatusBadge";
 import { formatDateDisplay } from "../../components/DatePicker";
-import { useAppStore } from "../../store";
 
 interface Props {
   status: string;
   tags: string[];
   date: string | null;
   updated: string | null;
-  links: string[];
   urls?: string[];
   clients?: string[];
 }
 
-export function MetadataBar({ status, tags, date, updated, links, urls = [], clients = [] }: Props) {
-  const projects = useAppStore((s) => s.projects);
-  const openProject = useAppStore((s) => s.openProject);
-
+export function MetadataBar({ status, tags, date, updated, urls = [], clients = [] }: Props) {
   function displayUrl(url: string): string {
     try { return new URL(url).hostname; } catch { return url; }
   }
 
-  // Filter tags to exclude clients (they're shown separately)
   const clientSet = new Set(clients);
   const filteredTags = tags.filter((t) => !clientSet.has(t));
-
-  // Only show URLs in Links section (project links are already in Linked From)
-  const hasLinks = urls.length > 0;
 
   return (
     <>
@@ -40,15 +31,22 @@ export function MetadataBar({ status, tags, date, updated, links, urls = [], cli
           {filteredTags.map((tag) => (
             <span key={tag} className="pill">{tag}</span>
           ))}
-          <span className="pill" style={{ background: "none", color: "var(--text-muted)" }}>
-            {date ? formatDateDisplay(date) : "No date"}
-            {updated && updated !== date && ` · updated ${formatDateDisplay(updated)}`}
-          </span>
         </div>
       </div>
 
+      {/* Date */}
+      {(date || updated) && (
+        <div className="backlinks">
+          <h4>Date</h4>
+          <div className="pills">
+            {date && <span className="pill">{formatDateDisplay(date)}</span>}
+            {updated && updated !== date && <span className="pill" style={{ color: "var(--text-muted)" }}>Updated {formatDateDisplay(updated)}</span>}
+          </div>
+        </div>
+      )}
+
       {/* URLs */}
-      {hasLinks && (
+      {urls.length > 0 && (
         <div className="backlinks">
           <h4>Links</h4>
           <div className="pills">

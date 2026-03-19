@@ -107,7 +107,6 @@ export function View() {
 
   const status = (frontmatter.status as string) || "draft";
   const tags = (frontmatter.tags as string[]) || [];
-  const links = (frontmatter.links as string[]) || [];
   const featured = (frontmatter.featured as string[]) || [];
   const featuredUrls = (frontmatter.featuredUrls as string[]) || [];
 
@@ -145,7 +144,7 @@ export function View() {
         </div>
       </div>
 
-      <MetadataBar status={status} tags={tags} date={project?.date || null} updated={project?.updated || null} links={links} urls={featuredUrls} />
+      <MetadataBar status={status} tags={tags} date={project?.date || null} updated={project?.updated || null} urls={featuredUrls} />
 
       <div style={{ flex: 1, overflowY: "auto" }}>
         {tab === "gallery" ? (
