@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { parse, stringify } from "yaml";
 import { useAppStore } from "../../store";
 import * as ipc from "../../ipc";
-import { IconArrowLeft, IconSidebarLeft, IconSidebarRight } from "../../components/Icons";
+import { IconArrowLeft, IconSidebarLeft, IconSidebarRight, IconFolder } from "../../components/Icons";
 
 // Editor components
 import { MarkdownEditor } from "../editor/MarkdownEditor";
@@ -169,6 +169,9 @@ export function ProjectScreen() {
         <div className="topbar-left">
           <button className="back-btn" onClick={goHome}><IconArrowLeft size={14} /></button>
           <span className="title">{project?.title || currentProject}</span>
+          <button className="btn-ghost" onClick={() => ipc.openInFinder(`${vaultPath}/${currentProject}`)} title="Open in Finder">
+            <IconFolder size={14} />
+          </button>
         </div>
         <div className="topbar-right">
           {/* Three tabs */}
