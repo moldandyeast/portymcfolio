@@ -1,5 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
+import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { ImageLightbox } from "../../components/ImageLightbox";
+import * as ipc from "../../ipc";
 
 export interface CanvasItem {
   id: string;
@@ -24,12 +26,15 @@ interface Props {
   allFiles: MediaItem[];
   canvasItems: CanvasItem[];
   onCanvasChange: (items: CanvasItem[]) => void;
+  vaultPath: string;
+  projectName: string;
+  onFilesAdded?: () => void;
 }
 
 let idCounter = 0;
 function newId(): string { return `ci-${Date.now()}-${idCounter++}`; }
 
-export function CanvasView({ items, allFiles, canvasItems, onCanvasChange }: Props) {
+export function CanvasView({ items, allFiles, canvasItems, onCanvasChange, vaultPath, projectName, onFilesAdded }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -62,6 +67,39 @@ export function CanvasView({ items, allFiles, canvasItems, onCanvasChange }: Pro
   const imageSrcs = allFiles.filter((i) => i.isImage).map((i) => i.src);
 
   // No auto-populate — canvas starts empty, user adds files intentionally
+
+  // Handle native file drops from Finder
+  useEffect(() => {
+    let unlisten: (() => void) | null = null;
+    getCurrentWebviewWindow().onDragDropEvent(async (event) => {
+      if (event.payload.type === "drop" && event.payload.paths.length > 0) {
+        try {
+          // Copy files into project folder
+          const copied = await ipc.copyFilesToProject(vaultPath, projectName, event.payload.paths);
+          if (copied.length > 0) {
+            // Add each to canvas at center
+            const rect = containerRef.current?.getBoundingClientRect();
+            const cx = rect ? (rect.width / 2 - pan.x) / zoom : 200;
+            const cy = rect ? (rect.height / 2 - pan.y) / zoom : 200;
+            const newItems: CanvasItem[] = copied.map((name, i) => ({
+              id: newId(),
+              type: "media" as const,
+              file: name,
+              x: cx - 200 + (i % 3) * 220,
+              y: cy - 150 + Math.floor(i / 3) * 180,
+              w: 400,
+              h: 300,
+            }));
+            onCanvasChange([...canvasItems, ...newItems]);
+            onFilesAdded?.();
+          }
+        } catch (err) {
+          console.error("Failed to drop files onto canvas:", err);
+        }
+      }
+    }).then((fn) => { unlisten = fn; });
+    return () => { unlisten?.(); };
+  }, [vaultPath, projectName, canvasItems, onCanvasChange, onFilesAdded, pan, zoom]);
 
   // Global pointer handlers
   function onPointerDownBg(e: React.PointerEvent) {

@@ -215,6 +215,8 @@ export function ProjectScreen() {
           allFiles={allProjectFiles}
           canvasItems={(frontmatter.canvasItems as any[]) || []}
           onCanvasChange={(ci) => handleFrontmatterChange({ ...frontmatter, canvasItems: ci })}
+          vaultPath={vaultPath}
+          projectName={currentProject}
         />
       )}
 
