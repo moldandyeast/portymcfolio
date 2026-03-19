@@ -83,28 +83,16 @@ export function GalleryTab({ items }: Props) {
       {/* Scroll — portfolio */}
       {view === "scroll" && (
         <div className="portfolio-scroll" ref={scrollRef}>
-          {mediaItems.map((item, i) => {
-            const patterns = [
-              "p-full",
-              "p-right-sm",
-              "p-left-md",
-              "p-center",
-              "p-left-sm",
-              "p-right-md",
-              "p-full",
-              "p-center-sm",
-            ];
-            return (
-              <div key={item.name} className={`portfolio-item ${patterns[i % patterns.length]}`}>
-                {item.isImage ? (
-                  <img src={item.src} alt=""
-                    onClick={() => setLightboxIdx(imageSrcs.indexOf(item.src))} />
-                ) : (
-                  <video src={item.src} preload="metadata" playsInline muted autoPlay loop />
-                )}
-              </div>
-            );
-          })}
+          {mediaItems.map((item) => (
+            <div key={item.name} className="portfolio-item">
+              {item.isImage ? (
+                <img src={item.src} alt=""
+                  onClick={() => setLightboxIdx(imageSrcs.indexOf(item.src))} />
+              ) : (
+                <video src={item.src} preload="metadata" playsInline muted autoPlay loop />
+              )}
+            </div>
+          ))}
         </div>
       )}
 
