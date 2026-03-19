@@ -51,16 +51,18 @@ export function CanvasView({ items, allFiles, canvasItems, onCanvasChange }: Pro
   zoomRef.current = zoom;
   panRef.current = pan;
 
-  // Auto-populate
+  // Auto-populate (only once)
+  const hasAutoPopulated = useRef(false);
   useEffect(() => {
-    if (canvasItems.length === 0 && items.length > 0) {
+    if (!hasAutoPopulated.current && canvasItems.length === 0 && items.length > 0) {
+      hasAutoPopulated.current = true;
       const cols = Math.ceil(Math.sqrt(items.length));
       onCanvasChange(items.map((item, i) => ({
         id: newId(), type: "media", file: item.name,
         x: (i % cols) * 420, y: Math.floor(i / cols) * 320, w: 400, h: 300,
       })));
     }
-  }, [canvasItems.length, items, onCanvasChange]);
+  }, [canvasItems.length, items.length, onCanvasChange]);
 
   const getItemSrc = useCallback((file: string) => items.find((i) => i.name === file)?.src || "", [items]);
   const getItemType = useCallback((file: string) => items.find((i) => i.name === file), [items]);
@@ -188,23 +190,26 @@ export function CanvasView({ items, allFiles, canvasItems, onCanvasChange }: Pro
       }
     }
 
-    function handleMouseUp() {
+    function handleMouseUp(e: MouseEvent) {
       const ir = interactionRef.current;
+      const z = zoomRef.current;
       if (ir?.type === "drag" && ir.ids && ir.origPositions) {
-        // Persist final positions
+        const dx = (e.clientX - ir.startX) / z;
+        const dy = (e.clientY - ir.startY) / z;
         const updated = canvasRef.current.map((ci) => {
           const orig = ir.origPositions!.get(ci.id);
           if (!orig) return ci;
-          const off = localOffsets.get(ci.id);
-          return { ...ci, x: orig.x + (off?.dx || 0), y: orig.y + (off?.dy || 0) };
+          return { ...ci, x: orig.x + dx, y: orig.y + dy };
         });
         onCanvasChange(updated);
         setLocalOffsets(new Map());
       }
       if (ir?.type === "resize" && ir.resizeId && ir.origSize) {
+        const dx = (e.clientX - ir.startX) / z;
+        const dy = (e.clientY - ir.startY) / z;
         const updated = canvasRef.current.map((ci) => {
           if (ci.id !== ir.resizeId) return ci;
-          return { ...ci, w: Math.max(60, ir.origSize!.w + (localResize?.dw || 0)), h: Math.max(30, ir.origSize!.h + (localResize?.dh || 0)) };
+          return { ...ci, w: Math.max(60, ir.origSize!.w + dx), h: Math.max(30, ir.origSize!.h + dy) };
         });
         onCanvasChange(updated);
         setLocalResize(null);
@@ -235,7 +240,7 @@ export function CanvasView({ items, allFiles, canvasItems, onCanvasChange }: Pro
     window.addEventListener("mousemove", handleMouseMove);
     window.addEventListener("mouseup", handleMouseUp);
     return () => { window.removeEventListener("mousemove", handleMouseMove); window.removeEventListener("mouseup", handleMouseUp); };
-  }, [interacting, onCanvasChange, localOffsets, localResize]);
+  }, [interacting, onCanvasChange]);
 
   // Keyboard shortcuts
   useEffect(() => {
