@@ -828,9 +828,9 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 
 /* ── Backlinks ── */
 .backlinks {
-  margin-top: 32px;
-  padding-top: 24px;
-  padding-bottom: 8px;
+  margin-top: 40px;
+  padding-top: 32px;
+  padding-bottom: 16px;
   border-top: 1px solid var(--border);
 }
 .backlinks h4 {
@@ -838,12 +838,12 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 .backlinks .pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
 }
 .backlinks .pill {
   font-size: 0.846rem;
