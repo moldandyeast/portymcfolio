@@ -45,7 +45,7 @@ export function MetadataBar({ status, tags, date, updated, urls = [], clients = 
 
       {/* Date — last section, subtle footer */}
       {(date || updated) && (
-        <div style={{ marginTop: 48px, paddingTop: 20px, borderTop: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div style={{ marginTop: 48, paddingTop: 20, borderTop: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <span style={{ fontSize: "0.769rem", color: "var(--text-muted)" }}>
             Created {date ? formatDateDisplay(date) : "—"}
           </span>
