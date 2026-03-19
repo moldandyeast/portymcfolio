@@ -844,23 +844,41 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   display: block;
 }
 
-/* Scroll — vertical, full width */
-.gallery-scroll-v {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+/* Scroll — portfolio parallax */
+.portfolio-scroll {
+  flex: 1;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  background: var(--bg);
 }
-.gallery-scroll-v-item {
-  background: var(--bg-surface);
+.portfolio-spacer { height: 10vh; }
+.portfolio-item {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 24px;
+  margin-bottom: 12vh;
 }
-.gallery-scroll-v-item img {
+.portfolio-media {
+  overflow: hidden;
+  border-radius: 8px;
+  will-change: transform;
+  transition: transform 0.1s linear;
+}
+.portfolio-media img {
   width: 100%;
   display: block;
   cursor: pointer;
 }
-.gallery-scroll-v-item video {
+.portfolio-media img:hover { opacity: 0.95; }
+.portfolio-media video {
   width: 100%;
   display: block;
+}
+.portfolio-caption {
+  padding: 12px 0;
+  font-size: 0.769rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
 }
 
 /* Carousel — fits window, no scroll */

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { ImageLightbox } from "../../components/ImageLightbox";
 import { FileIcon } from "../../components/FileIcon";
 
@@ -20,6 +20,18 @@ export function GalleryTab({ items }: Props) {
   const [view, setView] = useState<GalleryView>("grid");
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [carouselIdx, setCarouselIdx] = useState(0);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  // Parallax scroll effect
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || view !== "scroll") return;
+    function handleScroll() {
+      if (el) el.style.setProperty("--scroll-y", String(el.scrollTop));
+    }
+    el.addEventListener("scroll", handleScroll, { passive: true });
+    return () => el.removeEventListener("scroll", handleScroll);
+  }, [view]);
 
   const mediaItems = items.filter((i) => i.isImage || i.isVideo);
   const otherItems = items.filter((i) => !i.isImage && !i.isVideo);
@@ -68,22 +80,24 @@ export function GalleryTab({ items }: Props) {
         </div>
       )}
 
-      {/* Scroll — vertical, full width per item */}
+      {/* Scroll — portfolio-style parallax */}
       {view === "scroll" && (
-        <div style={{ flex: 1, overflowY: "auto" }}>
-          <div className="gallery-scroll-v">
-            {mediaItems.map((item) => (
-              <div key={item.name} className="gallery-scroll-v-item">
+        <div className="portfolio-scroll" ref={scrollRef}>
+          <div className="portfolio-spacer" />
+          {mediaItems.map((item, i) => (
+            <div key={item.name} className="portfolio-item">
+              <div className="portfolio-media" style={{ transform: `translateY(calc(var(--scroll-y, 0) * ${-0.05 * (i % 3 + 1)}px))` }}>
                 {item.isImage ? (
                   <img src={item.src} alt={item.name}
                     onClick={() => setLightboxIdx(imageSrcs.indexOf(item.src))} />
                 ) : (
-                  <video src={item.src} controls preload="metadata" playsInline />
+                  <video src={item.src} preload="metadata" playsInline muted autoPlay loop />
                 )}
-                <div className="gallery-caption">{item.name}</div>
               </div>
-            ))}
-          </div>
+              <div className="portfolio-caption">{item.name}</div>
+            </div>
+          ))}
+          <div className="portfolio-spacer" />
         </div>
       )}
 
