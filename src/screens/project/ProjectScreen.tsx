@@ -195,7 +195,11 @@ export function ProjectScreen() {
       )}
 
       {projectTab === "gallery" && (
-        <GalleryTab items={galleryItems} />
+        <GalleryTab
+          items={galleryItems}
+          canvasItems={(frontmatter.canvasItems as any[]) || []}
+          onCanvasChange={(ci) => handleFrontmatterChange({ ...frontmatter, canvasItems: ci })}
+        />
       )}
 
       {projectTab === "links" && (() => {

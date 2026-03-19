@@ -1,8 +1,9 @@
-import { useState, useRef, useEffect } from "react";
+import { useState } from "react";
 import { ImageLightbox } from "../../components/ImageLightbox";
 import { FileIcon } from "../../components/FileIcon";
+import { CanvasView } from "./CanvasView";
 
-type GalleryView = "grid" | "scroll" | "carousel";
+type GalleryView = "grid" | "canvas" | "carousel";
 
 interface GalleryItem {
   name: string;
@@ -12,26 +13,24 @@ interface GalleryItem {
   src: string;
 }
 
-interface Props {
-  items: GalleryItem[];
+interface CanvasItem {
+  file: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
 }
 
-export function GalleryTab({ items }: Props) {
+interface Props {
+  items: GalleryItem[];
+  canvasItems: CanvasItem[];
+  onCanvasChange: (items: CanvasItem[]) => void;
+}
+
+export function GalleryTab({ items, canvasItems, onCanvasChange }: Props) {
   const [view, setView] = useState<GalleryView>("grid");
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [carouselIdx, setCarouselIdx] = useState(0);
-  const scrollRef = useRef<HTMLDivElement>(null);
-
-  // Parallax scroll effect
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el || view !== "scroll") return;
-    function handleScroll() {
-      if (el) el.style.setProperty("--scroll-y", String(el.scrollTop));
-    }
-    el.addEventListener("scroll", handleScroll, { passive: true });
-    return () => el.removeEventListener("scroll", handleScroll);
-  }, [view]);
 
   const mediaItems = items.filter((i) => i.isImage || i.isVideo);
   const otherItems = items.filter((i) => !i.isImage && !i.isVideo);
@@ -43,12 +42,11 @@ export function GalleryTab({ items }: Props) {
 
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
-      {/* View toggle */}
       {mediaItems.length > 0 && (
         <div className="gallery-toolbar">
           <div className="toggle-group">
             <button className={view === "grid" ? "active" : ""} onClick={() => setView("grid")}>Grid</button>
-            <button className={view === "scroll" ? "active" : ""} onClick={() => setView("scroll")}>Scroll</button>
+            <button className={view === "canvas" ? "active" : ""} onClick={() => setView("canvas")}>Canvas</button>
             <button className={view === "carousel" ? "active" : ""} onClick={() => setView("carousel")}>Carousel</button>
           </div>
           <span style={{ fontSize: "0.692rem", color: "var(--text-muted)" }}>{mediaItems.length} files</span>
@@ -80,23 +78,12 @@ export function GalleryTab({ items }: Props) {
         </div>
       )}
 
-      {/* Scroll — portfolio */}
-      {view === "scroll" && (
-        <div className="portfolio-scroll" ref={scrollRef}>
-          {mediaItems.map((item) => (
-            <div key={item.name} className="portfolio-item">
-              {item.isImage ? (
-                <img src={item.src} alt=""
-                  onClick={() => setLightboxIdx(imageSrcs.indexOf(item.src))} />
-              ) : (
-                <video src={item.src} preload="metadata" playsInline muted autoPlay loop />
-              )}
-            </div>
-          ))}
-        </div>
+      {/* Canvas */}
+      {view === "canvas" && (
+        <CanvasView items={mediaItems} canvasItems={canvasItems} onCanvasChange={onCanvasChange} />
       )}
 
-      {/* Carousel — fits window, no scroll */}
+      {/* Carousel */}
       {view === "carousel" && mediaItems.length > 0 && (
         <>
           <div className="gallery-carousel-main">
@@ -110,7 +97,6 @@ export function GalleryTab({ items }: Props) {
           <div className="gallery-carousel-controls">
             <button onClick={() => setCarouselIdx(Math.max(0, carouselIdx - 1))} disabled={carouselIdx === 0}>‹</button>
             <span className="gallery-carousel-counter">{carouselIdx + 1} / {mediaItems.length}</span>
-            <span className="gallery-caption" style={{ flex: 1, textAlign: "center" }}>{mediaItems[carouselIdx]?.name}</span>
             <button onClick={() => setCarouselIdx(Math.min(mediaItems.length - 1, carouselIdx + 1))} disabled={carouselIdx === mediaItems.length - 1}>›</button>
           </div>
         </>
