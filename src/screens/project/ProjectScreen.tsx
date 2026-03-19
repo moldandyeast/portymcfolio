@@ -179,7 +179,10 @@ export function ProjectScreen() {
             <IconFolder size={14} />
           </button>
         </div>
-        <div className="topbar-center">
+        <button className="search-trigger" onClick={() => useAppStore.getState().setSearchOpen(true)} style={{ flex: 1, maxWidth: 300 }}>
+          Search <kbd>⌘K</kbd>
+        </button>
+        <div className="topbar-right">
           <div className="toggle-group">
             <button className={projectTab === "doc" ? "active" : ""} onClick={() => setProjectTab("doc")}>Doc</button>
             <button className={projectTab === "canvas" ? "active" : ""} onClick={() => setProjectTab("canvas")}>Canvas</button>
@@ -187,8 +190,6 @@ export function ProjectScreen() {
             <button className={projectTab === "grid" ? "active" : ""} onClick={() => setProjectTab("grid")}>Grid</button>
             <button className={projectTab === "links" ? "active" : ""} onClick={() => setProjectTab("links")}>Links</button>
           </div>
-        </div>
-        <div className="topbar-right">
           <button className={`btn ${projectTab === "edit" ? "btn-primary" : "btn-secondary"}`} onClick={() => setProjectTab("edit")}>Edit</button>
         </div>
       </div>
