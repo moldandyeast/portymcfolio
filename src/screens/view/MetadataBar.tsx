@@ -20,6 +20,13 @@ export function MetadataBar({ status, tags, date, updated, links, urls = [], cli
     try { return new URL(url).hostname; } catch { return url; }
   }
 
+  // Filter tags to exclude clients (they're shown separately)
+  const clientSet = new Set(clients);
+  const filteredTags = tags.filter((t) => !clientSet.has(t));
+
+  // Only show URLs in Links section (project links are already in Linked From)
+  const hasLinks = urls.length > 0;
+
   return (
     <>
       {/* Details */}
@@ -30,7 +37,7 @@ export function MetadataBar({ status, tags, date, updated, links, urls = [], cli
           {clients.map((c) => (
             <span key={c} className="pill" style={{ background: "var(--accent-bg)", color: "var(--accent)" }}>{c}</span>
           ))}
-          {tags.map((tag) => (
+          {filteredTags.map((tag) => (
             <span key={tag} className="pill">{tag}</span>
           ))}
           <span className="pill" style={{ background: "none", color: "var(--text-muted)" }}>
@@ -40,25 +47,11 @@ export function MetadataBar({ status, tags, date, updated, links, urls = [], cli
         </div>
       </div>
 
-      {/* Links + URLs */}
-      {(links.length > 0 || urls.length > 0) && (
+      {/* URLs */}
+      {hasLinks && (
         <div className="backlinks">
           <h4>Links</h4>
           <div className="pills">
-            {links.map((link) => {
-              const folderName = link.replace("../", "");
-              const target = projects.find((p) => p.folder_name === folderName);
-              return (
-                <button
-                  key={link}
-                  className="pill"
-                  onClick={() => target && openProject(folderName, "doc")}
-                  style={!target ? { color: "var(--status-draft-fg)" } : undefined}
-                >
-                  → {target?.title || folderName}
-                </button>
-              );
-            })}
             {urls.map((url) => (
               <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="pill"
                 style={{ color: "var(--accent)", textDecoration: "none" }}>
