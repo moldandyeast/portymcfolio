@@ -59,7 +59,7 @@ export function Overview() {
         </div>
 
         <button className="search-trigger" onClick={() => setSearchOpen(true)} style={{ flex: 1, maxWidth: 360 }}>
-          <kbd>⌘K</kbd> Search
+          Search <kbd>⌘K</kbd>
         </button>
 
         <div className="topbar-right">
