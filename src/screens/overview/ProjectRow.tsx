@@ -42,18 +42,16 @@ export const ProjectRow = memo(function ProjectRow({ project }: Props) {
         <div className="row-name">{project.title}</div>
       </div>
 
-      {/* Client */}
-      <div className="row-client">
-        {clients.length > 0 ? clients.join(", ") : "—"}
-      </div>
-
-      {/* Status */}
-      <div className="row-status">
+      {/* Client + Status + Date */}
+      <div className="row-meta">
+        {clients.length > 0 && (
+          <span className="chip" style={{ background: "var(--bg-raised)", color: "var(--text-secondary)", fontSize: "0.692rem" }}>
+            {clients[0]}{clients.length > 1 && ` +${clients.length - 1}`}
+          </span>
+        )}
         <StatusBadge status={project.status} />
+        <span className="row-date">{formatDate(project.date)}</span>
       </div>
-
-      {/* Date */}
-      <div className="row-date">{formatDate(project.date)}</div>
     </div>
   );
 });
