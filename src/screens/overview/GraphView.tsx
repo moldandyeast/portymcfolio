@@ -112,11 +112,8 @@ function buildGraphData(projects: Project[], activeTags: string[], layout: Graph
 function getNodeColor(node: Node, _tagColorMap: Map<string, string>, clientSet: Set<string>): string {
   if (node.isTagNode) {
     const tagName = node.tags[0];
-    // Clients get accent color, other tags get muted
     return clientSet.has(tagName) ? (getVar("--accent") || "#4a9eff") : (getVar("--text-secondary") || "#888");
   }
-  // Project nodes: accent if has clients, otherwise muted
-  if (node.clients.length > 0) return getVar("--accent") || "#4a9eff";
   return getVar("--text-secondary") || "#888";
 }
 
