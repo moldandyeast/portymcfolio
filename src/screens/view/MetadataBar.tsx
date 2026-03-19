@@ -21,56 +21,53 @@ export function MetadataBar({ status, tags, date, updated, links, urls = [], cli
   }
 
   return (
-    <div className="metadata-bar">
-      {/* Top row: status, tags, date */}
-      <div className="metadata-row">
-        <StatusBadge status={status} />
-        {tags.map((tag) => (
-          <span key={tag} className="chip" style={{ background: "var(--bg-raised)", color: "var(--text-secondary)" }}>{tag}</span>
-        ))}
-        {clients.length > 0 && clients.map((c) => (
-          <span key={c} className="chip" style={{ background: "var(--accent-bg)", color: "var(--accent)" }}>{c}</span>
-        ))}
-        <span className="metadata-date">
-          {date ? formatDateDisplay(date) : ""}
-          {updated && updated !== date && ` · updated ${formatDateDisplay(updated)}`}
-        </span>
+    <>
+      {/* Details */}
+      <div className="backlinks">
+        <h4>Details</h4>
+        <div className="pills">
+          <StatusBadge status={status} />
+          {clients.map((c) => (
+            <span key={c} className="pill" style={{ background: "var(--accent-bg)", color: "var(--accent)" }}>{c}</span>
+          ))}
+          {tags.map((tag) => (
+            <span key={tag} className="pill">{tag}</span>
+          ))}
+          <span className="pill" style={{ background: "none", color: "var(--text-muted)" }}>
+            {date ? formatDateDisplay(date) : "No date"}
+            {updated && updated !== date && ` · updated ${formatDateDisplay(updated)}`}
+          </span>
+        </div>
       </div>
 
-      {/* Bottom row: linked projects + URLs */}
+      {/* Links + URLs */}
       {(links.length > 0 || urls.length > 0) && (
-        <div className="metadata-row">
-          {links.map((link) => {
-            const folderName = link.replace("../", "");
-            const target = projects.find((p) => p.folder_name === folderName);
-            return (
-              <button
-                key={link}
-                onClick={() => target && openProject(folderName, "doc")}
-                className="chip"
-                style={target
-                  ? { background: "var(--link-pill-bg)", color: "var(--link-pill-fg)", cursor: "pointer", border: "none", fontFamily: "inherit" }
-                  : { background: "var(--status-neutral-bg)", color: "var(--status-draft-fg)", cursor: "default", border: "none", fontFamily: "inherit" }
-                }
-              >
-                → {target?.title || folderName}
-              </button>
-            );
-          })}
-          {urls.map((url) => (
-            <a
-              key={url}
-              href={url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="chip"
-              style={{ background: "var(--bg-raised)", color: "var(--accent)", textDecoration: "none" }}
-            >
-              ↗ {displayUrl(url)}
-            </a>
-          ))}
+        <div className="backlinks">
+          <h4>Links</h4>
+          <div className="pills">
+            {links.map((link) => {
+              const folderName = link.replace("../", "");
+              const target = projects.find((p) => p.folder_name === folderName);
+              return (
+                <button
+                  key={link}
+                  className="pill"
+                  onClick={() => target && openProject(folderName, "doc")}
+                  style={!target ? { color: "var(--status-draft-fg)" } : undefined}
+                >
+                  → {target?.title || folderName}
+                </button>
+              );
+            })}
+            {urls.map((url) => (
+              <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="pill"
+                style={{ color: "var(--accent)", textDecoration: "none" }}>
+                ↗ {displayUrl(url)}
+              </a>
+            ))}
+          </div>
         </div>
       )}
-    </div>
+    </>
   );
 }
