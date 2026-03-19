@@ -13,9 +13,7 @@ import { FilePanel } from "../editor/FilePanel";
 // View components
 import { MetadataLinks, MetadataDetails, MetadataDates } from "../view/MetadataBar";
 import { BacklinksSection } from "../view/BacklinksSection";
-import { LinkCard } from "../view/LinkCard";
-import { ImageLightbox } from "../../components/ImageLightbox";
-import { FileIcon } from "../../components/FileIcon";
+import { GalleryTab } from "./GalleryTab";
 
 import { marked } from "marked";
 import { resolveLocalSrc, resolveMarkdownMedia } from "../../utils/media";
@@ -48,7 +46,6 @@ export function ProjectScreen() {
   const [metaOpen, setMetaOpen] = useState(true);
   const [panelOpen, setPanelOpen] = useState(true);
   const [renderedHtml, setRenderedHtml] = useState("");
-  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
   const editorRef = useRef<EditorHandle>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -159,8 +156,6 @@ export function ProjectScreen() {
     const ext = name.split(".").pop()?.toLowerCase() || "";
     return { name, ext, isImage: IMAGE_EXTS.has(ext), isVideo: VIDEO_EXTS.has(ext), src: resolveLocalSrc(name, vaultPath, currentProject) };
   });
-  const imageItems = galleryItems.filter((i) => i.isImage);
-  const imageSrcs = imageItems.map((i) => i.src);
 
   return (
     <div style={{ height: "100vh", display: "flex", flexDirection: "column", background: "var(--bg)", overflow: "hidden" }}>
@@ -199,37 +194,7 @@ export function ProjectScreen() {
       )}
 
       {projectTab === "gallery" && (
-        <div style={{ flex: 1, overflowY: "auto", padding: 24 }}>
-          {galleryItems.length > 0 && (
-            <div className={`gallery ${galleryItems.length === 1 ? "cols-1" : galleryItems.length === 2 ? "cols-2" : "cols-3"}`}>
-              {galleryItems.map((item) => (
-                <div key={item.name} className="item">
-                  {item.isImage ? (
-                    <img src={item.src} alt={item.name} loading="lazy" onClick={() => setLightboxIdx(imageItems.indexOf(item))} />
-                  ) : item.isVideo ? (
-                    <video src={item.src} controls preload="metadata" playsInline
-                      onClick={(e) => (e.currentTarget as HTMLVideoElement).requestFullscreen?.()}
-                      style={{ width: "100%", height: 240, objectFit: "cover", background: "var(--bg)", cursor: "pointer" }} />
-                  ) : (
-                    <div style={{ height: 240, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8 }}>
-                      <FileIcon extension={item.ext} size={32} />
-                      <span style={{ fontSize: "0.923rem", color: "var(--text-muted)" }}>{item.name}</span>
-                    </div>
-                  )}
-                  <div className="caption">{item.name}</div>
-                </div>
-              ))}
-            </div>
-          )}
-          {featuredUrls.length > 0 && (
-            <div style={{ marginTop: galleryItems.length > 0 ? 24 : 0 }}>
-              {featuredUrls.map((url) => <LinkCard key={url} url={url} />)}
-            </div>
-          )}
-          {galleryItems.length === 0 && featuredUrls.length === 0 && (
-            <div className="empty-state">No starred files or URLs. Star items in the Edit tab.</div>
-          )}
-        </div>
+        <GalleryTab items={galleryItems} urls={featuredUrls} />
       )}
 
       {projectTab === "edit" && (
@@ -291,9 +256,6 @@ export function ProjectScreen() {
         </div>
       )}
 
-      {lightboxIdx !== null && (
-        <ImageLightbox images={imageSrcs} currentIndex={lightboxIdx} onClose={() => setLightboxIdx(null)} onNavigate={setLightboxIdx} />
-      )}
     </div>
   );
 }

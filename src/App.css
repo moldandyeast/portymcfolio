@@ -798,6 +798,140 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 /* ── (metadata now uses .backlinks style) ── */
 
 /* ── Gallery ── */
+.gallery-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 24px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.gallery-caption {
+  padding: 6px 10px;
+  font-size: 0.769rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Grid */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  padding: 24px;
+}
+.gallery-grid-item {
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg-surface);
+}
+.gallery-grid-item img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  display: block;
+}
+.gallery-grid-item img:hover { opacity: 0.85; }
+.gallery-grid-item video {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  display: block;
+}
+
+/* Scroll — horizontal strip */
+.gallery-scroll {
+  display: flex;
+  gap: 12px;
+  padding: 24px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+}
+.gallery-scroll-item {
+  flex-shrink: 0;
+  width: 80vw;
+  max-width: 600px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg-surface);
+  scroll-snap-align: start;
+}
+.gallery-scroll-item img {
+  width: 100%;
+  height: 400px;
+  object-fit: contain;
+  background: var(--bg);
+  cursor: pointer;
+  display: block;
+}
+.gallery-scroll-item video {
+  width: 100%;
+  height: 400px;
+  object-fit: contain;
+  background: var(--bg);
+  display: block;
+}
+
+/* Carousel — one at a time */
+.gallery-carousel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.gallery-carousel-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  min-height: 0;
+}
+.gallery-carousel-main img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.gallery-carousel-main video {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.gallery-carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 12px 24px;
+  border-top: 1px solid var(--border);
+}
+.gallery-carousel-controls button {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 1.538rem;
+  cursor: pointer;
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-family: inherit;
+  transition: all 0.12s;
+}
+.gallery-carousel-controls button:hover { background: var(--hover); color: var(--text); }
+.gallery-carousel-controls button:disabled { opacity: 0.2; cursor: default; }
+.gallery-carousel-counter {
+  font-size: 0.769rem;
+  color: var(--text-muted);
+}
+
+/* Legacy gallery (used in view-content markdown) */
 .gallery {
   display: grid;
   gap: 10px;
