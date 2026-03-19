@@ -833,15 +833,13 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   border: none;
   color: var(--text-muted);
   cursor: pointer;
-  padding: 2px;
+  padding: 3px;
   border-radius: 3px;
   display: flex;
   align-items: center;
   flex-shrink: 0;
-  opacity: 0;
-  transition: opacity 0.12s;
+  transition: all 0.12s;
 }
-.gallery-grid-item:hover .gallery-copy { opacity: 1; }
 .gallery-copy:hover { color: var(--text); background: var(--hover); }
 
 /* Grid */
