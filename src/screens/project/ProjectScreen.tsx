@@ -11,7 +11,7 @@ import { FrontmatterBar } from "../editor/FrontmatterBar";
 import { FilePanel } from "../editor/FilePanel";
 
 // View components
-import { MetadataBar } from "../view/MetadataBar";
+import { MetadataLinks, MetadataDetails, MetadataDates } from "../view/MetadataBar";
 import { BacklinksSection } from "../view/BacklinksSection";
 import { LinkCard } from "../view/LinkCard";
 import { ImageLightbox } from "../../components/ImageLightbox";
@@ -187,15 +187,10 @@ export function ProjectScreen() {
         <div style={{ flex: 1, overflowY: "auto" }}>
           <div className="view-content" dangerouslySetInnerHTML={{ __html: renderedHtml }} />
           <div className="view-content">
+            <MetadataLinks urls={(frontmatter.urls as string[]) || []} />
+            <MetadataDetails status={status} tags={tags} clients={(frontmatter.clients as string[]) || []} />
             <BacklinksSection projectName={currentProject} />
-            <MetadataBar
-              status={status}
-              tags={tags}
-              date={project?.date || null}
-              updated={project?.updated || null}
-              urls={(frontmatter.urls as string[]) || []}
-              clients={(frontmatter.clients as string[]) || []}
-            />
+            <MetadataDates date={project?.date || null} updated={project?.updated || null} />
           </div>
         </div>
       )}

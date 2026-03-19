@@ -4,7 +4,7 @@ import { marked } from "marked";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { useAppStore } from "../../store";
 import * as ipc from "../../ipc";
-import { MetadataBar } from "./MetadataBar";
+import { MetadataLinks, MetadataDetails, MetadataDates } from "./MetadataBar";
 import { BacklinksSection } from "./BacklinksSection";
 import { LinkCard } from "./LinkCard";
 import { ImageLightbox } from "../../components/ImageLightbox";
@@ -144,7 +144,9 @@ export function View() {
         </div>
       </div>
 
-      <MetadataBar status={status} tags={tags} date={project?.date || null} updated={project?.updated || null} urls={featuredUrls} />
+      <MetadataLinks urls={featuredUrls} />
+            <MetadataDetails status={status} tags={tags} />
+            <MetadataDates date={project?.date || null} updated={project?.updated || null} />
 
       <div style={{ flex: 1, overflowY: "auto" }}>
         {tab === "gallery" ? (
