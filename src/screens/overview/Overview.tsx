@@ -27,6 +27,8 @@ export function Overview() {
   const setVault = useAppStore((s) => s.setVault);
   const overviewMode = useAppStore((s) => s.overviewMode);
   const setOverviewMode = useAppStore((s) => s.setOverviewMode);
+  const graphLayout = useAppStore((s) => s.graphLayout);
+  const setGraphLayout = useAppStore((s) => s.setGraphLayout);
   const showHidden = useAppStore((s) => s.showHidden);
   const toggleShowHidden = useAppStore((s) => s.toggleShowHidden);
 
@@ -106,6 +108,8 @@ export function Overview() {
         {/* Graph controls */}
         {overviewMode === "graph" && (
           <div className="sort-toggle">
+            <button className={graphLayout === "force" ? "active" : ""} onClick={() => setGraphLayout("force")}>Force</button>
+            <button className={graphLayout === "cluster" ? "active" : ""} onClick={() => setGraphLayout("cluster")}>Cluster</button>
             <button onClick={() => window.dispatchEvent(new CustomEvent("graph:fit"))}>Fit</button>
           </div>
         )}
@@ -120,7 +124,7 @@ export function Overview() {
       </div>
 
       {/* Content */}
-      {overviewMode === "list" ? <SmartList /> : <GraphView />}
+      {overviewMode === "list" ? <SmartList /> : <GraphView layout={graphLayout} />}
 
       {showNewProject && <NewProjectDialog onClose={() => setShowNewProject(false)} />}
     </div>
