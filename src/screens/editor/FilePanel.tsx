@@ -13,15 +13,17 @@ interface Props {
   featured: string[];
   urls: string[];
   featuredUrls: string[];
+  urlLabels: Record<string, string>;
   onToggleFeatured: (filename: string) => void;
   onUrlsChange: (urls: string[]) => void;
   onFeaturedUrlsChange: (urls: string[]) => void;
+  onUrlLabelsChange: (labels: Record<string, string>) => void;
   onInsertFile?: (filename: string) => void;
 }
 
 export function FilePanel({
-  vaultPath, projectName, featured, urls, featuredUrls,
-  onToggleFeatured, onUrlsChange, onFeaturedUrlsChange, onInsertFile,
+  vaultPath, projectName, featured, urls, featuredUrls, urlLabels,
+  onToggleFeatured, onUrlsChange, onFeaturedUrlsChange, onUrlLabelsChange, onInsertFile,
 }: Props) {
   const [files, setFiles] = useState<FileEntry[]>([]);
   const [dragging, setDragging] = useState(false);
@@ -132,16 +134,23 @@ export function FilePanel({
           </div>
           {urls.map((url) => {
             const isFeat = featuredUrls.includes(url);
+            const label = urlLabels[url] || "";
             return (
-              <div key={url} style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 0", borderBottom: "1px solid #222" }}>
+              <div key={url} style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 0", borderBottom: "1px solid var(--border)" }}>
                 <button
                   onClick={() => isFeat ? onFeaturedUrlsChange(featuredUrls.filter(u => u !== url)) : onFeaturedUrlsChange([...featuredUrls, url])}
                   style={{ width: 16, height: 16, borderRadius: 3, border: "none", fontSize: 8, cursor: "pointer", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: isFeat ? "var(--accent)" : "var(--border-light)", color: isFeat ? "var(--bg)" : "var(--text-muted)" }}
                 >★</button>
-                <span style={{ flex: 1, fontSize: "0.846rem", color: "var(--tag-green-fg)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  {displayUrl(url)}
-                </span>
-                <button onClick={() => { onUrlsChange(urls.filter(u => u !== url)); onFeaturedUrlsChange(featuredUrls.filter(u => u !== url)); }} style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: "1rem", fontFamily: "inherit" }}>×</button>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <input
+                    className="meta-input"
+                    value={label}
+                    onChange={(e) => onUrlLabelsChange({ ...urlLabels, [url]: e.target.value })}
+                    placeholder={displayUrl(url)}
+                    style={{ padding: "2px 4px", fontSize: "0.769rem", border: "none", background: "transparent", color: label ? "var(--text)" : "var(--text-muted)", width: "100%" }}
+                  />
+                </div>
+                <button onClick={() => { onUrlsChange(urls.filter(u => u !== url)); onFeaturedUrlsChange(featuredUrls.filter(u => u !== url)); const l = { ...urlLabels }; delete l[url]; onUrlLabelsChange(l); }} style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: "1rem", fontFamily: "inherit" }}>×</button>
               </div>
             );
           })}

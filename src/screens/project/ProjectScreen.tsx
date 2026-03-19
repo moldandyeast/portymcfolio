@@ -198,31 +198,43 @@ export function ProjectScreen() {
         <GalleryTab items={galleryItems} />
       )}
 
-      {projectTab === "links" && (
-        <div style={{ flex: 1, overflowY: "auto", padding: 24 }}>
-          {featuredUrls.length > 0 ? (
-            <div style={{ display: "flex", flexDirection: "column", gap: 2, maxWidth: 720, margin: "0 auto" }}>
-              {featuredUrls.map((url) => (
-                <div key={url} className="link-row">
-                  <span className="link-row-url">{url}</span>
-                  <button className="link-row-btn" onClick={() => { navigator.clipboard.writeText(url); }} title="Copy URL">
-                    <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
-                    </svg>
-                  </button>
-                  <button className="link-row-btn" onClick={() => window.open(url, "_blank")} title="Open in browser">
-                    <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/>
-                    </svg>
-                  </button>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="empty-state">No starred URLs. Add URLs in the Edit tab and star them.</div>
-          )}
-        </div>
-      )}
+      {projectTab === "links" && (() => {
+        const urlLabels = (frontmatter.urlLabels as Record<string, string>) || {};
+        return (
+          <div style={{ flex: 1, overflowY: "auto", padding: 24 }}>
+            {featuredUrls.length > 0 ? (
+              <div style={{ display: "flex", flexDirection: "column", gap: 4, maxWidth: 720, margin: "0 auto" }}>
+                {featuredUrls.map((url) => {
+                  const label = urlLabels[url] || "";
+                  function displayUrl(u: string): string {
+                    try { return new URL(u).hostname + (new URL(u).pathname !== "/" ? new URL(u).pathname : ""); } catch { return u; }
+                  }
+                  return (
+                    <div key={url} className="link-row" onClick={() => window.open(url, "_blank")}>
+                      <div className="link-row-info">
+                        {label && <div className="link-row-title">{label}</div>}
+                        <div className="link-row-url">{displayUrl(url)}</div>
+                      </div>
+                      <button className="link-row-btn" onClick={(e) => { e.stopPropagation(); navigator.clipboard.writeText(url); }} title="Copy URL">
+                        <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                        </svg>
+                      </button>
+                      <button className="link-row-btn" onClick={(e) => { e.stopPropagation(); window.open(url, "_blank"); }} title="Open">
+                        <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/>
+                        </svg>
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="empty-state">No starred URLs. Add URLs in the Edit tab and star them.</div>
+            )}
+          </div>
+        );
+      })()}
 
       {projectTab === "edit" && (
         <div style={{ display: "flex", flex: 1, overflow: "hidden" }}>
@@ -267,9 +279,11 @@ export function ProjectScreen() {
                   featured={featured}
                   urls={(frontmatter.urls as string[]) || []}
                   featuredUrls={featuredUrls}
+                  urlLabels={(frontmatter.urlLabels as Record<string, string>) || {}}
                   onToggleFeatured={handleToggleFeatured}
                   onUrlsChange={(urls) => handleFrontmatterChange({ ...frontmatter, urls })}
                   onFeaturedUrlsChange={(fu) => handleFrontmatterChange({ ...frontmatter, featuredUrls: fu })}
+                  onUrlLabelsChange={(labels) => handleFrontmatterChange({ ...frontmatter, urlLabels: labels })}
                   onInsertFile={handleInsertFile}
                 />
               </div>

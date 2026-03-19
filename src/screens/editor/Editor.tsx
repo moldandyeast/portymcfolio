@@ -143,9 +143,11 @@ export function Editor() {
             featured={(frontmatter.featured as string[]) || []}
             urls={(frontmatter.urls as string[]) || []}
             featuredUrls={(frontmatter.featuredUrls as string[]) || []}
+            urlLabels={(frontmatter.urlLabels as Record<string, string>) || {}}
             onToggleFeatured={handleToggleFeatured}
             onUrlsChange={(urls) => handleFrontmatterChange({ ...frontmatter, urls })}
             onFeaturedUrlsChange={(featuredUrls) => handleFrontmatterChange({ ...frontmatter, featuredUrls })}
+            onUrlLabelsChange={(labels) => handleFrontmatterChange({ ...frontmatter, urlLabels: labels })}
             onInsertFile={handleInsertFile}
           />
         )}

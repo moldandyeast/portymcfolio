@@ -974,20 +974,35 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 .backlinks .pill:hover { background: var(--hover); }
 
 /* ── Link Card ── */
-/* ── Link Row (Links tab) ── */
+/* ── Link Row (Links tab — Linktree style) ── */
 .link-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--border);
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
 }
-.link-row:last-child { border-bottom: none; }
-.link-row-url {
+.link-row:hover { border-color: var(--text-muted); background: var(--hover); }
+.link-row-info {
   flex: 1;
+  min-width: 0;
+}
+.link-row-title {
   font-size: 0.923rem;
-  color: var(--accent);
-  font-family: var(--font-mono);
+  color: var(--text);
+  font-weight: 500;
+  margin-bottom: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.link-row-url {
+  font-size: 0.769rem;
+  color: var(--text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -997,13 +1012,14 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   border: none;
   color: var(--text-muted);
   cursor: pointer;
-  padding: 4px;
+  padding: 6px;
   border-radius: 4px;
   display: flex;
   align-items: center;
+  flex-shrink: 0;
   transition: all 0.12s;
 }
-.link-row-btn:hover { color: var(--text); background: var(--hover); }
+.link-row-btn:hover { color: var(--text); background: var(--bg-raised); }
 
 .link-card {
   border: 1px solid var(--border-light);
