@@ -122,3 +122,29 @@ pub fn open_in_finder(path: String) -> Result<(), String> {
     Ok(())
 }
 
+#[tauri::command]
+pub fn copy_file_to_clipboard(
+    vault_path: String,
+    project_name: String,
+    filename: String,
+) -> Result<(), String> {
+    let file_path = Path::new(&vault_path)
+        .join(&project_name)
+        .join(&filename);
+
+    if !file_path.exists() {
+        return Err(format!("File '{}' does not exist", filename));
+    }
+
+    let path_str = file_path.to_string_lossy().to_string();
+    std::process::Command::new("osascript")
+        .arg("-e")
+        .arg(format!(
+            "set the clipboard to (read (POSIX file \"{}\") as «class furl»)",
+            path_str
+        ))
+        .output()
+        .map_err(|e| format!("Failed to copy file: {}", e))?;
+    Ok(())
+}
+

@@ -41,6 +41,10 @@ export async function copyFilesToProject(vaultPath: string, projectName: string,
   return invoke<string[]>('copy_files_to_project', { vaultPath, projectName, sourcePaths });
 }
 
+export async function copyFileToClipboard(vaultPath: string, projectName: string, filename: string): Promise<void> {
+  return invoke<void>('copy_file_to_clipboard', { vaultPath, projectName, filename });
+}
+
 export async function openInFinder(path: string): Promise<void> {
   return invoke<void>('open_in_finder', { path });
 }
