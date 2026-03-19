@@ -51,16 +51,17 @@ pub fn copy_files_to_project(
         }
 
         if src_path.is_dir() {
-            // Flatten directory contents
             if let Ok(entries) = fs::read_dir(src_path) {
                 for entry in entries.flatten() {
                     let entry_path = entry.path();
                     if entry_path.is_file() {
                         if let Some(name) = entry_path.file_name() {
-                            let dest = unique_filename(&project_dir, name.to_string_lossy().as_ref());
-                            if fs::copy(&entry_path, &dest).is_ok() {
-                                if let Some(n) = dest.file_name() {
-                                    copied.push(n.to_string_lossy().to_string());
+                            let src_size = entry_path.metadata().map(|m| m.len()).unwrap_or(0);
+                            if let Some(dest) = unique_filename(&project_dir, name.to_string_lossy().as_ref(), src_size) {
+                                if fs::copy(&entry_path, &dest).is_ok() {
+                                    if let Some(n) = dest.file_name() {
+                                        copied.push(n.to_string_lossy().to_string());
+                                    }
                                 }
                             }
                         }
@@ -68,10 +69,12 @@ pub fn copy_files_to_project(
                 }
             }
         } else if let Some(name) = src_path.file_name() {
-            let dest = unique_filename(&project_dir, name.to_string_lossy().as_ref());
-            if fs::copy(src_path, &dest).is_ok() {
-                if let Some(n) = dest.file_name() {
-                    copied.push(n.to_string_lossy().to_string());
+            let src_size = src_path.metadata().map(|m| m.len()).unwrap_or(0);
+            if let Some(dest) = unique_filename(&project_dir, name.to_string_lossy().as_ref(), src_size) {
+                if fs::copy(src_path, &dest).is_ok() {
+                    if let Some(n) = dest.file_name() {
+                        copied.push(n.to_string_lossy().to_string());
+                    }
                 }
             }
         }
@@ -80,11 +83,19 @@ pub fn copy_files_to_project(
     Ok(copied)
 }
 
-fn unique_filename(dir: &Path, name: &str) -> std::path::PathBuf {
+/// Returns None if the exact same file already exists (same name + same size), otherwise a unique path
+fn unique_filename(dir: &Path, name: &str, src_size: u64) -> Option<std::path::PathBuf> {
     let dest = dir.join(name);
     if !dest.exists() {
-        return dest;
+        return Some(dest);
     }
+    // Same name exists — check if it's the same file (same size)
+    if let Ok(meta) = dest.metadata() {
+        if meta.len() == src_size {
+            return None; // Skip duplicate
+        }
+    }
+    // Different file with same name — add suffix
     let stem = Path::new(name)
         .file_stem()
         .map(|s| s.to_string_lossy().to_string())
@@ -97,7 +108,7 @@ fn unique_filename(dir: &Path, name: &str) -> std::path::PathBuf {
     loop {
         let candidate = dir.join(format!("{}-{}{}", stem, i, ext));
         if !candidate.exists() {
-            return candidate;
+            return Some(candidate);
         }
         i += 1;
     }

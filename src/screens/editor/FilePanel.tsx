@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
+import { open } from "@tauri-apps/plugin-dialog";
 import { FileCard } from "./FileCard";
 import * as ipc from "../../ipc";
 import type { FileEntry } from "../../types";
@@ -75,8 +76,23 @@ export function FilePanel({
 
       {tab === "files" && (
         <>
-          <div className={`dropzone ${dragging ? "active" : ""}`}>
-            {dragging ? "Release to add" : "Drag files here"}
+          <div
+            className={`dropzone ${dragging ? "active" : ""}`}
+            onClick={async () => {
+              try {
+                const selected = await open({ multiple: true, directory: false });
+                if (selected) {
+                  const paths = Array.isArray(selected) ? selected : [selected];
+                  if (paths.length > 0) {
+                    await ipc.copyFilesToProject(vaultPath, projectName, paths);
+                    await loadFiles();
+                  }
+                }
+              } catch (err) { console.error("Failed to browse files:", err); }
+            }}
+            style={{ cursor: "pointer" }}
+          >
+            {dragging ? "Release to add" : "Drop or click to add files"}
           </div>
           <div className="grid">
             {files.map((file) => (
