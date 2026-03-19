@@ -759,7 +759,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 .view-content {
   max-width: 720px;
   margin: 0 auto;
-  padding: 32px 24px;
+  padding: 48px 24px 32px;
   font-family: var(--font-sans);
   font-size: 1.154rem;
   line-height: 1.75;
