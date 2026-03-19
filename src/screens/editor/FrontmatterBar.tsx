@@ -17,9 +17,10 @@ interface Frontmatter {
 interface Props {
   frontmatter: Frontmatter;
   onChange: (fm: Frontmatter) => void;
+  onRename?: (newTitle: string) => void;
 }
 
-export function FrontmatterBar({ frontmatter, onChange }: Props) {
+export function FrontmatterBar({ frontmatter, onChange, onRename }: Props) {
   const projects = useAppStore((s) => s.projects);
   const [showLinkPicker, setShowLinkPicker] = useState(false);
 
@@ -56,15 +57,27 @@ export function FrontmatterBar({ frontmatter, onChange }: Props) {
       {/* Title */}
       <div className="meta-field">
         <label className="meta-label">Title</label>
-        <div className="input-clearable">
-          <input
-            className="meta-input"
-            value={title}
-            onChange={(e) => onChange({ ...frontmatter, title: e.target.value })}
-            placeholder="Project title"
-          />
-          {title && <button className="input-clear" onClick={() => onChange({ ...frontmatter, title: "" })}>×</button>}
-        </div>
+        <input
+          className="meta-input"
+          value={title}
+          onChange={(e) => onChange({ ...frontmatter, title: e.target.value })}
+          onBlur={(e) => {
+            const val = e.target.value.trim();
+            if (!val) {
+              // Revert to current title — can't be empty
+              onChange({ ...frontmatter, title: title });
+              return;
+            }
+            if (val !== title) {
+              onChange({ ...frontmatter, title: val });
+              onRename?.(val);
+            }
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+          }}
+          placeholder="Project title"
+        />
       </div>
 
       {/* Date */}

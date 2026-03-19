@@ -146,6 +146,20 @@ export function ProjectScreen() {
     editorRef.current.insertFile(filename);
   }
 
+  async function handleRename(newTitle: string) {
+    // Convert title to folder name: lowercase, spaces to hyphens
+    const newFolderName = newTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    if (!newFolderName || newFolderName === currentProject) return;
+    try {
+      const updated = await ipc.renameProject(vaultPath, currentProject, newFolderName);
+      useAppStore.getState().removeProject(currentProject);
+      useAppStore.getState().addProject(updated);
+      useAppStore.getState().openProject(newFolderName, projectTab);
+    } catch (err) {
+      console.error("Failed to rename project:", err);
+    }
+  }
+
   if (!loaded) {
     return <div className="empty-state" style={{ height: "100vh" }}>Loading...</div>;
   }
@@ -236,7 +250,7 @@ export function ProjectScreen() {
                 <IconSidebarLeft size={12} />
               </div>
               <div className="collapsible-body">
-                <FrontmatterBar frontmatter={frontmatter} onChange={handleFrontmatterChange} />
+                <FrontmatterBar frontmatter={frontmatter} onChange={handleFrontmatterChange} onRename={handleRename} />
               </div>
             </div>
           ) : (
