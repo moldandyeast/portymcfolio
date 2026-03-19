@@ -80,36 +80,31 @@ export function GalleryTab({ items }: Props) {
         </div>
       )}
 
-      {/* Scroll — portfolio-style */}
+      {/* Scroll — portfolio */}
       {view === "scroll" && (
         <div className="portfolio-scroll" ref={scrollRef}>
-          <div className="portfolio-spacer" />
           {mediaItems.map((item, i) => {
-            // Alternating layout: full, right-offset, left-offset, medium centered
-            const layouts = [
-              { width: "85%", marginLeft: "0", marginRight: "auto" },
-              { width: "60%", marginLeft: "auto", marginRight: "0" },
-              { width: "100%", marginLeft: "0", marginRight: "0" },
-              { width: "70%", marginLeft: "auto", marginRight: "auto" },
-              { width: "55%", marginLeft: "0", marginRight: "auto" },
-              { width: "75%", marginLeft: "auto", marginRight: "0" },
+            const patterns = [
+              "p-full",
+              "p-right-sm",
+              "p-left-md",
+              "p-center",
+              "p-left-sm",
+              "p-right-md",
+              "p-full",
+              "p-center-sm",
             ];
-            const layout = layouts[i % layouts.length];
             return (
-              <div key={item.name} className="portfolio-item" style={{ width: layout.width, marginLeft: layout.marginLeft, marginRight: layout.marginRight }}>
-                <div className="portfolio-media">
-                  {item.isImage ? (
-                    <img src={item.src} alt={item.name}
-                      onClick={() => setLightboxIdx(imageSrcs.indexOf(item.src))} />
-                  ) : (
-                    <video src={item.src} preload="metadata" playsInline muted autoPlay loop />
-                  )}
-                </div>
-                <div className="portfolio-caption">{item.name}</div>
+              <div key={item.name} className={`portfolio-item ${patterns[i % patterns.length]}`}>
+                {item.isImage ? (
+                  <img src={item.src} alt=""
+                    onClick={() => setLightboxIdx(imageSrcs.indexOf(item.src))} />
+                ) : (
+                  <video src={item.src} preload="metadata" playsInline muted autoPlay loop />
+                )}
               </div>
             );
           })}
-          <div className="portfolio-spacer" />
         </div>
       )}
 
