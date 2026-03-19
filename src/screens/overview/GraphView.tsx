@@ -86,9 +86,15 @@ function getNodeColor(node: Node, tagColorMap: Map<string, string>): string {
 
 export function GraphView() {
   const svgRef = useRef<SVGSVGElement>(null);
-  const projects = useAppStore((s) => s.projects);
+  const allProjects = useAppStore((s) => s.projects);
+  const showHidden = useAppStore((s) => s.showHidden);
   const activeTags = useAppStore((s) => s.activeTags);
   const openProject = useAppStore((s) => s.openProject);
+
+  const projects = useMemo(() =>
+    showHidden ? allProjects : allProjects.filter((p) => !p.extra_fields?.hidden),
+    [allProjects, showHidden]
+  );
 
   const tagColorMap = useMemo(() => {
     const colors = getTagColors();
