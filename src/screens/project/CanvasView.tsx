@@ -290,7 +290,6 @@ export function CanvasView({ items, allFiles, canvasItems, onCanvasChange }: Pro
 
       <div className="canvas-toolbar">
         <button onClick={addText}>+ Text</button>
-        <button onClick={fitAll}>Fit</button>
         <button onClick={() => setPanelOpen(!panelOpen)}>{panelOpen ? "Hide Files" : "Files"}</button>
       </div>
 
@@ -390,8 +389,9 @@ export function CanvasView({ items, allFiles, canvasItems, onCanvasChange }: Pro
         </div>
       )}
 
-      <div className="canvas-zoom" onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); }} style={{ cursor: "pointer" }} title="Reset">
-        {Math.round(zoom * 100)}%
+      <div className="canvas-zoom">
+        <button onClick={fitAll} title="Fit all">Fit</button>
+        <button onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); }} title="Reset to 100%">{Math.round(zoom * 100)}%</button>
       </div>
 
       {lightboxIdx !== null && (
