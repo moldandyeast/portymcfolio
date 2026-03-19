@@ -14,6 +14,7 @@ import { FilePanel } from "../editor/FilePanel";
 import { MetadataLinks, MetadataDetails, MetadataDates } from "../view/MetadataBar";
 import { BacklinksSection } from "../view/BacklinksSection";
 import { CanvasView } from "./CanvasView";
+import { CarouselView } from "./CarouselView";
 
 import { marked } from "marked";
 import { resolveLocalSrc, resolveMarkdownMedia } from "../../utils/media";
@@ -242,20 +243,7 @@ export function ProjectScreen() {
         const media = galleryItems.filter((i) => i.isImage || i.isVideo);
         if (media.length === 0) return <div className="empty-state">No starred files.</div>;
         return (
-          <>
-            <div className="gallery-carousel-main">
-              {media[carouselIdx]?.isImage ? (
-                <img src={media[carouselIdx].src} alt="" />
-              ) : (
-                <video key={media[carouselIdx]?.src} src={media[carouselIdx]?.src} controls preload="metadata" playsInline autoPlay muted />
-              )}
-            </div>
-            <div className="gallery-carousel-controls">
-              <button onClick={() => setCarouselIdx(Math.max(0, carouselIdx - 1))} disabled={carouselIdx === 0}>‹</button>
-              <span className="gallery-carousel-counter">{carouselIdx + 1} / {media.length}</span>
-              <button onClick={() => setCarouselIdx(Math.min(media.length - 1, carouselIdx + 1))} disabled={carouselIdx === media.length - 1}>›</button>
-            </div>
-          </>
+          <CarouselView media={media} carouselIdx={carouselIdx} setCarouselIdx={setCarouselIdx} />
         );
       })()}
 
