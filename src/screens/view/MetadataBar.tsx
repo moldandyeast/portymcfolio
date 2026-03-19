@@ -48,8 +48,17 @@ export function MetadataBar({ status, tags, date, updated, urls = [], clients = 
         <div className="backlinks">
           <h4>Date</h4>
           <div className="pills">
-            {date && <span className="pill">{formatDateDisplay(date)}</span>}
-            {updated && updated !== date && <span className="pill" style={{ color: "var(--text-muted)" }}>Updated {formatDateDisplay(updated)}</span>}
+            {date && <button className="pill" onClick={() => {
+              // Extract year or year-month for search
+              const searchTerm = date.length >= 7 ? date.slice(0, 7) : date;
+              useAppStore.getState().setSearchQuery(searchTerm);
+              useAppStore.getState().setSearchOpen(true);
+            }}>{formatDateDisplay(date)}</button>}
+            {updated && updated !== date && <button className="pill" onClick={() => {
+              const searchTerm = updated.length >= 7 ? updated.slice(0, 7) : updated;
+              useAppStore.getState().setSearchQuery(searchTerm);
+              useAppStore.getState().setSearchOpen(true);
+            }} style={{ color: "var(--text-muted)" }}>Updated {formatDateDisplay(updated)}</button>}
           </div>
         </div>
       )}
