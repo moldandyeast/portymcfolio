@@ -137,14 +137,26 @@ pub fn copy_file_to_clipboard(
     }
 
     let path_str = file_path.to_string_lossy().to_string();
-    std::process::Command::new("osascript")
+    let script = format!(
+        r#"
+        use framework "AppKit"
+        set thePath to "{}"
+        set theURL to current application's NSURL's fileURLWithPath:thePath
+        set thePasteboard to current application's NSPasteboard's generalPasteboard()
+        thePasteboard's clearContents()
+        thePasteboard's writeObjects:{{theURL}}
+        "#,
+        path_str
+    );
+    let output = std::process::Command::new("osascript")
         .arg("-e")
-        .arg(format!(
-            "set the clipboard to (read (POSIX file \"{}\") as «class furl»)",
-            path_str
-        ))
+        .arg(&script)
         .output()
         .map_err(|e| format!("Failed to copy file: {}", e))?;
+
+    if !output.status.success() {
+        return Err(format!("osascript failed: {}", String::from_utf8_lossy(&output.stderr)));
+    }
     Ok(())
 }
 
