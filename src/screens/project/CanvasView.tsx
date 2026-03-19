@@ -175,7 +175,15 @@ export function CanvasView({ items, canvasItems, onCanvasChange }: Props) {
               {item?.isImage ? (
                 <img src={src} alt="" draggable={false} />
               ) : item?.isVideo ? (
-                <video src={src} muted preload="metadata" playsInline />
+                <>
+                  <video src={src} muted preload="metadata" playsInline
+                    style={{ pointerEvents: isSelected ? "auto" : "none" }}
+                    controls={isSelected}
+                  />
+                  {!isSelected && (
+                    <div className="canvas-play-overlay">▶</div>
+                  )}
+                </>
               ) : null}
 
               {/* Resize handle */}
