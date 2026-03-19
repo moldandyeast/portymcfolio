@@ -1,11 +1,10 @@
-import { convertFileSrc } from "@tauri-apps/api/core";
+import { resolveLocalSrc } from "../utils/media";
 
-// Use Tauri's asset protocol directly — no IPC roundtrip, no base64
 export function getFileUrl(vaultPath: string, projectName: string, filename: string): string {
-  return convertFileSrc(`${vaultPath}/${projectName}/${filename}`);
+  return resolveLocalSrc(filename, vaultPath, projectName);
 }
 
 export function useFileUrl(vaultPath: string, projectName: string, filename: string | null): string | null {
   if (!filename) return null;
-  return convertFileSrc(`${vaultPath}/${projectName}/${filename}`);
+  return resolveLocalSrc(filename, vaultPath, projectName);
 }

@@ -41,10 +41,6 @@ export async function copyFilesToProject(vaultPath: string, projectName: string,
   return invoke<string[]>('copy_files_to_project', { vaultPath, projectName, sourcePaths });
 }
 
-export async function readFileBase64(vaultPath: string, projectName: string, filename: string): Promise<string> {
-  return invoke<string>('read_file_base64', { vaultPath, projectName, filename });
-}
-
 export async function openInFinder(path: string): Promise<void> {
   return invoke<void>('open_in_finder', { path });
 }

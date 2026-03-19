@@ -18,7 +18,7 @@ import { ImageLightbox } from "../../components/ImageLightbox";
 import { FileIcon } from "../../components/FileIcon";
 
 import { marked } from "marked";
-import { convertFileSrc } from "@tauri-apps/api/core";
+import { resolveLocalSrc, resolveMarkdownMedia } from "../../utils/media";
 
 const IMAGE_EXTS = new Set(["png", "jpg", "jpeg", "gif", "svg", "webp"]);
 const VIDEO_EXTS = new Set(["mp4", "mov", "webm"]);
@@ -32,25 +32,6 @@ function parseFrontmatter(content: string): { frontmatter: Record<string, unknow
 
 function serializeReadme(fm: Record<string, unknown>, body: string): string {
   return `---\n${stringify(fm, { lineWidth: 0 }).trim()}\n---\n${body}`;
-}
-
-function preprocessMarkdown(md: string, vaultPath: string, projectName: string): string {
-  let out = md;
-  out = out.replace(/\[▶\s*([^\]]+)\]\(([^)]+)\)/g, (_m, _t, src) => {
-    const url = src.startsWith("http") ? src : convertFileSrc(`${vaultPath}/${projectName}/${src}`);
-    return `<video src="${url}" controls style="width:100%;border-radius:8px;margin:16px 0;background:var(--bg)"></video>`;
-  });
-  out = out.replace(/\[📎\s*([^\]]+)\]\(([^)]+)\)/g, (_m, text) =>
-    `<span style="display:inline-flex;align-items:center;gap:4px;padding:4px 12px;background:var(--bg-raised);border-radius:6px;font-size:0.923rem;color:var(--text-secondary)">📎 ${text}</span>`
-  );
-  out = out.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_m, alt, src) => {
-    if (src.startsWith("http") || src.startsWith("data:")) return _m;
-    return `![${alt}](${convertFileSrc(`${vaultPath}/${projectName}/${src}`)})`;
-  });
-  out = out.replace(/\[([^\]]+)\]\(\.\.\/([^)]+)\)/g, (_m, text, folder) =>
-    `<span class="project-link" data-folder="${folder}">${text}</span>`
-  );
-  return out;
 }
 
 export function ProjectScreen() {
@@ -89,7 +70,7 @@ export function ProjectScreen() {
   // Render markdown for doc tab
   useEffect(() => {
     if (!loaded || projectTab !== "doc") return;
-    const processed = preprocessMarkdown(body, vaultPath, currentProject);
+    const processed = resolveMarkdownMedia(body, vaultPath, currentProject);
     const result = marked.parse(processed, { breaks: true });
     if (result instanceof Promise) result.then(setRenderedHtml);
     else setRenderedHtml(result);
@@ -172,7 +153,7 @@ export function ProjectScreen() {
 
   const galleryItems = featured.map((name) => {
     const ext = name.split(".").pop()?.toLowerCase() || "";
-    return { name, ext, isImage: IMAGE_EXTS.has(ext), isVideo: VIDEO_EXTS.has(ext), src: convertFileSrc(`${vaultPath}/${currentProject}/${name}`) };
+    return { name, ext, isImage: IMAGE_EXTS.has(ext), isVideo: VIDEO_EXTS.has(ext), src: resolveLocalSrc(name, vaultPath, currentProject) };
   });
   const imageItems = galleryItems.filter((i) => i.isImage);
   const imageSrcs = imageItems.map((i) => i.src);
