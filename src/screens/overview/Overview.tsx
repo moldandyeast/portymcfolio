@@ -6,11 +6,20 @@ import { NewProjectDialog } from "./NewProjectDialog";
 import { GraphView } from "./GraphView";
 import { TagPicker } from "../../components/TagPicker";
 import * as ipc from "../../ipc";
+import type { SortField } from "../../types";
+
+const SORT_OPTIONS: { field: SortField; label: string }[] = [
+  { field: "updated", label: "Recent" },
+  { field: "title", label: "A–Z" },
+  { field: "status", label: "Status" },
+];
 
 export function Overview() {
   const vaultPath = useAppStore((s) => s.vaultPath)!;
   const activeTags = useAppStore((s) => s.activeTags);
   const toggleTag = useAppStore((s) => s.toggleTag);
+  const sortField = useAppStore((s) => s.sortField);
+  const setSortField = useAppStore((s) => s.setSortField);
   const setSearchOpen = useAppStore((s) => s.setSearchOpen);
   const setVault = useAppStore((s) => s.setVault);
   const overviewMode = useAppStore((s) => s.overviewMode);
@@ -65,34 +74,35 @@ export function Overview() {
         </div>
       </div>
 
-      {/* Filter chips bar */}
-      {(activeTags.length > 0 || showFilterPicker) && (
-        <div className="filter-bar">
-          {activeTags.map((tag) => (
-            <span key={tag} className="chip" style={{ background: "var(--accent-bg)", color: "var(--accent)" }}>
-              {tag}
-              <button className="chip-remove" onClick={() => toggleTag(tag)}>×</button>
-            </span>
-          ))}
-          {!showFilterPicker && (
-            <button className="chip chip-add" onClick={() => setShowFilterPicker(true)}>+ filter</button>
-          )}
-          {showFilterPicker && (
-            <TagPicker
-              onSelect={(tag) => { toggleTag(tag); setShowFilterPicker(false); }}
-              onClose={() => setShowFilterPicker(false)}
-              exclude={activeTags}
-            />
-          )}
-        </div>
-      )}
+      {/* Filter + sort bar */}
+      <div className="filter-bar">
+        {activeTags.map((tag) => (
+          <span key={tag} className="chip" style={{ background: "var(--accent-bg)", color: "var(--accent)" }}>
+            {tag}
+            <button className="chip-remove" onClick={() => toggleTag(tag)}>×</button>
+          </span>
+        ))}
+        <button className="chip chip-add" onClick={() => setShowFilterPicker(true)}>+ filter</button>
 
-      {/* Filter add button when no filters active */}
-      {activeTags.length === 0 && !showFilterPicker && (
-        <div className="filter-bar">
-          <button className="chip chip-add" onClick={() => setShowFilterPicker(true)}>+ filter</button>
+        <span style={{ flex: 1 }} />
+
+        {/* Sort toggle */}
+        <div className="sort-toggle">
+          {SORT_OPTIONS.map(({ field, label }) => (
+            <button key={field} className={sortField === field ? "active" : ""} onClick={() => setSortField(field)}>
+              {label}
+            </button>
+          ))}
         </div>
-      )}
+
+        {showFilterPicker && (
+          <TagPicker
+            onSelect={(tag) => { toggleTag(tag); setShowFilterPicker(false); }}
+            onClose={() => setShowFilterPicker(false)}
+            exclude={activeTags}
+          />
+        )}
+      </div>
 
       {/* Content */}
       {overviewMode === "list" ? <SmartList /> : <GraphView />}

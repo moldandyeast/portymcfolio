@@ -263,6 +263,26 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   position: relative;
 }
 
+/* ── Sort Toggle ── */
+.sort-toggle {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.sort-toggle button {
+  padding: 2px 8px;
+  font-size: 0.692rem;
+  font-family: inherit;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: 3px;
+  transition: all 0.12s;
+}
+.sort-toggle button.active { color: var(--text); background: var(--bg-raised); }
+.sort-toggle button:hover:not(.active) { color: var(--text-secondary); }
+
 /* ── Section Header ── */
 .section-header {
   padding: 10px 16px 4px;
