@@ -70,7 +70,7 @@ export function FilePanel({
   }
 
   return (
-    <div className="canvas-drawer" style={{ position: "relative", boxShadow: "none", borderLeft: "1px solid var(--border)" }}>
+    <div style={{ display: "flex", flexDirection: "column", flex: 1, overflow: "hidden" }}>
       {/* Tabs */}
       <div className="canvas-drawer-header">
         <div style={{ display: "flex", gap: 12 }}>
