@@ -1,9 +1,13 @@
 import { useState, useEffect, useCallback } from "react";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { open } from "@tauri-apps/plugin-dialog";
-import { FileCard } from "./FileCard";
+import { MediaImage, MediaVideo } from "../../components/Media";
+import { FileIcon } from "../../components/FileIcon";
+import { useFileUrl } from "../../hooks/useFileUrl";
 import * as ipc from "../../ipc";
 import type { FileEntry } from "../../types";
+
+const VIDEO_EXTS = new Set(["mp4", "mov", "webm"]);
 
 type Tab = "files" | "urls";
 
@@ -66,18 +70,25 @@ export function FilePanel({
   }
 
   return (
-    <div className="file-panel">
-      <div style={{ display: "flex", borderBottom: "1px solid #2a2a2a", flexShrink: 0 }}>
-        <button onClick={() => setTab("files")} style={tabStyle(tab === "files")}>
-          Files ({files.length})
-        </button>
-        <button onClick={() => setTab("urls")} style={tabStyle(tab === "urls")}>
-          URLs ({urls.length})
-        </button>
+    <div className="canvas-drawer" style={{ position: "relative", boxShadow: "none", borderLeft: "1px solid var(--border)" }}>
+      {/* Tabs */}
+      <div className="canvas-drawer-header">
+        <div style={{ display: "flex", gap: 12 }}>
+          <button onClick={() => setTab("files")}
+            style={{ background: "none", border: "none", fontFamily: "inherit", fontSize: "0.846rem", cursor: "pointer", color: tab === "files" ? "var(--text)" : "var(--text-muted)", fontWeight: tab === "files" ? 500 : 400 }}>
+            Files ({files.length})
+          </button>
+          <button onClick={() => setTab("urls")}
+            style={{ background: "none", border: "none", fontFamily: "inherit", fontSize: "0.846rem", cursor: "pointer", color: tab === "urls" ? "var(--text)" : "var(--text-muted)", fontWeight: tab === "urls" ? 500 : 400 }}>
+            URLs ({urls.length})
+          </button>
+        </div>
       </div>
 
+      {/* Files tab */}
       {tab === "files" && (
-        <>
+        <div className="canvas-drawer-list">
+          {/* Drop/browse zone */}
           <div
             className={`dropzone ${dragging ? "active" : ""}`}
             onClick={async () => {
@@ -85,72 +96,66 @@ export function FilePanel({
                 const selected = await open({ multiple: true, directory: false });
                 if (selected) {
                   const paths = Array.isArray(selected) ? selected : [selected];
-                  if (paths.length > 0) {
-                    await ipc.copyFilesToProject(vaultPath, projectName, paths);
-                    await loadFiles();
-                  }
+                  if (paths.length > 0) { await ipc.copyFilesToProject(vaultPath, projectName, paths); await loadFiles(); }
                 }
-              } catch (err) { console.error("Failed to browse files:", err); }
+              } catch (err) { console.error("Failed to browse:", err); }
             }}
-            style={{ cursor: "pointer" }}
+            style={{ cursor: "pointer", margin: 6, marginBottom: 4 }}
           >
-            {dragging ? "Release to add" : "Drop or click to add files"}
+            {dragging ? "Release to add" : "Drop or click to add"}
           </div>
-          <div className="grid">
-            {files.map((file) => (
-              <FileCard
+
+          {files.map((file) => {
+            const isFeat = featured.includes(file.name);
+            const isVideo = VIDEO_EXTS.has(file.extension.toLowerCase());
+            const isMedia = file.is_image || isVideo;
+            return (
+              <FileItem
                 key={file.name}
                 file={file}
                 vaultPath={vaultPath}
                 projectName={projectName}
-                isFeatured={featured.includes(file.name)}
+                isMedia={isMedia}
+                isVideo={isVideo}
+                isFeatured={isFeat}
                 onToggleFeatured={() => onToggleFeatured(file.name)}
-                onDelete={() => ipc.deleteFile(vaultPath, projectName, file.name).then(loadFiles)}
                 onInsert={onInsertFile ? () => onInsertFile(file.name) : undefined}
+                onDelete={() => ipc.deleteFile(vaultPath, projectName, file.name).then(loadFiles)}
               />
-            ))}
-          </div>
-        </>
+            );
+          })}
+        </div>
       )}
 
+      {/* URLs tab */}
       {tab === "urls" && (
-        <div style={{ flex: 1, overflow: "auto", padding: 8 }}>
-          <div style={{ marginBottom: 8 }}>
+        <div className="canvas-drawer-list" style={{ padding: 6 }}>
+          <div style={{ marginBottom: 6 }}>
             {addingUrl ? (
-              <input
-                autoFocus
-                value={urlInput}
+              <input autoFocus value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter") handleAddUrl(); if (e.key === "Escape") { setUrlInput(""); setAddingUrl(false); } }}
                 onBlur={() => { if (!urlInput.trim()) setAddingUrl(false); }}
-                placeholder="https://..."
-                className="meta-input"
-              />
+                placeholder="https://..." className="meta-input" />
             ) : (
-              <button onClick={() => setAddingUrl(true)} className="dropzone" style={{ width: "100%", margin: 0, cursor: "pointer" }}>
-                + Add URL
-              </button>
+              <div className="dropzone" onClick={() => setAddingUrl(true)} style={{ cursor: "pointer", margin: 0 }}>+ Add URL</div>
             )}
           </div>
           {urls.map((url) => {
             const isFeat = featuredUrls.includes(url);
             const label = urlLabels[url] || "";
             return (
-              <div key={url} style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 0", borderBottom: "1px solid var(--border)" }}>
-                <button
-                  onClick={() => isFeat ? onFeaturedUrlsChange(featuredUrls.filter(u => u !== url)) : onFeaturedUrlsChange([...featuredUrls, url])}
-                  style={{ width: 16, height: 16, borderRadius: 3, border: "none", fontSize: 8, cursor: "pointer", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: isFeat ? "var(--accent)" : "var(--border-light)", color: isFeat ? "var(--bg)" : "var(--text-muted)" }}
-                >★</button>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <input
-                    className="meta-input"
-                    value={label}
+              <div key={url} className="canvas-drawer-item">
+                <button onClick={() => isFeat ? onFeaturedUrlsChange(featuredUrls.filter(u => u !== url)) : onFeaturedUrlsChange([...featuredUrls, url])}
+                  style={{ width: 16, height: 16, borderRadius: 3, border: "none", fontSize: 8, cursor: "pointer", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: isFeat ? "var(--accent)" : "var(--border-light)", color: isFeat ? "var(--bg)" : "var(--text-muted)" }}>★</button>
+                <div className="canvas-drawer-info" style={{ flex: 1 }}>
+                  <input className="meta-input" value={label}
                     onChange={(e) => onUrlLabelsChange({ ...urlLabels, [url]: e.target.value })}
                     placeholder={displayUrl(url)}
-                    style={{ padding: "2px 4px", fontSize: "0.769rem", border: "none", background: "transparent", color: label ? "var(--text)" : "var(--text-muted)", width: "100%" }}
-                  />
+                    style={{ padding: "1px 4px", fontSize: "0.769rem", border: "none", background: "transparent", color: label ? "var(--text)" : "var(--text-muted)", width: "100%" }} />
                 </div>
-                <button onClick={() => { onUrlsChange(urls.filter(u => u !== url)); onFeaturedUrlsChange(featuredUrls.filter(u => u !== url)); const l = { ...urlLabels }; delete l[url]; onUrlLabelsChange(l); }} style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: "1rem", fontFamily: "inherit" }}>×</button>
+                <button onClick={() => { onUrlsChange(urls.filter(u => u !== url)); onFeaturedUrlsChange(featuredUrls.filter(u => u !== url)); const l = { ...urlLabels }; delete l[url]; onUrlLabelsChange(l); }}
+                  style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: "0.923rem" }}>×</button>
               </div>
             );
           })}
@@ -160,11 +165,39 @@ export function FilePanel({
   );
 }
 
-function tabStyle(active: boolean): React.CSSProperties {
-  return {
-    flex: 1, padding: "8px 0", fontSize: "0.846rem", fontFamily: "inherit",
-    background: "none", border: "none", cursor: "pointer", textAlign: "center",
-    color: active ? "var(--text)" : "var(--text-muted)",
-    borderBottom: active ? "2px solid #4a9eff" : "2px solid transparent",
-  };
+// Individual file item — matches canvas drawer style
+function FileItem({ file, vaultPath, projectName, isMedia, isVideo, isFeatured, onToggleFeatured, onInsert, onDelete }: {
+  file: FileEntry; vaultPath: string; projectName: string;
+  isMedia: boolean; isVideo: boolean; isFeatured: boolean;
+  onToggleFeatured: () => void; onInsert?: () => void; onDelete: () => void;
+}) {
+  const url = useFileUrl(vaultPath, projectName, isMedia ? file.name : null);
+
+  return (
+    <div className="canvas-drawer-item" onContextMenu={(e) => { e.preventDefault(); if (window.confirm(`Delete ${file.name}?`)) onDelete(); }}>
+      {/* Star */}
+      <button onClick={onToggleFeatured}
+        style={{ width: 16, height: 16, borderRadius: 3, border: "none", fontSize: 8, cursor: "pointer", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: isFeatured ? "var(--accent)" : "var(--border-light)", color: isFeatured ? "var(--bg)" : "var(--text-muted)" }}>★</button>
+
+      {/* Thumbnail */}
+      <div className="canvas-drawer-thumb">
+        {file.is_image && url ? (
+          <MediaImage src={url} alt={file.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        ) : isVideo && url ? (
+          <MediaVideo src={url} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        ) : (
+          <FileIcon extension={file.extension} size={16} />
+        )}
+      </div>
+
+      {/* Name */}
+      <span className="canvas-drawer-name" style={{ flex: 1 }}>{file.name}</span>
+
+      {/* Insert button */}
+      {onInsert && (
+        <button onClick={onInsert} title="Insert into doc"
+          style={{ background: "none", border: "none", color: "var(--accent)", cursor: "pointer", fontSize: "0.846rem", flexShrink: 0, padding: "2px 4px" }}>+</button>
+      )}
+    </div>
+  );
 }
