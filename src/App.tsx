@@ -115,7 +115,7 @@ function App() {
   if (!vaultPath) {
     return (
       <div className="welcome">
-        <h1>DesignVault</h1>
+        <h1>Porty McFolio</h1>
         <p>Select a folder to use as your vault.</p>
         <button className="btn btn-primary" style={{ padding: "8px 24px", fontSize: 13 }} onClick={handleSelectVault}>
           Select Vault

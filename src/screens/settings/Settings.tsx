@@ -5,9 +5,9 @@ import type { ThemePreset } from "./themes";
 import { FONT_PRESETS, SYSTEM_MONO_FONTS, SYSTEM_SANS_FONTS, isFontAvailable, loadFontConfig, saveFontConfig, applyFonts } from "./fonts";
 import type { FontConfig } from "./fonts";
 
-const CUSTOM_COLORS_KEY = "designvault:customColors";
-const PRESET_KEY = "designvault:preset";
-const ACCENT_KEY = "designvault:accent";
+const CUSTOM_COLORS_KEY = "porty:customColors";
+const PRESET_KEY = "porty:preset";
+const ACCENT_KEY = "porty:accent";
 
 interface ColorVar { key: string; label: string }
 const ADVANCED_GROUPS = [
@@ -391,7 +391,7 @@ function FontSection() {
           The quick brown fox jumps over the lazy dog.
         </div>
         <div style={{ fontFamily: "var(--font-mono)", fontSize: "0.923rem", color: "var(--text-muted)" }}>
-          const vault = new DesignVault();
+          const vault = new PortyMcFolio();
         </div>
       </div>
     </div>

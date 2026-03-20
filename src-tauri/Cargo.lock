@@ -726,28 +726,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "designvault"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "notify",
- "notify-debouncer-mini",
- "reqwest 0.12.28",
- "scraper",
- "serde",
- "serde_json",
- "serde_yaml",
- "tauri",
- "tauri-build",
- "tauri-plugin-dialog",
- "tauri-plugin-fs",
- "tauri-plugin-opener",
- "tauri-plugin-shell",
- "tempfile",
- "tokio",
-]
-
-[[package]]
 name = "digest"
 version = "0.10.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2982,6 +2960,28 @@ dependencies = [
  "pin-project-lite",
  "rustix",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "porty-mcfolio"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "notify",
+ "notify-debouncer-mini",
+ "reqwest 0.12.28",
+ "scraper",
+ "serde",
+ "serde_json",
+ "serde_yaml",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-dialog",
+ "tauri-plugin-fs",
+ "tauri-plugin-opener",
+ "tauri-plugin-shell",
+ "tempfile",
+ "tokio",
 ]
 
 [[package]]

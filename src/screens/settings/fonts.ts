@@ -15,7 +15,7 @@ export const FONT_PRESETS: FontPreset[] = [
   { id: "nunito", name: "Nunito", mono: "'SF Mono', 'Menlo', monospace", sans: "'Nunito', sans-serif", category: "curated" },
 ];
 
-const FONTS_KEY = "designvault:fonts";
+const FONTS_KEY = "porty:fonts";
 
 export interface FontConfig {
   presetId: string | null;

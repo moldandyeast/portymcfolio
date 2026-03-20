@@ -179,7 +179,7 @@ fn build_project(
 }
 
 fn load_cache(vault_path: &Path) -> VaultCache {
-    let cache_path = vault_path.join(".designvault-cache.json");
+    let cache_path = vault_path.join(".porty-cache.json");
     if let Ok(data) = fs::read_to_string(&cache_path) {
         serde_json::from_str(&data).unwrap_or(VaultCache {
             entries: Vec::new(),
@@ -192,7 +192,7 @@ fn load_cache(vault_path: &Path) -> VaultCache {
 }
 
 fn save_cache(vault_path: &Path, cache: &VaultCache) {
-    let cache_path = vault_path.join(".designvault-cache.json");
+    let cache_path = vault_path.join(".porty-cache.json");
     if let Ok(data) = serde_json::to_string_pretty(cache) {
         let _ = fs::write(cache_path, data);
     }

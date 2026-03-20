@@ -1,9 +1,9 @@
 import { create } from 'zustand';
 import type { GraphLayout, OverviewMode, Project, ProjectTab, Screen, SortDir, SortField, Theme } from './types';
 
-const RECENT_VAULTS_KEY = 'designvault:recentVaults';
-const THEME_KEY = 'designvault:theme';
-const SHOW_HIDDEN_KEY = 'designvault:showHidden';
+const RECENT_VAULTS_KEY = 'porty:recentVaults';
+const THEME_KEY = 'porty:theme';
+const SHOW_HIDDEN_KEY = 'porty:showHidden';
 const MAX_RECENT = 5;
 
 function loadRecentVaults(): string[] {

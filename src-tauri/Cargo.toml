@@ -1,12 +1,12 @@
 [package]
-name = "designvault"
+name = "porty-mcfolio"
 version = "0.1.0"
 description = "Local-first design work organizer"
 authors = ["rm"]
 edition = "2021"
 
 [lib]
-name = "designvault_lib"
+name = "porty_mcfolio_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

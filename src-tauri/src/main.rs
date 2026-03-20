@@ -2,5 +2,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    designvault_lib::run()
+    porty_mcfolio_lib::run()
 }
