@@ -1,5 +1,6 @@
 import { memo } from "react";
 import { StatusBadge } from "../../components/StatusBadge";
+import { MediaImage, MediaVideo } from "../../components/Media";
 import { useAppStore } from "../../store";
 import { useFileUrl } from "../../hooks/useFileUrl";
 import type { Project } from "../../types";
@@ -25,9 +26,9 @@ export const ProjectRow = memo(function ProjectRow({ project }: Props) {
       <div className="thumb">
         {thumbnail ? (
           isVideo ? (
-            <video src={thumbnail} muted preload="metadata" playsInline style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+            <MediaVideo src={thumbnail} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           ) : (
-            <img src={thumbnail} alt="" onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
+            <MediaImage src={thumbnail} alt={project.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           )
         ) : (
           <div style={{

@@ -1,5 +1,6 @@
 import { memo } from "react";
 import { FileIcon } from "../../components/FileIcon";
+import { MediaImage, MediaVideo } from "../../components/Media";
 import { useFileUrl } from "../../hooks/useFileUrl";
 import type { FileEntry } from "../../types";
 
@@ -16,7 +17,8 @@ interface Props {
 }
 
 export const FileCard = memo(function FileCard({ file, vaultPath, projectName, isFeatured, onToggleFeatured, onDelete, onInsert }: Props) {
-  const url = useFileUrl(vaultPath, projectName, (file.is_image || VIDEO_EXTS.has(file.extension.toLowerCase())) ? file.name : null);
+  const isMedia = file.is_image || VIDEO_EXTS.has(file.extension.toLowerCase());
+  const url = useFileUrl(vaultPath, projectName, isMedia ? file.name : null);
   const isVideo = VIDEO_EXTS.has(file.extension.toLowerCase());
 
   return (
@@ -26,12 +28,9 @@ export const FileCard = memo(function FileCard({ file, vaultPath, projectName, i
     >
       <div className="preview">
         {file.is_image && url ? (
-          <img src={url} alt={file.name} onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
+          <MediaImage src={url} alt={file.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
         ) : isVideo && url ? (
-          <video src={url} preload="metadata" muted playsInline
-            style={{ width: "100%", height: "100%", objectFit: "cover" }}
-            onError={(e) => { (e.target as HTMLVideoElement).style.display = "none"; }}
-          />
+          <MediaVideo src={url} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
         ) : (
           <FileIcon extension={file.extension} />
         )}

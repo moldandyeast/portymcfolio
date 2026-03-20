@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { MediaImage, MediaVideo } from "../../components/Media";
 
 interface MediaItem {
   name: string;
@@ -32,9 +33,9 @@ export function CarouselView({ media, carouselIdx, setCarouselIdx }: Props) {
     <>
       <div className="gallery-carousel-main">
         {item.isImage ? (
-          <img src={item.src} alt="" />
+          <MediaImage src={item.src} alt={item.name} />
         ) : (
-          <video key={item.src} src={item.src} controls preload="metadata" playsInline autoPlay muted />
+          <MediaVideo key={item.src} src={item.src} controls autoPlay muted />
         )}
       </div>
       <div className="gallery-carousel-controls">

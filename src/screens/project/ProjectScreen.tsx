@@ -15,6 +15,7 @@ import { MetadataLinks, MetadataDetails, MetadataDates } from "../view/MetadataB
 import { BacklinksSection } from "../view/BacklinksSection";
 import { CanvasView } from "./CanvasView";
 import { CarouselView } from "./CarouselView";
+import { MediaImage, MediaVideo } from "../../components/Media";
 
 import { marked } from "marked";
 import { resolveLocalSrc, resolveMarkdownMedia } from "../../utils/media";
@@ -227,9 +228,9 @@ export function ProjectScreen() {
             {galleryItems.filter((i) => i.isImage || i.isVideo).map((item) => (
               <div key={item.name} className="gallery-grid-item">
                 {item.isImage ? (
-                  <img src={item.src} alt={item.name} loading="lazy" />
+                  <MediaImage src={item.src} alt={item.name} />
                 ) : (
-                  <video src={item.src} controls preload="metadata" playsInline />
+                  <MediaVideo src={item.src} controls />
                 )}
                 <div className="gallery-caption">
                   <span>{item.name}</span>
