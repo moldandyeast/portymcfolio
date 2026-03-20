@@ -3,6 +3,7 @@ import type { GraphLayout, OverviewMode, Project, ProjectTab, Screen, SortDir, S
 
 const RECENT_VAULTS_KEY = 'designvault:recentVaults';
 const THEME_KEY = 'designvault:theme';
+const SHOW_HIDDEN_KEY = 'designvault:showHidden';
 const MAX_RECENT = 5;
 
 function loadRecentVaults(): string[] {
@@ -69,7 +70,7 @@ export const useAppStore = create<AppState>((set) => ({
   activeTags: [],
   searchQuery: '',
   searchOpen: false,
-  showHidden: false,
+  showHidden: localStorage.getItem(SHOW_HIDDEN_KEY) === 'true',
   theme: (localStorage.getItem(THEME_KEY) as Theme) || 'dark',
 
   setVault: (path, projects) =>
@@ -131,5 +132,9 @@ export const useAppStore = create<AppState>((set) => ({
     set({ theme });
   },
 
-  toggleShowHidden: () => set((state) => ({ showHidden: !state.showHidden })),
+  toggleShowHidden: () => set((state) => {
+    const next = !state.showHidden;
+    localStorage.setItem(SHOW_HIDDEN_KEY, String(next));
+    return { showHidden: next };
+  }),
 }));
