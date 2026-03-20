@@ -462,6 +462,60 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   flex-direction: column;
   flex: 1;
 }
+
+/* ── File List Items ── */
+.file-list-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  transition: background 0.1s;
+}
+.file-list-item:hover { background: var(--hover); }
+.file-list-thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--bg-raised);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.file-list-thumb img,
+.file-list-thumb video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.file-list-name {
+  flex: 1;
+  font-size: 0.769rem;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.file-list-action {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.769rem;
+  flex-shrink: 0;
+  transition: all 0.12s;
+}
+.file-list-action:hover { background: var(--bg-raised); color: var(--text); }
+.file-list-action.active { color: var(--accent); }
 .file-panel .header {
   padding: 10px 14px;
   border-bottom: 1px solid var(--border);

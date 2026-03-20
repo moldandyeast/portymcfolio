@@ -174,29 +174,27 @@ function FileItem({ file, vaultPath, projectName, isMedia, isVideo, isFeatured, 
   const url = useFileUrl(vaultPath, projectName, isMedia ? file.name : null);
 
   return (
-    <div className="canvas-drawer-item" onContextMenu={(e) => { e.preventDefault(); if (window.confirm(`Delete ${file.name}?`)) onDelete(); }}>
-      {/* Star */}
-      <button onClick={onToggleFeatured}
-        style={{ width: 16, height: 16, borderRadius: 3, border: "none", fontSize: 8, cursor: "pointer", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: isFeatured ? "var(--accent)" : "var(--border-light)", color: isFeatured ? "var(--bg)" : "var(--text-muted)" }}>★</button>
-
+    <div className="file-list-item" onContextMenu={(e) => { e.preventDefault(); if (window.confirm(`Delete ${file.name}?`)) onDelete(); }}>
       {/* Thumbnail */}
-      <div className="canvas-drawer-thumb">
+      <div className="file-list-thumb">
         {file.is_image && url ? (
           <MediaImage src={url} alt={file.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
         ) : isVideo && url ? (
           <MediaVideo src={url} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
         ) : (
-          <FileIcon extension={file.extension} size={16} />
+          <FileIcon extension={file.extension} size={18} />
         )}
       </div>
 
       {/* Name */}
-      <span className="canvas-drawer-name" style={{ flex: 1 }}>{file.name}</span>
+      <span className="file-list-name">{file.name}</span>
 
-      {/* Insert button */}
+      {/* Star */}
+      <button className={`file-list-action ${isFeatured ? "active" : ""}`} onClick={onToggleFeatured} title={isFeatured ? "Unstar" : "Star"}>★</button>
+
+      {/* Insert */}
       {onInsert && (
-        <button onClick={onInsert} title="Insert into doc"
-          style={{ background: "none", border: "none", color: "var(--accent)", cursor: "pointer", fontSize: "0.846rem", flexShrink: 0, padding: "2px 4px" }}>+</button>
+        <button className="file-list-action" onClick={onInsert} title="Insert into doc">+</button>
       )}
     </div>
   );
