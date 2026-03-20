@@ -90,7 +90,7 @@ export function FilePanel({
         <div className="canvas-drawer-list">
           {/* Drop/browse zone */}
           <div
-            className={`dropzone ${dragging ? "active" : ""}`}
+            className={`file-dropzone ${dragging ? "active" : ""}`}
             onClick={async () => {
               try {
                 const selected = await open({ multiple: true, directory: false });
@@ -100,9 +100,9 @@ export function FilePanel({
                 }
               } catch (err) { console.error("Failed to browse:", err); }
             }}
-            style={{ cursor: "pointer", margin: 6, marginBottom: 4 }}
           >
-            {dragging ? "Release to add" : "Drop or click to add"}
+            <span className="dropzone-icon">+</span>
+            {dragging ? "Release to add files" : "Drop or browse files"}
           </div>
 
           {files.map((file) => {
