@@ -34,6 +34,7 @@ export interface AppState {
   activeTags: string[];
   searchQuery: string;
   searchOpen: boolean;
+  newProjectOpen: boolean;
   showHidden: boolean;
   theme: Theme;
 
@@ -48,6 +49,7 @@ export interface AppState {
   toggleSortDir: () => void;
   toggleTag: (tag: string) => void;
   setSearchOpen: (open: boolean) => void;
+  setNewProjectOpen: (open: boolean) => void;
   setSearchQuery: (query: string) => void;
   updateProject: (project: Project) => void;
   removeProject: (folderName: string) => void;
@@ -70,6 +72,7 @@ export const useAppStore = create<AppState>((set) => ({
   activeTags: [],
   searchQuery: '',
   searchOpen: false,
+  newProjectOpen: false,
   showHidden: localStorage.getItem(SHOW_HIDDEN_KEY) === 'true',
   theme: (localStorage.getItem(THEME_KEY) as Theme) || 'dark',
 
@@ -107,6 +110,7 @@ export const useAppStore = create<AppState>((set) => ({
     }),
 
   setSearchOpen: (open) => set({ searchOpen: open }),
+  setNewProjectOpen: (open) => set({ newProjectOpen: open }),
 
   setSearchQuery: (query) => set({ searchQuery: query }),
 

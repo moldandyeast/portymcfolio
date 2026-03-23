@@ -2,7 +2,7 @@
 name = "porty-mcfolio"
 version = "0.1.0"
 description = "Local-first design work organizer"
-authors = ["rm"]
+authors = []
 edition = "2021"
 
 [lib]
@@ -26,7 +26,6 @@ notify-debouncer-mini = "0.5"
 reqwest = { version = "0.12", features = ["blocking"] }
 scraper = "0.22"
 tokio = { version = "1", features = ["full"] }
-base64 = "0.22"
 
 [dev-dependencies]
 tempfile = "3.27.0"

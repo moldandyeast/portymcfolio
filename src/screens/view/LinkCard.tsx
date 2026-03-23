@@ -43,7 +43,7 @@ export const LinkCard = memo(function LinkCard({ url }: Props) {
               border: "none",
               background: "var(--bg-surface)",
             }}
-            sandbox="allow-scripts allow-same-origin allow-popups"
+            sandbox="allow-scripts allow-popups"
           />
           <button
             onClick={() => setExpanded(false)}

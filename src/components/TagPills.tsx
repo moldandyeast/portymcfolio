@@ -1,17 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { TagPicker } from "./TagPicker";
 
-const TAG_COUNT = 6;
-function getComputedColor(name: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#888";
-}
-
-function getTagColor(tag: string) {
-  let hash = 0;
-  for (let i = 0; i < tag.length; i++) hash = tag.charCodeAt(i) + ((hash << 5) - hash);
-  const idx = Math.abs(hash) % TAG_COUNT;
-  return { text: getComputedColor(`--tag-${idx}-fg`), bg: getComputedColor(`--tag-${idx}-bg`) };
-}
 
 interface Props {
   tags: string[];
@@ -38,17 +27,14 @@ export function TagPills({ tags, onChange, readOnly }: Props) {
 
   return (
     <div className="chip-list">
-      {tags.map((tag) => {
-        const c = getTagColor(tag);
-        return (
-          <span key={tag} className="chip" style={{ color: c.text, backgroundColor: c.bg }}>
-            {tag}
-            {!readOnly && onChange && (
-              <button className="chip-remove" onClick={() => onChange(tags.filter((t) => t !== tag))}>×</button>
-            )}
-          </span>
-        );
-      })}
+      {tags.map((tag) => (
+        <span key={tag} className="chip">
+          {tag}
+          {!readOnly && onChange && (
+            <button className="chip-remove" onClick={() => onChange(tags.filter((t) => t !== tag))}>×</button>
+          )}
+        </span>
+      ))}
       {!readOnly && onChange && (
         <button ref={btnRef} className="chip chip-add" onClick={() => setShowPicker(true)}>+ tag</button>
       )}

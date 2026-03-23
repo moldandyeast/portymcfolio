@@ -60,6 +60,12 @@ function App() {
         e.preventDefault();
         useAppStore.getState().setSearchOpen(true);
       }
+      // Cmd+N: new project
+      if ((e.metaKey || e.ctrlKey) && e.key === "n") {
+        e.preventDefault();
+        useAppStore.getState().goHome();
+        useAppStore.getState().setNewProjectOpen(true);
+      }
       // Cmd+1-5: project tabs
       if ((e.metaKey || e.ctrlKey) && currentProject) {
         const tabMap: Record<string, string> = { "1": "doc", "2": "canvas", "3": "carousel", "4": "grid", "5": "links", "0": "edit" };

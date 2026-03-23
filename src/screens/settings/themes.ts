@@ -22,11 +22,11 @@ export const PRESETS: ThemePreset[] = [
     id: "solarized",
     name: "Solarized",
     mode: "light",
-    accent: "#268bd2",
+    accent: "#2563eb",
     colors: {
-      "--bg": "#fdf6e3", "--bg-surface": "#eee8d5", "--bg-raised": "#e8e1cb",
-      "--border": "#d6ccb1", "--border-light": "#c9bfa0", "--hover": "#eee8d5",
-      "--text": "#073642", "--text-secondary": "#586e75", "--text-muted": "#93a1a1",
+      "--bg": "#ffffff", "--bg-surface": "#f9fafb", "--bg-raised": "#f3f4f6",
+      "--border": "#e5e7eb", "--border-light": "#d1d5db", "--hover": "#f3f4f6",
+      "--text": "#111827", "--text-secondary": "#6b7280", "--text-muted": "#9ca3af",
     },
   },
 ];

@@ -66,21 +66,32 @@ export function CanvasView({ items, allFiles, canvasItems, onCanvasChange, vault
   }, [allFiles, items]);
   const imageSrcs = allFiles.filter((i) => i.isImage).map((i) => i.src);
 
-  // No auto-populate — canvas starts empty, user adds files intentionally
+  // Refs for values used in drop handler (avoids re-subscribing on every change)
+  const canvasItemsRef = useRef(canvasItems);
+  const onCanvasChangeRef = useRef(onCanvasChange);
+  const onFilesAddedRef = useRef(onFilesAdded);
+  const panRef = useRef(pan);
+  const zoomRef = useRef(zoom);
+  canvasItemsRef.current = canvasItems;
+  onCanvasChangeRef.current = onCanvasChange;
+  onFilesAddedRef.current = onFilesAdded;
+  panRef.current = pan;
+  zoomRef.current = zoom;
 
-  // Handle native file drops from Finder
+  // Handle native file drops from Finder — subscribe once per project
   useEffect(() => {
+    let cancelled = false;
     let unlisten: (() => void) | null = null;
     getCurrentWebviewWindow().onDragDropEvent(async (event) => {
+      if (cancelled) return;
       if (event.payload.type === "drop" && event.payload.paths.length > 0) {
         try {
-          // Copy files into project folder
           const copied = await ipc.copyFilesToProject(vaultPath, projectName, event.payload.paths);
+          if (cancelled) return;
           if (copied.length > 0) {
-            // Add each to canvas at center
             const rect = containerRef.current?.getBoundingClientRect();
-            const cx = rect ? (rect.width / 2 - pan.x) / zoom : 200;
-            const cy = rect ? (rect.height / 2 - pan.y) / zoom : 200;
+            const cx = rect ? (rect.width / 2 - panRef.current.x) / zoomRef.current : 200;
+            const cy = rect ? (rect.height / 2 - panRef.current.y) / zoomRef.current : 200;
             const newItems: CanvasItem[] = copied.map((name, i) => ({
               id: newId(),
               type: "media" as const,
@@ -90,16 +101,19 @@ export function CanvasView({ items, allFiles, canvasItems, onCanvasChange, vault
               w: 400,
               h: 300,
             }));
-            onCanvasChange([...canvasItems, ...newItems]);
-            onFilesAdded?.();
+            onCanvasChangeRef.current([...canvasItemsRef.current, ...newItems]);
+            onFilesAddedRef.current?.();
           }
         } catch (err) {
           console.error("Failed to drop files onto canvas:", err);
         }
       }
-    }).then((fn) => { unlisten = fn; });
-    return () => { unlisten?.(); };
-  }, [vaultPath, projectName, canvasItems, onCanvasChange, onFilesAdded, pan, zoom]);
+    }).then((fn) => {
+      if (cancelled) fn(); // Already cleaned up — immediately unsubscribe
+      else unlisten = fn;
+    });
+    return () => { cancelled = true; unlisten?.(); };
+  }, [vaultPath, projectName]);
 
   // Global pointer handlers
   function onPointerDownBg(e: React.PointerEvent) {

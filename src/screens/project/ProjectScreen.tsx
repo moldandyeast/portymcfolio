@@ -18,10 +18,29 @@ import { CarouselView } from "./CarouselView";
 import { MediaImage, MediaVideo } from "../../components/Media";
 
 import { marked } from "marked";
-import { resolveLocalSrc, resolveMarkdownMedia } from "../../utils/media";
+import DOMPurify from 'dompurify';
+
+// DOMPurify config: allow video elements in rendered markdown
+const PURIFY_CONFIG = {
+  ADD_TAGS: ['video'],
+  ADD_ATTR: ['controls', 'preload', 'playsinline', 'autoplay', 'muted', 'loop'],
+};
+
+// WebKit's DOMParser (used internally by DOMPurify) strips asset:// URLs
+// because the custom scheme isn't registered in the isolated parsing document.
+// Work around by swapping to a safe https placeholder before sanitizing, then restoring.
+const ASSET_PLACEHOLDER = 'https://tauri-asset.localhost/';
+const ASSET_PLACEHOLDER_RE = /https:\/\/tauri-asset\.localhost\//g;
+
+function sanitizeHtml(html: string): string {
+  const swapped = html.replace(/asset:\/\/localhost\//g, ASSET_PLACEHOLDER);
+  const clean = DOMPurify.sanitize(swapped, PURIFY_CONFIG);
+  return clean.replace(ASSET_PLACEHOLDER_RE, 'asset://localhost/');
+}
+import { resolveLocalSrc, resolveMarkdownMedia, VIDEO_EXTS } from "../../utils/media";
+import { displayUrl } from "../../utils/url";
 
 const IMAGE_EXTS = new Set(["png", "jpg", "jpeg", "gif", "svg", "webp"]);
-const VIDEO_EXTS = new Set(["mp4", "mov", "webm"]);
 
 function parseFrontmatter(content: string): { frontmatter: Record<string, unknown>; body: string } {
   const match = content.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
@@ -53,8 +72,10 @@ export function ProjectScreen() {
   const editorRef = useRef<EditorHandle>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fmRef = useRef(frontmatter);
+  const bodyRef = useRef(body);
   const projectRef = useRef(project);
   fmRef.current = frontmatter;
+  bodyRef.current = body;
   projectRef.current = project;
 
   // Load README
@@ -87,6 +108,8 @@ export function ProjectScreen() {
     return () => document.removeEventListener("click", handleClick);
   }, []);
 
+  const saveRef = useRef<(fm: Record<string, unknown>, b: string) => void>(null!);
+
   const save = useCallback((fm: Record<string, unknown>, b: string) => {
     // Auto-set updated timestamp
     const now = new Date().toISOString().slice(0, 10);
@@ -108,6 +131,7 @@ export function ProjectScreen() {
       });
     }
   }, [vaultPath, currentProject]);
+  saveRef.current = save;
 
   function handleBodyChange(newBody: string) {
     setBody(newBody);
@@ -115,10 +139,18 @@ export function ProjectScreen() {
     saveTimer.current = setTimeout(() => save(fmRef.current, newBody), 1000);
   }
 
+  // Flush any pending save on unmount so edits aren't lost
+  useEffect(() => () => {
+    if (saveTimer.current) {
+      clearTimeout(saveTimer.current);
+      saveRef.current(fmRef.current, bodyRef.current);
+    }
+  }, []);
+
   function handleFrontmatterChange(fm: Record<string, unknown>) {
     setFrontmatter(fm);
     fmRef.current = fm;
-    save(fm, body);
+    save(fm, bodyRef.current);
   }
 
   function handleToggleFeatured(filename: string) {
@@ -136,6 +168,12 @@ export function ProjectScreen() {
     // Convert title to folder name: lowercase, spaces to hyphens
     const newFolderName = newTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     if (!newFolderName || newFolderName === currentProject) return;
+    // Flush any pending save before renaming the folder
+    if (saveTimer.current) {
+      clearTimeout(saveTimer.current);
+      saveTimer.current = null;
+      save(fmRef.current, bodyRef.current);
+    }
     try {
       const updated = await ipc.renameProject(vaultPath, currentProject, newFolderName);
       useAppStore.getState().removeProject(currentProject);
@@ -201,7 +239,7 @@ export function ProjectScreen() {
       {/* Tab content */}
       {projectTab === "doc" && (
         <div style={{ flex: 1, overflowY: "auto" }}>
-          <div className="view-content" dangerouslySetInnerHTML={{ __html: renderedHtml }} />
+          <div className="view-content" dangerouslySetInnerHTML={{ __html: sanitizeHtml(renderedHtml) }} />
           <div className="view-content">
             <MetadataLinks urls={(frontmatter.urls as string[]) || []} />
             <MetadataDetails status={status} tags={tags} clients={(frontmatter.clients as string[]) || []} />
@@ -219,6 +257,13 @@ export function ProjectScreen() {
           onCanvasChange={(ci) => handleFrontmatterChange({ ...frontmatter, canvasItems: ci })}
           vaultPath={vaultPath}
           projectName={currentProject}
+          onFilesAdded={async () => {
+            try {
+              const files = await ipc.getFileList(vaultPath, currentProject);
+              const p = projectRef.current;
+              if (p) useAppStore.getState().updateProject({ ...p, files });
+            } catch {}
+          }}
         />
       )}
 
@@ -265,9 +310,6 @@ export function ProjectScreen() {
               <div style={{ display: "flex", flexDirection: "column", gap: 4, maxWidth: 720, margin: "0 auto" }}>
                 {featuredUrls.map((url) => {
                   const label = urlLabels[url] || "";
-                  function displayUrl(u: string): string {
-                    try { return new URL(u).hostname + (new URL(u).pathname !== "/" ? new URL(u).pathname : ""); } catch { return u; }
-                  }
                   return (
                     <div key={url} className="link-row" onClick={() => ipc.openInFinder(url)}>
                       <div className="link-row-info">

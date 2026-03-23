@@ -227,14 +227,15 @@ pub fn parse_vault(vault_path: &Path) -> Result<VaultIndex, String> {
             continue;
         }
 
-        let readme_path = path.join("README.md");
-        if !readme_path.exists() {
-            // Also check for readme.md (case-insensitive)
-            let alt_readme = path.join("readme.md");
-            if !alt_readme.exists() {
-                continue;
-            }
-        }
+        // Find whichever README variant exists (case-insensitive)
+        let readme_path = ["README.md", "readme.md"]
+            .iter()
+            .map(|name| path.join(name))
+            .find(|p| p.exists());
+        let readme_path = match readme_path {
+            Some(p) => p,
+            None => continue,
+        };
 
         let files = list_files(&path);
         let readme_mtime = get_readme_mtime(&readme_path);
@@ -289,10 +290,11 @@ pub fn parse_single_project(vault_path: &Path, folder_name: &str) -> Option<Proj
     if !project_path.is_dir() {
         return None;
     }
-    let readme_path = project_path.join("README.md");
-    if !readme_path.exists() {
-        return None;
-    }
+    // Find whichever README variant exists (case-insensitive)
+    let readme_path = ["README.md", "readme.md"]
+        .iter()
+        .map(|name| project_path.join(name))
+        .find(|p| p.exists())?;
     let files = list_files(&project_path);
     let (frontmatter, body) = parse_readme(&readme_path);
     Some(build_project(folder_name, &frontmatter, &body, files))

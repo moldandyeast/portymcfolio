@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-
-const STATUSES = ["draft", "in-progress", "review", "shipped", "paused", "archived"];
+import { loadStatuses } from "../screens/settings/statuses";
 
 function statusClass(status: string): string {
   const s = status.toLowerCase();
@@ -41,7 +40,7 @@ export function StatusBadge({ status, onChange }: Props) {
       </button>
       {open && (
         <div className="status-dropdown">
-          {STATUSES.map((s) => (
+          {loadStatuses().map((s) => (
             <button
               key={s}
               className={statusClass(s)}

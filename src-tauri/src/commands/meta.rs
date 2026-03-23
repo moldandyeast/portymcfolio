@@ -4,6 +4,9 @@ use crate::types::LinkMeta;
 
 #[tauri::command]
 pub async fn fetch_link_meta(url: String) -> Result<LinkMeta, String> {
+    if !url.starts_with("http://") && !url.starts_with("https://") {
+        return Err(format!("Invalid URL scheme: only http and https are allowed"));
+    }
     let result = tokio::task::spawn_blocking(move || fetch_meta_blocking(&url))
         .await
         .map_err(|e| format!("Task join error: {}", e))?;
@@ -28,7 +31,7 @@ fn fetch_meta_blocking(url: &str) -> LinkMeta {
         }
     };
 
-    let response = match client.get(url).header("User-Agent", "DesignVault/0.1").send() {
+    let response = match client.get(url).header("User-Agent", "PortyMcFolio/0.1").send() {
         Ok(r) => r,
         Err(_) => {
             return LinkMeta {

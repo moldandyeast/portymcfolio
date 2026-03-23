@@ -1,9 +1,15 @@
 import { convertFileSrc } from "@tauri-apps/api/core";
 
+export const VIDEO_EXTS = new Set(["mp4", "mov", "webm"]);
+
 // Single source of truth for resolving local file paths to webview-accessible URLs
 export function resolveLocalSrc(filename: string, vaultPath: string, projectName: string): string {
   if (filename.startsWith("http") || filename.startsWith("data:") || filename.startsWith("asset:") || filename.startsWith("blob:")) {
     return filename;
+  }
+  // If it's already an absolute path, use it directly
+  if (filename.startsWith("/")) {
+    return convertFileSrc(filename);
   }
   return convertFileSrc(`${vaultPath}/${projectName}/${filename}`);
 }
@@ -43,8 +49,12 @@ const ASSET_RE = /!\[([^\]]*)\]\(((?:asset:\/\/|https?:\/\/asset\.localhost)[^)]
 
 export function stripAssetUrls(md: string): string {
   return md.replace(ASSET_RE, (_m, alt, src) => {
+    // The URL is asset://localhost/<encodeURIComponent(fullPath)>
+    // Decode the last segment, then extract just the basename
     const parts = src.split("/");
-    const filename = decodeURIComponent(parts[parts.length - 1]);
-    return `![${alt}](${filename})`;
+    const decoded = decodeURIComponent(parts[parts.length - 1]);
+    // decoded may be a full path like /Users/someone/.../file.png — extract just the filename
+    const basename = decoded.split("/").pop() || decoded;
+    return `![${alt}](${basename})`;
   });
 }

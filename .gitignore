@@ -24,3 +24,11 @@ dist-ssr
 *.sw?
 .superpowers/
 .designvault-cache.json
+.porty-cache.json
+
+# Tauri build artifacts
+src-tauri/target/
+src-tauri/gen/
+
+# Docs (internal planning)
+docs/superpowers/

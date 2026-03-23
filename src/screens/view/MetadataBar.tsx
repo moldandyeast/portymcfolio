@@ -1,13 +1,11 @@
 import { formatDateDisplay } from "../../components/DatePicker";
 import { useAppStore } from "../../store";
+import { displayUrl } from "../../utils/url";
 
 
 // Split into three exported components so ProjectScreen can order them with BacklinksSection in between
 
 export function MetadataLinks({ urls = [] }: { urls?: string[] }) {
-  function displayUrl(url: string): string {
-    try { return new URL(url).hostname; } catch { return url; }
-  }
 
   if (urls.length === 0) return null;
   return (

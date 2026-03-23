@@ -6,8 +6,8 @@ import { FileIcon } from "../../components/FileIcon";
 import { useFileUrl } from "../../hooks/useFileUrl";
 import * as ipc from "../../ipc";
 import type { FileEntry } from "../../types";
-
-const VIDEO_EXTS = new Set(["mp4", "mov", "webm"]);
+import { displayUrl } from "../../utils/url";
+import { VIDEO_EXTS } from "../../utils/media";
 
 type Tab = "files" | "urls";
 
@@ -43,18 +43,23 @@ export function FilePanel({
   useEffect(() => { loadFiles(); }, [loadFiles]);
 
   useEffect(() => {
+    let cancelled = false;
     let unlisten: (() => void) | null = null;
     getCurrentWebviewWindow().onDragDropEvent(async (event) => {
+      if (cancelled) return;
       if (event.payload.type === "over") setDragging(true);
       else if (event.payload.type === "drop") {
         setDragging(false);
         if (event.payload.paths.length > 0) {
-          try { await ipc.copyFilesToProject(vaultPath, projectName, event.payload.paths); await loadFiles(); }
+          try { await ipc.copyFilesToProject(vaultPath, projectName, event.payload.paths); if (!cancelled) await loadFiles(); }
           catch (err) { console.error("Failed to copy files:", err); }
         }
       } else if (event.payload.type === "leave") setDragging(false);
-    }).then((fn) => { unlisten = fn; });
-    return () => { unlisten?.(); };
+    }).then((fn) => {
+      if (cancelled) fn();
+      else unlisten = fn;
+    });
+    return () => { cancelled = true; unlisten?.(); };
   }, [vaultPath, projectName, loadFiles]);
 
   function handleAddUrl() {
@@ -63,10 +68,6 @@ export function FilePanel({
     const fullUrl = url.startsWith("http") ? url : `https://${url}`;
     if (!urls.includes(fullUrl)) onUrlsChange([...urls, fullUrl]);
     setUrlInput(""); setAddingUrl(false);
-  }
-
-  function displayUrl(url: string): string {
-    try { return new URL(url).hostname; } catch { return url; }
   }
 
   return (

@@ -33,7 +33,7 @@ pub fn list_projects(vault_path: String) -> Result<VaultIndex, String> {
 
 #[tauri::command]
 pub fn create_project(vault_path: String, name: String) -> Result<Project, String> {
-    let project_path = Path::new(&vault_path).join(&name);
+    let project_path = super::safe_project_path(&vault_path, &name)?;
 
     if project_path.exists() {
         return Err(format!("Project '{}' already exists", name));
@@ -63,8 +63,8 @@ pub fn rename_project(
     new_name: String,
 ) -> Result<Project, String> {
     let vault = Path::new(&vault_path);
-    let old_path = vault.join(&old_name);
-    let new_path = vault.join(&new_name);
+    let old_path = super::safe_project_path(&vault_path, &old_name)?;
+    let new_path = super::safe_project_path(&vault_path, &new_name)?;
 
     if !old_path.exists() {
         return Err(format!("Project '{}' does not exist", old_name));
@@ -82,7 +82,7 @@ pub fn rename_project(
 
 #[tauri::command]
 pub fn delete_project(vault_path: String, name: String) -> Result<(), String> {
-    let project_path = Path::new(&vault_path).join(&name);
+    let project_path = super::safe_project_path(&vault_path, &name)?;
 
     if !project_path.exists() {
         return Err(format!("Project '{}' does not exist", name));

@@ -6,7 +6,7 @@ use crate::types::FileEntry;
 
 #[tauri::command]
 pub fn get_file_list(vault_path: String, project_name: String) -> Result<Vec<FileEntry>, String> {
-    let project_path = Path::new(&vault_path).join(&project_name);
+    let project_path = super::safe_project_path(&vault_path, &project_name)?;
     if !project_path.is_dir() {
         return Err(format!("Project '{}' does not exist", project_name));
     }
@@ -19,13 +19,8 @@ pub fn delete_file(
     project_name: String,
     filename: String,
 ) -> Result<(), String> {
-    let file_path = Path::new(&vault_path)
-        .join(&project_name)
-        .join(&filename);
-
-    if !file_path.exists() {
-        return Err(format!("File '{}' does not exist", filename));
-    }
+    let project_path = super::safe_project_path(&vault_path, &project_name)?;
+    let file_path = super::safe_file_path(&project_path, &filename)?;
 
     fs::remove_file(&file_path)
         .map_err(|e| format!("Failed to delete file: {}", e))
@@ -37,7 +32,7 @@ pub fn copy_files_to_project(
     project_name: String,
     source_paths: Vec<String>,
 ) -> Result<Vec<String>, String> {
-    let project_dir = Path::new(&vault_path).join(&project_name);
+    let project_dir = super::safe_project_path(&vault_path, &project_name)?;
     if !project_dir.is_dir() {
         return Err(format!("Project '{}' does not exist", project_name));
     }
@@ -115,6 +110,14 @@ fn unique_filename(dir: &Path, name: &str, src_size: u64) -> Option<std::path::P
 
 #[tauri::command]
 pub fn open_in_finder(path: String) -> Result<(), String> {
+    // Allow http/https URLs through directly; for filesystem paths require the path to exist
+    if path.starts_with("http://") || path.starts_with("https://") {
+        // Valid URL scheme — pass through to `open`
+    } else if std::path::Path::new(&path).exists() {
+        // Existing filesystem path — safe to open in Finder
+    } else {
+        return Err(format!("Invalid path: must be an http/https URL or an existing filesystem path"));
+    }
     std::process::Command::new("open")
         .arg(&path)
         .spawn()
@@ -128,15 +131,12 @@ pub fn copy_file_to_clipboard(
     project_name: String,
     filename: String,
 ) -> Result<(), String> {
-    let file_path = Path::new(&vault_path)
-        .join(&project_name)
-        .join(&filename);
+    let project_path = super::safe_project_path(&vault_path, &project_name)?;
+    let file_path = super::safe_file_path(&project_path, &filename)?;
 
-    if !file_path.exists() {
-        return Err(format!("File '{}' does not exist", filename));
-    }
-
-    let path_str = file_path.to_string_lossy().to_string();
+    // Escape double quotes so a filename like foo"bar cannot break out of the
+    // AppleScript string literal (osascript command injection).
+    let path_str = file_path.to_string_lossy().replace('"', "\\\"");
     let script = format!(
         r#"
         use framework "AppKit"

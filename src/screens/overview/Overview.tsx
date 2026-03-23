@@ -32,7 +32,8 @@ export function Overview() {
   const showHidden = useAppStore((s) => s.showHidden);
   const toggleShowHidden = useAppStore((s) => s.toggleShowHidden);
 
-  const [showNewProject, setShowNewProject] = useState(false);
+  const showNewProject = useAppStore((s) => s.newProjectOpen);
+  const setShowNewProject = useAppStore((s) => s.setNewProjectOpen);
   const [showFilterPicker, setShowFilterPicker] = useState(false);
 
   async function handleChangeVault() {
@@ -65,7 +66,7 @@ export function Overview() {
         </button>
 
         <div className="topbar-right">
-          <button className="btn btn-primary" onClick={() => setShowNewProject(true)}>+ New</button>
+          <button className="btn btn-primary" onClick={() => setShowNewProject(true)} title="New project (⌘N)">+ New</button>
           <button className="btn-ghost" onClick={toggleShowHidden} title={showHidden ? "Hide hidden" : "Show hidden"}>
             <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               {showHidden ? (
@@ -87,7 +88,16 @@ export function Overview() {
             <button className="chip-remove" onClick={() => toggleTag(tag)}>×</button>
           </span>
         ))}
-        <button className="chip chip-add" onClick={() => setShowFilterPicker(true)}>+ filter</button>
+        <div style={{ position: "relative" }}>
+          <button className="chip chip-add" onClick={() => setShowFilterPicker(true)}>+ filter</button>
+          {showFilterPicker && (
+            <TagPicker
+              onSelect={(tag) => { toggleTag(tag); setShowFilterPicker(false); }}
+              onClose={() => setShowFilterPicker(false)}
+              exclude={activeTags}
+            />
+          )}
+        </div>
 
         <span style={{ flex: 1 }} />
 
@@ -114,19 +124,13 @@ export function Overview() {
           </div>
         )}
 
-        {showFilterPicker && (
-          <TagPicker
-            onSelect={(tag) => { toggleTag(tag); setShowFilterPicker(false); }}
-            onClose={() => setShowFilterPicker(false)}
-            exclude={activeTags}
-          />
-        )}
       </div>
 
       {/* Content */}
       {overviewMode === "list" ? <SmartList /> : <GraphView layout={graphLayout} />}
 
       {showNewProject && <NewProjectDialog onClose={() => setShowNewProject(false)} />}
+
     </div>
   );
 }
